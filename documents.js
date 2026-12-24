@@ -289,6 +289,7 @@ export async function pdfAction(i, file, mode, api) {
   const doc = await loadReader(file);
   let keep = false;
   try {
+    if (i === 41 || i === 42) return await exportPages(doc, i, api, mode);
     if (i === 23) return await word(doc, api);
     if (!window.PDFLib) await script("/pdf.js");
     if (i === 25) return await compress(doc, file, mode, api);
@@ -298,4 +299,46 @@ export async function pdfAction(i, file, mode, api) {
   } finally {
     if (!keep) await doc.destroy();
   }
+}
+async function exportPages(
+  doc,
+  i,
+  { check, say, save, preview, range, val, encode },
+  mode,
+) {
+  const pages = val
+    ? range(val, doc.numPages)
+    : doc.getPageIndices?.() ||
+      Array.from({ length: doc.numPages }, (_, i) => i);
+  check(pages.length <= 50, "Choose up to 50 pages per export.");
+  const ext = i === 41 ? "png" : "jpg",
+    entries = Object.create(null);
+  let total = 0;
+  for (const [j, index] of pages.entries()) {
+    say("Rendering " + (j + 1) + " of " + pages.length + "…");
+    const page = await doc.getPage(index + 1);
+    const { canvas } = await render(page, [1600, 900, 2400][mode]);
+    const blob = await encode(canvas, i === 41 ? "png" : "jpeg");
+    const name = "page-" + String(index + 1).padStart(3, "0") + "." + ext;
+    page.cleanup();
+    if (pages.length === 1) {
+      save(blob, name);
+      preview(blob);
+      say(canvas.width + " × " + canvas.height + " pixels");
+      return;
+    }
+    total += blob.size;
+    check(
+      total <= 100000000,
+      "Export exceeds 100 MB. Pick fewer pages or a smaller size.",
+    );
+    entries[name] = new Uint8Array(await blob.arrayBuffer());
+    canvas.width = 0;
+  }
+  const { zipSync } = await import("/zip.js");
+  save(
+    new Blob([zipSync(entries, { level: 0 })], { type: "application/zip" }),
+    "pages-" + ext + ".zip",
+  );
+  say(pages.length + " images in one ZIP");
 }

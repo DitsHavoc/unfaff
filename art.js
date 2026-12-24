@@ -162,7 +162,56 @@ const images = [
   monitor,
 ];
 export function art(i) {
-  if (i >= 20) {
+  if (i >= 41) {
+    const paperIcon =
+      g("translate(-14 -6) rotate(-10)", pdf) +
+      g("translate(17 15) rotate(8) scale(.76)", photo);
+    const dots = [red, yellow, mint, sky, lilac]
+      .map((c, j) => box(-60 + j * 24, -34, 24, 68, c, 4))
+      .join("");
+    const speaker =
+      box(-33, -45, 66, 90, lilac, 10) +
+      dot(0, -23, 10, paper) +
+      dot(0, 13, 22, ink) +
+      dot(0, 13, 12, yellow) +
+      p("M44 -16Q60 0 44 16M54 -27Q80 0 54 27");
+    const code =
+      box(-48, -43, 96, 86, paper) +
+      Array.from({ length: 16 }, (_, n) =>
+        box(-40 + 5 * n, -30, n % 3 ? 1 : 3, 56, ink, 0),
+      ).join("");
+    const qr =
+      box(-43, -43, 86, 86, paper) +
+      [-30, 5]
+        .map((x) =>
+          [-30, 5]
+            .map(
+              (y) =>
+                box(x, y, 24, 24, paper, 0) + box(x + 8, y + 8, 8, 8, ink, 0),
+            )
+            .join(""),
+        )
+        .join("");
+    images[i] = [
+      paperIcon,
+      paperIcon,
+      photo + dot(24, 20, 22, red) + dot(24, 20, 6, paper),
+      dots,
+      photo + p("M-29 -48v73h85M27 43v-66h-83"),
+      photo + g("translate(13 4) scale(.4)", qr),
+      tag("±", mint),
+      qr,
+      code,
+      speaker,
+      monitor + g("translate(0 -5) scale(.7)", tag("FPS", mint)),
+    ][i - 41];
+    if (i === 41 || i === 42)
+      images[i] += g(
+        "translate(34 27) scale(.5)",
+        tag(i === 41 ? "PNG" : "JPG", yellow),
+      );
+  }
+  if (i >= 20 && i < 41) {
     const badges = [
       "↻",
       "W",

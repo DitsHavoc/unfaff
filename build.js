@@ -1,4 +1,5 @@
-import { additions, guides } from "./catalogue.js";
+import { build } from "esbuild";
+import { additions, guides, release3 } from "./catalogue.js";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import { art, hero, logo } from "./art.js";
@@ -144,7 +145,7 @@ const tools = [
     "Choose your device and the area to capture. Try the highlighted keys together.",
   ],
 ];
-tools.push(...additions);
+tools.push(...additions, ...release3);
 const limits = ["100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
 const presets = limits.map((v) => [
   "compress-image-to-" + v.toLowerCase(),
@@ -204,12 +205,30 @@ fs.writeFileSync(
   "dist/robots.txt",
   "User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml",
 );
+for (const f of ["search.js", "studio.js"]) copy(f, f);
+fs.writeFileSync(
+  "dist/knock.mp3",
+  Buffer.from(fs.readFileSync("knock.b64", "utf8"), "base64"),
+);
+for (const [name, contents] of Object.entries({
+  readqr: "export {default} from 'jsqr'",
+  compare: "export {diffWordsWithSpace,diffLines} from 'diff'",
+  scanner:
+    "export {MultiFormatReader,BarcodeFormat,DecodeHintType,BinaryBitmap,HybridBinarizer,RGBLuminanceSource} from '@zxing/library'",
+}))
+  await build({
+    stdin: { contents, resolveDir: process.cwd() },
+    bundle: true,
+    format: "esm",
+    minify: true,
+    outfile: "dist/" + name + ".js",
+  });
 const cards = tools.map(
   ([url, title, cat, desc], i) =>
     `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
 );
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
-const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star"][i])}${t}</button>`).join("")}</nav><div id="grid">${cards.join("")}</div><p id="empty" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "New tools"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "sparkles"][i])}${t}</button>`).join("")}</nav><div id="grid">${cards.join("")}</div><p id="empty" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const i = route >= tools.length ? 0 : route;
   const preset = limits[route - tools.length];
@@ -255,13 +274,16 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? parseInt(preset) / (preset.endsWith("KB") ? 1000 : 1) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.2.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? parseInt(preset) / (preset.endsWith("KB") ? 1000 : 1) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.3.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
   "dist/licences.txt",
   [
     "fflate",
+    "diff",
+    "@zxing/library",
+    "jsqr",
     "pdf-lib",
     "pdfjs-dist",
     "heic-to",

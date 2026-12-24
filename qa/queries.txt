@@ -1,0 +1,211 @@
+#Capture & windows
+19 how to screenshot on windows
+19 how to screenshot on mac
+19 how to screenshot on chromebook
+19 how to take a screenshot
+19 how to take a screenshot on windows
+19 how to screenshot
+19 how to screenshot on laptop
+22 how to screen record on mac
+22 record screen without audio
+22 how to record a browser tab
+37 how do I use split screen
+37 how to put windows side by side
+- how to zoom out on a laptop
+- how to force quit on mac
+- how to close a frozen program
+#Browser & internet
+20 how to clear cache
+20 how to clear cache in chrome
+20 clear cached files without deleting cookies
+36 how to reopen a closed tab
+36 restore last closed tab
+38 where are my downloads
+38 how to find downloads on mac
+35 what is my ip address
+35 what is my ip
+34 check my download speed
+34? internet speed test
+34? wifi speed test
+34? how to speed up my internet
+- is it down or just me
+- how to change default browser
+- how to enable pop ups for one site
+- how to clear cookies
+- how to restore bookmarks
+- how to turn off browser notifications
+- how to stop chrome opening on startup
+#Windows & devices
+- how to speed up laptop
+- how to free up disk space
+- how to stop apps opening on startup
+- how to update windows
+- windows update stuck
+- blue screen of death
+- computer not starting
+- how to reset windows
+- computer screen lines vertical
+- how to connect a second monitor
+- how to change screen resolution
+- how to make text bigger on windows
+- how to show file extensions
+- how to find large files on my computer
+- how to recover deleted files
+- printer not printing
+- why is my printer offline
+- how to clear print queue
+- how to print double sided
+- how to connect bluetooth headphones
+31? why is my microphone not working
+32? webcam not working
+3? keyboard not working
+33? mouse not working
+- no sound on laptop
+#Word & presentations
+21 how to delete a page in word
+21 remove blank page in word
+21 remove a page break in word
+- how to insert page numbers in word
+- how to make one page landscape in word
+- how to remove a section break in word
+- how to add a signature in word
+- how to make a table of contents
+- how to reduce powerpoint file size
+- how to print multiple slides per page
+#Excel
+- how to find mean in excel
+- how to freeze top row in excel
+- how to remove duplicates in excel
+- how to wrap text in excel
+- how to combine two columns in excel
+- how to split a column in excel
+- how to stop excel removing leading zeros
+- how to open a csv in excel
+- how to print excel on one page
+- how to calculate a percentage in excel
+- vlookup formula
+- xlookup
+- strip characters excel
+- how to find duplicates in excel
+- how to make a drop down list in excel
+#Email & accounts
+- how to unsend email outlook
+- how to unsend email
+- how to unsend email gmail
+- how to set out of office in outlook
+- how to change signature in outlook
+- how to schedule an email in outlook
+- how to create an email rule
+- how to recall an email in outlook
+- how to recover a deleted email
+- how to block an email address
+- how to attach a file to an email
+- how to email a large video
+- how to share a folder in onedrive
+- how to free up gmail storage
+- forgot password
+#Photos
+0 compress image
+0 make photo smaller than 2mb
+0 compress image to 100kb
+0 reduce jpg file size
+4 image resizer
+4 resize image
+4 change photo width
+9 webp to png
+9 webp to jpg
+9 png to webp
+9 jpg to webp
+9 avif to jpg
+9 bmp to png
+28 jpg to png
+29 png to jpg
+39 heic to jpg
+39 heic to jpeg
+39 how to convert heic to jpg
+27? background remover
+27 remove solid background
+8 rotate image
+10 flip image
+11 convert image to greyscale
+45 crop image
+46 blur faces in photo
+46 pixelate part of a screenshot
+- image upscaler
+44 colour palette from image
+43 color picker from image
+- remove location data from photo
+- add watermark to image
+- combine images side by side
+- resize multiple images at once
+#PDF & Office files
+14 jpg to pdf
+14 jpeg to pdf
+14 png to pdf
+14 combine photos into a pdf
+1 merge pdf
+1 combine pdf files
+6 extract pages from pdf
+6? split pdf into separate files
+12 remove pages from pdf
+13 rotate pdf
+23? pdf to word
+23 convert pdf text to docx
+24? edit a pdf
+24 add text to pdf
+24 highlight pdf
+25? compress pdf
+25 compress scanned pdf
+26 sign pdf
+- word to pdf
+- excel to pdf
+- powerpoint to pdf
+42 pdf to jpg
+41 pdf to png
+- pdf to excel
+- pdf to powerpoint
+23? pdf to text
+- convert scanned pdf to searchable pdf
+- epub to pdf
+- resize pdf
+- reorder pdf pages visually
+- add page numbers to pdf
+- compare two pdfs
+#Archives & text
+2 zip files
+15 open zip file
+16 batch rename files
+- open rar
+- open 7z file
+- find duplicate files
+5 case converter
+17 remove duplicate lines
+17 sort a list alphabetically
+18 word counter
+18 character count
+30 qr code generator
+40 image to text
+40? ocr
+47 text compare
+47 diff checker
+49 barcode scanner
+48 qr code scanner
+#Audio & video
+- video converter
+- video compressor
+- mp3 converter
+- mp4 to mp3
+- mp3 cutter
+- gif maker
+- video to gif
+- mp4 to gif
+- meme generator
+- video editor
+#Hardware tests
+31 mic test
+32 webcam test
+3 keyboard tester
+33 mouse test
+7 dead pixel test
+50 sound test
+51 fps test

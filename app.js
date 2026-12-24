@@ -1,3 +1,5 @@
+import { search } from "./search.js";
+import { interactive, processImage } from "./studio.js";
 import { simple, advanced } from "./features.js";
 import { pdfAction } from "./documents.js";
 const $ = (s) => document.querySelector(s),
@@ -8,7 +10,7 @@ let i = +document.body.dataset.i,
   urls = [],
   busy = false;
 const imageTools = [0, 4, 8, 9, 10, 11],
-  pdfTools = [1, 6, 12, 13, 23, 24, 25, 26],
+  pdfTools = [1, 6, 12, 13, 23, 24, 25, 26, 41, 42],
   multi = [1, 2, 14, 16];
 const isHeic = (f) => /\.hei[cf]$/i.test(f.name);
 const isPhoto = (f) =>
@@ -57,62 +59,7 @@ window.onpopstate = () => location.reload();
 if (i < 0) {
   const input = $("input[type=search]"),
     tabs = all("nav button");
-  const aliases = {
-    19: "windows mac macbook chromebook screenshot android iphone",
-    20: "chrome safari firefox edge cookies",
-    21: "blank page microsoft word",
-    22: "screen record mac windows",
-    23: "convert pdf to word docx",
-    24: "edit a pdf annotate fill",
-    25: "reduce size shrink pdf",
-    27: "remove image background transparent",
-    31: "mic",
-    32: "camera",
-    40: "ocr image to text",
-  };
-  function filter(cat) {
-    let count = 0;
-    for (const el of all(".card")) {
-      const match =
-        (cat === "Popular fixes"
-          ? [19, 20, 21, 22, 23, 24].includes(+el.dataset.i)
-          : !cat || cat === el.dataset.cat) &&
-        input.value
-          .toLowerCase()
-          .trim()
-          .split(/\s+/)
-          .filter(
-            (word) =>
-              !["how", "do", "i", "on", "my", "a", "the", "to", "in"].includes(
-                word,
-              ),
-          )
-          .every((q) =>
-            (
-              tools[el.dataset.i].join(" ") +
-              " " +
-              (aliases[el.dataset.i] || "")
-            )
-              .toLowerCase()
-              .includes(q),
-          );
-      el.hidden = !match;
-      if (match) count++;
-    }
-    $("#empty").hidden = !!count;
-  }
-  tabs.forEach(
-    (b, n) =>
-      (b.onclick = () => {
-        input.value = "";
-        tabs.forEach((t) => t.setAttribute("aria-pressed", t === b));
-        filter(n ? b.textContent.trim() : "");
-      }),
-  );
-  input.oninput = () => {
-    tabs.forEach((t, n) => t.setAttribute("aria-pressed", !n));
-    filter();
-  };
+  search(input, tabs, tools, all(".card"));
 } else setup();
 async function openTool(n, batch) {
   const link = "/" + tools[n][0] + "/";
@@ -156,6 +103,12 @@ function receive(batch) {
               14,
               27,
               40,
+              43,
+              44,
+              45,
+              46,
+              48,
+              49,
               ...(/\.png$/i.test(batch[0].name)
                 ? [29]
                 : /\.jpe?g$/i.test(batch[0].name)
@@ -164,7 +117,8 @@ function receive(batch) {
             ]
           : [14];
     if (batch.every(isPdf))
-      choices = batch.length === 1 ? [23, 24, 25, 26, 6, 12, 13, 1] : [1];
+      choices =
+        batch.length === 1 ? [23, 24, 25, 26, 41, 42, 6, 12, 13, 1] : [1];
     if (batch.length === 1 && isHeic(batch[0])) choices = [39];
     if (batch.length === 1 && isZip(batch[0])) choices = [15];
     for (const n of [...choices, 2, 16])
@@ -184,7 +138,7 @@ function receive(batch) {
         ? (f) => /\.jpe?g$/i.test(f.name)
         : i === 29
           ? (f) => /\.png$/i.test(f.name)
-          : [27, 40].includes(i)
+          : [27, 40, 43, 44, 45, 46, 48, 49].includes(i)
             ? isPhoto
             : pdfTools.includes(i)
               ? isPdf
@@ -257,6 +211,8 @@ function save(blob, name) {
 }
 function setup() {
   const c = $("#controls");
+  if ([47, 50, 51].includes(i))
+    return interactive(i, c, { add, say, clear, save });
   if (!$("#pick"))
     return i >= 20
       ? simple(i, c, { add, say, clear, save, preview, encode })
@@ -273,6 +229,9 @@ function setup() {
       "Or drop one file here · " +
       ext.replaceAll(".", "").replaceAll(",", ", ").toUpperCase();
     c.hidden = true;
+    if ([41, 42].includes(i))
+      c.innerHTML =
+        '<label>Pages <input id="val" placeholder="All or 1, 3-5"></label><label>Long edge <select id="mode"><option>1600 px</option><option>900 px</option><option>2400 px</option></select></label>';
     if (i === 25)
       c.innerHTML =
         '<label>Quality <select id="mode"><option>Balanced</option><option>Smaller file</option><option>High detail</option></select></label>';
@@ -290,6 +249,14 @@ function setup() {
         29: "Convert to JPG",
         39: "Convert to JPG",
         40: "Read text",
+        41: "Export PNG",
+        42: "Export JPG",
+        43: "Pick a colour",
+        44: "Make palette",
+        45: "Start cropping",
+        46: "Mark areas",
+        48: "Read QR code",
+        49: "Read barcode",
       }[i],
       run,
     ).id = "go";
@@ -380,13 +347,17 @@ async function run() {
     mode = $("#mode")?.selectedIndex || 0;
   try {
     if (i >= 20)
-      await (pdfTools.includes(i) ? pdfAction : advanced)(i, files[0], mode, {
+      await (
+        pdfTools.includes(i) ? pdfAction : i >= 41 ? processImage : advanced
+      )(i, files[0], mode, {
         add,
         say,
         save,
         preview,
         check,
         raster,
+        range,
+        val,
         encode,
         clear,
       });

@@ -15,9 +15,9 @@ with sync_playwright() as w:
     p.set_default_timeout(4000)
     p.goto(root)
     urls = p.locator(".card").evaluate_all("(a)=>a.map(x=>x.href)")
-    assert len(urls) == 41
+    assert len(urls) == 52
     p.click("nav button:nth-child(2)")
-    assert p.locator(".card:visible").count() == 11
+    assert p.locator(".card:visible").count() == 17
     p.fill("input[type=search]", "merge")
     assert p.locator(".card:visible").count() == 1
     photo = tmp.name + "/test.png"

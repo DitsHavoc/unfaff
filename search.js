@@ -1,0 +1,210 @@
+// Common ways people describe a task, indexed by the permanent catalogue IDs.
+const aliases = [
+  "reduce file size smaller shrink jpg photo picture compress image upload limit email kb mb",
+  "combine join pdf files together",
+  "compress folder archive zip files",
+  "test keyboard keys working",
+  "image resizer resize photo picture change width dimensions pixels",
+  "case converter change uppercase lowercase capitals",
+  "extract pages from pdf split",
+  "dead pixel test monitor display",
+  "rotate photo sideways",
+  "avif bmp webp png jpg convert image",
+  "mirror photo horizontal vertical",
+  "convert image greyscale black white",
+  "delete remove pdf pages",
+  "rotate pdf",
+  "jpg jpeg png webp avif bmp image photo combine pictures pdf converter",
+  "extract archive open zip",
+  "batch rename files",
+  "sort list alphabetically remove duplicate lines clean spaces",
+  "character count word counter",
+  "windows mac macbook chromebook screenshot android iphone laptop",
+  "chrome safari firefox edge cookies clear cached files without deleting",
+  "blank page microsoft word",
+  "record screen browser tab without audio mac windows",
+  "convert pdf to word docx text",
+  "edit pdf annotate fill highlight",
+  "reduce size shrink scanned pdf",
+  "signature pdf",
+  "transparent solid background remover",
+  "jpeg png converter",
+  "png jpeg converter",
+  "qr code generator make link",
+  "test mic microphone",
+  "test camera webcam",
+  "mouse buttons test scroll wheel",
+  "check download speed internet wifi connection test",
+  "what is my ip address public",
+  "restore last closed tab reopen",
+  "split screen windows multitask side by side",
+  "find downloads where are mac windows android iphone",
+  "heic heif jpg converter",
+  "ocr image to text copy words screenshot",
+  "convert pdf png image export pages",
+  "convert pdf jpg photo export pages",
+  "color picker from image eyedropper sample pixel hex rgb",
+  "color palette from image generator swatches",
+  "crop image cut photo trim picture",
+  "blur faces in photo pixelate part of screenshot cover censor hide details",
+  "diff checker compare text documents differences",
+  "qr code scanner reader decode from screenshot image",
+  "barcode scanner reader upc ean scan from photo",
+  "sound audio test speakers stereo left right headphones",
+  "fps test frame rate refresh monitor hz",
+];
+function words(s) {
+  return s
+    .toLowerCase()
+    .replace(/colour/g, "color")
+    .replace(/gray/g, "grey")
+    .replace(/jpeg/g, "jpg")
+    .replace(/([0-9])\s*(kb|mb)/g, "$1$2")
+    .split(/[^a-z0-9]+/)
+    .filter(
+      (w) =>
+        w &&
+        ![
+          "how",
+          "do",
+          "can",
+          "i",
+          "on",
+          "my",
+          "a",
+          "the",
+          "to",
+          "in",
+          "is",
+          "are",
+          "it",
+          "an",
+          "for",
+          "of",
+          "please",
+          "use",
+          "than",
+          "where",
+          "what",
+          "make",
+          "from",
+          "into",
+          "get",
+          "me",
+          "online",
+          "free",
+        ].includes(w),
+    );
+}
+function close(a, b) {
+  if (a.length < 5 || Math.abs(a.length - b.length) > 1) return false;
+  let n = 0;
+  while (n < a.length && a[n] === b[n]) n++;
+  return (
+    a.slice(n + 1) === b.slice(n + 1) ||
+    a.slice(n) === b.slice(n + 1) ||
+    a.slice(n + 1) === b.slice(n) ||
+    (a[n] === b[n + 1] &&
+      a[n + 1] === b[n] &&
+      a.slice(n + 2) === b.slice(n + 2))
+  );
+}
+export function search(input, tabs, tools, cards) {
+  const index = tools.map(([url, name, cat, desc, help], n) => [
+    words(name + " " + url),
+    words(aliases[n]),
+    words(cat + " " + desc + " " + help),
+  ]);
+  function filter(cat) {
+    let count = 0;
+    const query = words(input.value);
+    const formats = query.filter((q) =>
+      [
+        "jpg",
+        "png",
+        "pdf",
+        "webp",
+        "bmp",
+        "avif",
+        "heic",
+        "heif",
+        "word",
+      ].includes(q),
+    );
+    const conversion = formats.length === 2 ? formats.join("-") : "";
+    const preferred =
+      {
+        "png-jpg": 29,
+        "jpg-png": 28,
+        "pdf-png": 41,
+        "pdf-jpg": 42,
+        "pdf-word": 23,
+        "heic-jpg": 39,
+        "heif-jpg": 39,
+      }[conversion] ??
+      (conversion.endsWith("-pdf") &&
+      ["jpg", "png", "webp", "bmp", "avif"].includes(formats[0])
+        ? 14
+        : undefined);
+    const limit = query.find((w) => /^(100kb|200kb|500kb|[125]mb)$/.test(w));
+    cards.forEach((el, n) => {
+      const [title, tags, more] = index[n];
+      let score = n === preferred ? 100 : 0;
+      const match =
+        (preferred === undefined ||
+          preferred === n ||
+          ![14, 28, 29, 41, 42].includes(n)) &&
+        (!cat ||
+          (cat === "Popular fixes"
+            ? [19, 20, 21, 22, 23, 24].includes(n)
+            : cat === "New tools"
+              ? n >= 41
+              : cat === el.dataset.cat)) &&
+        query.every((q) => {
+          const v =
+            limit && limit === q && n === 0
+              ? 15
+              : title.includes(q)
+                ? 9
+                : tags.includes(q)
+                  ? 6
+                  : more.includes(q)
+                    ? 3
+                    : [...title, ...tags, ...more].some((t) => t.startsWith(q))
+                      ? 2
+                      : [...title, ...tags].some((t) => close(q, t))
+                        ? 1
+                        : 0;
+          score += v;
+          return v > 0;
+        });
+      el.hidden = !match;
+      el.style.order = -score;
+      if (n === 0)
+        el.href = limit
+          ? "/compress-image-to-" + limit + "/"
+          : "/compress-image/";
+      if (match) count++;
+    });
+    document.querySelector("#empty").hidden = !!count;
+  }
+  tabs.forEach(
+    (b, n) =>
+      (b.onclick = () => {
+        input.value = "";
+        tabs.forEach((t) => t.setAttribute("aria-pressed", t === b));
+        filter(n ? b.textContent.trim() : "");
+      }),
+  );
+  input.oninput = () => {
+    tabs.forEach((t, n) => t.setAttribute("aria-pressed", !n));
+    filter();
+  };
+  input.onkeydown = (e) => {
+    if (e.key === "Enter" && input.value.trim())
+      cards
+        .filter((el) => !el.hidden)
+        .sort((a, b) => a.style.order - b.style.order)[0]
+        ?.click();
+  };
+}

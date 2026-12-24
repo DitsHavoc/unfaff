@@ -241,3 +241,83 @@ export const guides = {
     ],
   },
 };
+
+export const release3 = [
+  [
+    "pdf-to-png",
+    "PDF to PNG",
+    "PDFs",
+    "Save PDF pages as crisp PNG images.",
+    "Choose pages in the order you need, for example 3, 1-2. Multiple pages download together in a ZIP. PNG keeps text and line art sharp.",
+  ],
+  [
+    "pdf-to-jpg",
+    "PDF to JPG",
+    "PDFs",
+    "Turn one page or a whole PDF into photos.",
+    "Choose the long edge in pixels. Smaller JPEGs are ideal for sharing. Multiple pages download in a ZIP.",
+  ],
+  [
+    "image-colour-picker",
+    "Colour Picker",
+    "Images",
+    "Pick a pixel and copy its HEX or RGB colour.",
+    "Tap the picture or use the arrow keys to move one pixel at a time. Transparent areas are shown against white.",
+  ],
+  [
+    "colour-palette",
+    "Palette Maker",
+    "Images",
+    "Pull a colour scheme from a picture.",
+    "Choose how many swatches you want. Similar colours are grouped, so simpler images may return fewer colours. Tap a swatch to copy its HEX value.",
+  ],
+  [
+    "crop-image",
+    "Crop Image",
+    "Images",
+    "Drag a box around the bit you want to keep.",
+    "Drag in either direction, or enter pixel coordinates and dimensions. The finished PNG keeps the selected pixels at their original size.",
+  ],
+  [
+    "blur-image",
+    "Blur & Pixelate",
+    "Images",
+    "Hide parts of a screenshot or photo.",
+    "Select an effect and mark a rectangle. Apply it before choosing the next area. Use a solid cover for private details, as blur and pixels can leave text readable. Check the exported PNG.",
+  ],
+  [
+    "compare-text",
+    "Compare Text",
+    "Text",
+    "See exactly what changed between two drafts.",
+    "Paste the original on the left and the revision on the right. Crossed-out text was removed. Underlined text was added.",
+  ],
+  [
+    "qr-code-reader",
+    "QR Reader",
+    "Images",
+    "Read a QR code from a photo or screenshot.",
+    "Choose a sharp image of one code with a clear border. Check the result before using it. Links never open automatically.",
+  ],
+  [
+    "barcode-reader",
+    "Barcode Reader",
+    "Images",
+    "Read a product barcode from a picture.",
+    "Use a straight, well-lit view with space on both sides. Supports EAN, UPC, Code 39, Code 128 and ITF. The result is the encoded value, not a product lookup.",
+  ],
+  [
+    "speaker-test",
+    "Speaker Test",
+    "Computer",
+    "Check left and right stereo channels.",
+    "Start at low volume. Tap a speaker to play a short knock. If both sides sound identical, check mono audio and the output device in your system settings.",
+  ],
+  [
+    "fps-test",
+    "FPS Test",
+    "Computer",
+    "Measure the frame rate of this browser tab.",
+    "Run the animation for five seconds with this tab visible. This measures browser animation callbacks. A game may run at a different rate.",
+  ],
+];

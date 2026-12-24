@@ -686,3 +686,106 @@ body[data-i="24"] #status:not(:empty),
 body[data-i="26"] #status:not(:empty) {
   margin-top: 10px;
 }
+.photoStage {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  background: white;
+}
+#result .selection {
+  position: relative;
+  overflow: hidden;
+}
+.selection canvas {
+  touch-action: none;
+}
+.selection span {
+  position: absolute;
+  outline: 2px dashed white;
+  box-shadow:
+    0 0 0 3px black,
+    0 0 0 20000px #17172877;
+  pointer-events: none;
+}
+.swatches,
+.editPanel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.swatches button {
+  font-size: 15px;
+  padding: 10px;
+}
+.lens {
+  border: 2px solid;
+  border-radius: 14px;
+}
+.editPanel input {
+  display: block;
+  max-width: 100%;
+  padding: 8px;
+  width: 90px;
+}
+.editPanel label {
+  flex: 1;
+  min-width: 60px;
+  font-size: 14px;
+}
+.editPanel select {
+  width: 100%;
+}
+.drafts {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.changes {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.changes ins,
+.changes del {
+  border-radius: 4px;
+  padding: 2px;
+  background: #a9f2cc;
+}
+.changes del {
+  background: #ffbeb4;
+}
+.fpsTrack {
+  height: 50px;
+  border-radius: 25px;
+  background: var(--c);
+  width: 100%;
+  border: 2px solid;
+  display: flex;
+  align-items: center;
+}
+.fpsTrack span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffce3b;
+  border: 3px solid;
+}
+nav button:last-child {
+  background: #ffe48b;
+}
+nav button:last-child[aria-pressed="true"] {
+  background: #201e20;
+}
+@media (max-width: 620px) {
+  .drafts {
+    grid-template-columns: 1fr;
+  }
+  .drafts textarea {
+    min-height: 100px;
+  }
+  .editPanel label input[type="number"] {
+    width: 100%;
+  }
+}

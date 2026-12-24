@@ -1,6 +1,6 @@
 # Unfaff
 
-41 free browser utilities. Files are held in memory for the current page. No upload endpoint, external assets, advertising or tracking.
+52 free browser utilities. Files are held in memory for the current page. No upload endpoint, external assets, advertising or tracking.
 
 ## Development
 
@@ -26,3 +26,9 @@ The Popular fixes filter covers six tasks from twelve original searches. catalog
 Use modern Chromium for full functionality. Camera, microphone and screen capture need user permission and HTTPS or localhost. Recording is silent, with a five-minute cap. The background remover works on connected colours. OCR uses an English model on this origin. The IP button contacts ipify only on request and the speed button fetches a small test file from this site.
 
 Run tests.py with python-docx and pillow-heif installed in addition to the smoke dependencies. It uses simulated media devices and a stubbed IP response. Include the ending slash if setting ROOT.
+
+## v0.3.0
+
+Search now ranks names, aliases and descriptions, normalises spelling, recognises conversion direction and opens matching image size presets. The New tools filter covers IDs 41–51. PDF to PNG/JPG supports selected pages (50 pages and 100 MB of output per batch). Use a photo or screenshot for QR and barcode decoding. Speaker Test plays the bundled knock sample on demand. The FPS test measures browser callbacks over five seconds.
+
+The 200 phrases in qa/queries.txt are a regression set, not a search-volume ranking. A number identifies the intended tool, a question mark flags incomplete support, and a dash indicates a missing solution. With the local server running on port 8077, run python qa/search.py and python qa/release.py in addition to the original suites. The latter needs reportlab. The tests verify 89 full matches in first place, with 14 partial and 97 missing. Media tests exercise browser controls, not physical speakers.
