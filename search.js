@@ -52,6 +52,14 @@ const aliases = [
   "barcode scanner reader upc ean scan from photo",
   "sound audio test speakers stereo left right headphones",
   "fps test frame rate refresh monitor hz",
+  "memes maker generator captions stickers funny pictures",
+  "animated gif maker photos frames animation create",
+  "gif converter mp4 mov webm trim clip video",
+  "combine images side by side photo grid collage maker",
+  "animated lettering moving text gif",
+  "screenshot beautify annotate frame background mockup",
+  "resize image instagram youtube tiktok post story thumbnail social media",
+  "add watermark to image logo copyright text stamp",
 ];
 function words(s) {
   return s
@@ -109,7 +117,7 @@ function close(a, b) {
       a.slice(n + 2) === b.slice(n + 2))
   );
 }
-export function search(input, tabs, tools, cards) {
+export function search(input, tabs, tools, cards, history) {
   const index = tools.map(([url, name, cat, desc, help], n) => [
     words(name + " " + url),
     words(aliases[n]),
@@ -149,7 +157,12 @@ export function search(input, tabs, tools, cards) {
     const limit = query.find((w) => /^(100kb|200kb|500kb|[125]mb)$/.test(w));
     cards.forEach((el, n) => {
       const [title, tags, more] = index[n];
-      let score = n === preferred ? 100 : 0;
+      let score =
+        cat === "Recent"
+          ? 100 - history(cat).indexOf(n)
+          : n === preferred
+            ? 100
+            : 0;
       const match =
         (preferred === undefined ||
           preferred === n ||
@@ -157,8 +170,8 @@ export function search(input, tabs, tools, cards) {
         (!cat ||
           (cat === "Popular fixes"
             ? [19, 20, 21, 22, 23, 24].includes(n)
-            : cat === "New tools"
-              ? n >= 41
+            : cat === "Favourites" || cat === "Recent"
+              ? history(cat).includes(n)
               : cat === el.dataset.cat)) &&
         query.every((q) => {
           const v =
@@ -186,7 +199,16 @@ export function search(input, tabs, tools, cards) {
           : "/compress-image/";
       if (match) count++;
     });
-    document.querySelector("#empty").hidden = !!count;
+    const empty = document.querySelector("#empty");
+    empty.hidden = !!count;
+    empty.textContent =
+      cat === "Favourites"
+        ? "Tap the heart on a tool page to save it here."
+        : cat === "Recent"
+          ? "Open a tool to see it here."
+          : "No matching tools. Try “photo”, “PDF” or “ZIP”.";
+    document.querySelector(".playLink").hidden =
+      !!(cat && cat !== "Creative") || !!input.value.trim();
   }
   tabs.forEach(
     (b, n) =>

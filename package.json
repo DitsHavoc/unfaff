@@ -1,6 +1,6 @@
 {
   "name": "unfaff",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -9,11 +9,14 @@
   "dependencies": {
     "@fontsource-variable/fredoka": "5.3.1",
     "@fontsource-variable/nunito": "5.3.1",
+    "@fontsource/anton": "5.3.1",
+    "@fontsource/bangers": "5.3.1",
     "@tesseract.js-data/eng": "1.0.0",
     "@zxing/library": "0.21.3",
     "diff": "8.0.4",
     "esbuild": "0.28.2",
     "fflate": "0.8.4",
+    "gifenc": "1.0.3",
     "heic-to": "1.6.7",
     "jsqr": "1.4.0",
     "lucide-static": "1.96.0",

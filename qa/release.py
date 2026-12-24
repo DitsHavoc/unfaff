@@ -35,8 +35,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
         p.locator('.card[data-i="0"]').get_attribute("href")
         == "/compress-image-to-2mb/"
     )
-    p.click("text=New tools")
-    assert p.locator(".card:visible").count() == 11
+    p.click("text=Creative")
+    assert p.locator(".card:visible").count() == 8
 
     def get(target):
         with p.expect_download() as d:

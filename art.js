@@ -162,7 +162,28 @@ const images = [
   monitor,
 ];
 export function art(i) {
-  if (i >= 41) {
+  if (i >= 52) {
+    const play =
+      box(-51, -36, 102, 72, ink, 12) + p("M-13 -20L20 0L-13 20Z", yellow);
+    const burst = p(
+      "M0 -56L15 -32L44 -46L39 -15L68 0L37 12L42 43L12 32L0 58L-15 34L-48 45L-38 12L-67 0L-41 -14L-48 -45L-14 -30Z",
+      yellow,
+    );
+    const stack =
+      g("translate(-14 -6) rotate(-14)", photo) +
+      g("translate(12 3) rotate(10)", photo);
+    images[i] = [
+      burst + g("scale(.85)", tag("LOL", paper)),
+      stack + g("translate(20 22) scale(.62)", tag("GIF", yellow)),
+      play + g("translate(38 24) scale(.52)", tag("GIF", red)),
+      stack + g("translate(-27 25) scale(.48)", photo),
+      burst + g("rotate(-9) scale(.83)", tag("Aa", lilac)),
+      monitor + g("translate(0 -4) scale(.63)", photo),
+      g("rotate(90)", photo) + g("translate(23 11) scale(.67)", photo),
+      photo + g("translate(19 14) rotate(-17) scale(.65)", tag("©", mint)),
+    ][i - 52];
+  }
+  if (i >= 41 && i < 52) {
     const paperIcon =
       g("translate(-14 -6) rotate(-10)", pdf) +
       g("translate(17 15) rotate(8) scale(.76)", photo);

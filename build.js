@@ -1,5 +1,5 @@
 import { build } from "esbuild";
-import { additions, guides, release3 } from "./catalogue.js";
+import { additions, guides, release3, playground } from "./catalogue.js";
 import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import { art, hero, logo } from "./art.js";
@@ -145,7 +145,7 @@ const tools = [
     "Choose your device and the area to capture. Try the highlighted keys together.",
   ],
 ];
-tools.push(...additions, ...release3);
+tools.push(...additions, ...release3, ...playground);
 const limits = ["100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
 const presets = limits.map((v) => [
   "compress-image-to-" + v.toLowerCase(),
@@ -196,7 +196,7 @@ const base = "https://unfaff.onrender.com";
 fs.writeFileSync(
   "dist/sitemap.xml",
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    ["", ...routes.map((r) => r[0] + "/")]
+    ["", "creative/", ...routes.map((r) => r[0] + "/")]
       .map((path) => "<url><loc>" + base + "/" + path + "</loc></url>")
       .join("") +
     "</urlset>",
@@ -223,12 +223,24 @@ for (const [name, contents] of Object.entries({
     minify: true,
     outfile: "dist/" + name + ".js",
   });
+for (const f of ["playground.js", "creative.css", "scenes.js"]) copy(f, f);
+for (const f of ["anton", "bangers"])
+  copy(
+    "node_modules/@fontsource/" + f + "/files/" + f + "-latin-400-normal.woff2",
+    f + ".woff2",
+  );
+await build({
+  entryPoints: ["gif-worker.js"],
+  bundle: true,
+  minify: true,
+  outfile: "dist/gif-worker.js",
+});
 const cards = tools.map(
   ([url, title, cat, desc], i) =>
     `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
 );
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
-const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "New tools"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "sparkles"][i])}${t}</button>`).join("")}</nav><div id="grid">${cards.join("")}</div><p id="empty" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div id="grid">${cards.join("")}</div><p id="empty" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const i = route >= tools.length ? 0 : route;
   const preset = limits[route - tools.length];
@@ -269,18 +281,21 @@ for (let route = -1; route < routes.length; route++) {
   const page =
     i < 0
       ? home
-      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article><h2>More ${cat.toLowerCase()} tools</h2><div id="grid">${related.join("")}</div>`;
+      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article><h2>More ${cat.toLowerCase()} tools</h2><div id="grid">${related.join("")}</div>`;
   const dir = "dist/" + url;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? parseInt(preset) / (preset.endsWith("KB") ? 1000 : 1) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.3.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? parseInt(preset) / (preset.endsWith("KB") ? 1000 : 1) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.4.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
   "dist/licences.txt",
   [
     "fflate",
+    "gifenc",
+    "@fontsource/anton",
+    "@fontsource/bangers",
     "diff",
     "@zxing/library",
     "jsqr",
@@ -301,7 +316,7 @@ fs.writeFileSync(
           "node_modules/" +
             name +
             "/LICENSE" +
-            (["pdf-lib", "tesseract.js"].includes(name) ? ".md" : ""),
+            (["pdf-lib", "tesseract.js", "gifenc"].includes(name) ? ".md" : ""),
           "utf8",
         ),
     )
@@ -316,3 +331,19 @@ fs.appendFileSync(
   "\n\nHEIC decoder source · https://github.com/hoppergee/heic-to (1.6.7)\n\nQR Code Generator for JavaScript · Copyright (c) 2009 Kazuhiko Arase\n@tesseract.js-data/eng · Balearica and contributors\nMIT License\nPermission is hereby" +
     mit,
 );
+const landing = fs.readFileSync("dist/index.html", "utf8");
+const creative =
+  landing
+    .slice(0, landing.indexOf('<section id="hero">'))
+    .replace("Free online tools |", "Creative Playground |")
+    .replace('href="' + base + '/"', 'href="' + base + '/creative/"')
+    .replace(
+      "Drop a file to find free tools for images, PDFs, ZIPs and more.",
+      "Make a meme, animated GIF, collage or social post with eight free creative tools.",
+    )
+    .replace('data-i="-1"', 'data-i="-2"')
+    .replace(/<label>.*?<\/label>/s, "") +
+  `<a href="/" class="back">← All tools</a><section class="playBanner"><div><h1>Creative Playground</h1><p>Make a meme, animate a message or give a screenshot a little polish. Try the samples or bring your own.</p></div>${art(53)}</section><div id="grid">${cards.slice(52).join("")}</div>` +
+  landing.slice(landing.indexOf("<footer>"));
+fs.mkdirSync("dist/creative", { recursive: true });
+fs.writeFileSync("dist/creative/index.html", creative);

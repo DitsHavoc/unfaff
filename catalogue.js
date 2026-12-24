@@ -321,3 +321,62 @@ export const release3 = [
     "Run the animation for five seconds with this tab visible. This measures browser animation callbacks. A game may run at a different rate.",
   ],
 ];
+
+export const playground = [
+  [
+    "meme-generator",
+    "Meme Factory",
+    "Creative",
+    "Drag captions and stickers onto a photo.",
+    "Drag either caption or the sticker on the preview. Change the lettering and export a PNG up to 4096 px on its longest side.",
+  ],
+  [
+    "gif-maker",
+    "GIF Maker",
+    "Creative",
+    "Turn a stack of pictures into a looping GIF.",
+    "Add up to 16 photos. Drag thumbnails into order or use their arrows. Set the time per picture and choose a transition.",
+  ],
+  [
+    "video-to-gif",
+    "Video to GIF",
+    "Creative",
+    "Trim a short clip and turn it into a GIF.",
+    "Choose a video your browser can play. Set the start and end in seconds, up to eight seconds apart. Export a silent GIF to preview its actual file size.",
+  ],
+  [
+    "collage-maker",
+    "Collage Maker",
+    "Creative",
+    "Arrange photos in a grid, row or strip.",
+    "Choose up to 12 images. Drag to reorder, then adjust spacing, background and framing. Export the finished collage as a PNG.",
+  ],
+  [
+    "animated-text",
+    "Animated Text",
+    "Creative",
+    "Make words bounce, wave or type themselves.",
+    "Type a short message. Choose a motion and colours, then export your animation as a GIF.",
+  ],
+  [
+    "screenshot-studio",
+    "Screenshot Studio",
+    "Creative",
+    "Frame a screenshot and point out the details.",
+    "Paste or drop a screenshot. Add a frame, background and shadow. Drag your callout to the detail you want to highlight.",
+  ],
+  [
+    "social-media-resizer",
+    "Social Resizer",
+    "Creative",
+    "Fit a photo to a post, story or thumbnail.",
+    "Choose a canvas size and fit or fill. Drag the image to move the crop when using Fill. Choose Custom to enter exact dimensions.",
+  ],
+  [
+    "watermark-maker",
+    "Watermark Maker",
+    "Creative",
+    "Stamp a photo with text or your own logo.",
+    "Choose a base photo. Type a credit or add a logo, adjust opacity and drag it into place. Save the marked photo as a PNG.",
+  ],
+];

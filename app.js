@@ -27,7 +27,49 @@ function add(parent, tag, text, click) {
   parent.append(el);
   return el;
 }
+let creator = null,
+  queued = [];
+const memory = {};
+function historyList(key) {
+  try {
+    return JSON.parse(localStorage.getItem("unfaff-" + key) || "[]");
+  } catch {
+    return memory[key] || [];
+  }
+}
+function storeIds(key, ids) {
+  memory[key] = ids;
+  try {
+    localStorage.setItem("unfaff-" + key, JSON.stringify(ids));
+  } catch {}
+}
 function shared() {
+  if (i >= 0) {
+    storeIds(
+      "Recent",
+      [i, ...historyList("Recent").filter((n) => n !== i)].slice(0, 10),
+    );
+    const heart = document.createElement("button");
+    heart.id = "heart";
+    function refresh() {
+      const fav = historyList("Favourites").includes(i);
+      heart.setAttribute("aria-pressed", fav);
+      heart.ariaLabel = fav ? "Remove from favourites" : "Add to favourites";
+      heart.textContent = fav ? "♥" : "♡";
+      heart.title = heart.ariaLabel;
+    }
+    heart.onclick = () => {
+      const ids = historyList("Favourites");
+      storeIds(
+        "Favourites",
+        ids.includes(i) ? ids.filter((n) => n !== i) : [i, ...ids],
+      );
+      refresh();
+    };
+    refresh();
+    $("#random").before(heart);
+  }
+
   $("#privacy").onclick = () => $("dialog").showModal();
   $("#random").onclick = () => {
     const choices = tools.filter((_, n) => n !== i);
@@ -45,7 +87,7 @@ function shared() {
 shared();
 window.ondragover = (e) => {
   e.preventDefault();
-  if ($("#pick")) document.body.classList.add("drag");
+  if ($("#pick") || i >= 52) document.body.classList.add("drag");
 };
 window.ondragleave = (e) => {
   if (!e.relatedTarget) document.body.classList.remove("drag");
@@ -53,13 +95,16 @@ window.ondragleave = (e) => {
 window.ondrop = (e) => {
   e.preventDefault();
   document.body.classList.remove("drag");
-  if ($("#pick")) receive([...e.dataTransfer.files]);
+  if ($("#pick") || i >= 52) receive([...e.dataTransfer.files]);
 };
 window.onpopstate = () => location.reload();
-if (i < 0) {
+if (i === -2) {
+  $("#random").onclick = () =>
+    (location.href = "/" + tools[52 + Math.floor(Math.random() * 8)][0] + "/");
+} else if (i < 0) {
   const input = $("input[type=search]"),
     tabs = all("nav button");
-  search(input, tabs, tools, all(".card"));
+  search(input, tabs, tools, all(".card"), historyList);
 } else setup();
 async function openTool(n, batch) {
   const link = "/" + tools[n][0] + "/";
@@ -69,6 +114,13 @@ async function openTool(n, batch) {
     const doc = new DOMParser().parseFromString(await res.text(), "text/html");
     history.pushState({}, "", link);
     document.title = doc.title;
+    creator?.dispose();
+    creator = null;
+    files = [];
+    queued = [];
+    urls.forEach((u) => URL.revokeObjectURL(u));
+    urls = [];
+    document.body.dataset.limit = doc.body.dataset.limit;
     $("main").replaceWith(doc.querySelector("main"));
     i = n;
     document.body.dataset.i = n;
@@ -82,6 +134,11 @@ async function openTool(n, batch) {
 }
 function receive(batch) {
   if (!batch.length || busy) return;
+  if (i >= 52) {
+    if (creator) creator.receive(batch);
+    else queued = batch;
+    return;
+  }
   if (i === -1) {
     const panel = $("#suggest");
     panel.hidden = false;
@@ -101,6 +158,12 @@ function receive(batch) {
           ? [
               ...imageTools,
               14,
+              52,
+              57,
+              58,
+              59,
+              53,
+              55,
               27,
               40,
               43,
@@ -115,7 +178,9 @@ function receive(batch) {
                   ? [28]
                   : []),
             ]
-          : [14];
+          : [14, 53, 55];
+    if (batch.length === 1 && batch[0].type.startsWith("video/"))
+      choices = [54];
     if (batch.every(isPdf))
       choices =
         batch.length === 1 ? [23, 24, 25, 26, 41, 42, 6, 12, 13, 1] : [1];
@@ -208,8 +273,33 @@ function save(blob, name) {
   link.href = url(blob);
   link.download = name;
   link.className = "download";
+  if (/^image\/(png|jpeg|webp)$/.test(blob.type)) {
+    const next = add($("#result"), "div", "");
+    next.className = "continueTools";
+    add(next, "b", "Use this image in");
+    for (const n of [0, 52, 57, 58, 59, 45].filter((n) => n !== i))
+      add(next, "button", tools[n][1], () =>
+        openTool(n, [new File([blob], name, { type: blob.type })]),
+      );
+  }
 }
 function setup() {
+  if (i >= 52) {
+    const active = i;
+    import("/playground.js")
+      .then(({ mount }) => {
+        if (active !== i) return;
+        creator = mount(i, { add, say, save, clear, encode, openTool });
+        if (queued.length) {
+          creator.receive(queued);
+          queued = [];
+        }
+      })
+      .catch(() =>
+        say("Could not start the editor. Reload the page to try again."),
+      );
+    return;
+  }
   const c = $("#controls");
   if ([47, 50, 51].includes(i))
     return interactive(i, c, { add, say, clear, save });

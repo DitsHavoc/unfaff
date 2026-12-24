@@ -1,6 +1,6 @@
 # Unfaff
 
-52 free browser utilities. Files are held in memory for the current page. No upload endpoint, external assets, advertising or tracking.
+60 free browser utilities. Files are held in memory for the current page. No upload endpoint, external assets, advertising or tracking.
 
 ## Development
 
@@ -31,4 +31,12 @@ Run tests.py with python-docx and pillow-heif installed in addition to the smoke
 
 Search now ranks names, aliases and descriptions, normalises spelling, recognises conversion direction and opens matching image size presets. The New tools filter covers IDs 41–51. PDF to PNG/JPG supports selected pages (50 pages and 100 MB of output per batch). Use a photo or screenshot for QR and barcode decoding. Speaker Test plays the bundled knock sample on demand. The FPS test measures browser callbacks over five seconds.
 
-The 200 phrases in qa/queries.txt are a regression set, not a search-volume ranking. A number identifies the intended tool, a question mark flags incomplete support, and a dash indicates a missing solution. With the local server running on port 8077, run python qa/search.py and python qa/release.py in addition to the original suites. The latter needs reportlab. The tests verify 89 full matches in first place, with 14 partial and 97 missing. Media tests exercise browser controls, not physical speakers.
+The 200 phrases in qa/queries.txt are a regression set, not a search-volume ranking. A number identifies the intended tool, a question mark flags incomplete support, and a dash indicates a missing solution. With the local server running on port 8077, run python qa/search.py and python qa/release.py in addition to the original suites. The latter needs reportlab. The v0.3 baseline was 89 full matches in first place, with 14 partial and 97 missing. Media tests exercise browser controls, not physical speakers.
+
+## v0.4.0
+
+The Creative Playground at /creative/ links to eight editors (IDs 52–59). The drawing routines in playground.js are shared between the live preview and the export. scenes.js contains original vector sample artwork. gif-worker.js quantises one frame at a time and assembles the GIF off the UI thread. No uploads, tracking or hosted conversion service. Only favourites and recent tool IDs persist in this browser.
+
+Creative inputs are limited to 100 MB per selection. Single still images are scaled to a maximum long edge of 4096 px, collage sources to 1800 px, and GIF sources to 960 px. Animated exports use a maximum long edge of 640 px. Short video clips need a browser-supported codec, finite duration and a selection up to eight seconds long. Projects, undo history and file hand-offs last only for the current page.
+
+Run python qa/creative.py with FFmpeg installed. The suite checks all eight exports, changes between frames, real WebM trimming, saved tools, undo/redo and moving an image between tools. The 200-phrase regression suite now expects 95 full matches, with 14 partial and 91 missing.

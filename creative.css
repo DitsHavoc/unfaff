@@ -1,0 +1,359 @@
+@font-face {
+  font-family: Anton;
+  src: url(/anton.woff2);
+}
+@font-face {
+  font-family: Bangers;
+  src: url(/bangers.woff2);
+}
+#heart {
+  font: 26px Arial;
+  padding: 6px 12px;
+}
+#heart[aria-pressed="true"] {
+  background: #ffb5d1;
+}
+.playLink,
+.playBanner {
+  background: #ccb6ff;
+  border: var(--line);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 26px;
+}
+.playLink span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: 600 24px Fred;
+}
+.playLink:hover {
+  background: #ffd779;
+}
+.playBanner {
+  padding: 3% 5%;
+  background: #ffbbd8;
+}
+.playBanner h1 {
+  font-size: clamp(32px, 4vw, 62px);
+}
+.playBanner > svg {
+  width: 30%;
+  max-height: 175px;
+}
+.playBanner p {
+  max-width: 570px;
+  margin-top: 12px;
+}
+nav {
+  gap: 7px;
+}
+nav button {
+  padding: 8px 13px;
+}
+body:has(#play) article {
+  max-width: none;
+  --c: #d3beff;
+}
+body:has(#play) header {
+  padding: 8px 3%;
+  background: linear-gradient(108deg, #d3beff, #ffcae2);
+}
+body:has(#play) h1 {
+  font-size: clamp(29px, 4vw, 46px);
+}
+body:has(#play) header > svg {
+  max-width: 134px;
+}
+body:has(#play) #work {
+  padding: clamp(12px, 2vw, 23px);
+}
+.toolbar,
+.continueTools,
+.frames,
+.tile,
+.exportRow {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.toolbar button,
+.continueTools button,
+.settings button {
+  padding: 8px 13px;
+  font-size: 15px;
+  border-radius: 11px;
+}
+.toolbar button:first-child {
+  background: #ffdd67;
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(235px, 30%);
+  gap: 22px;
+  margin: 16px 0;
+}
+.leftStage,
+.settings,
+.settings label {
+  min-width: 0;
+}
+.previewBoard {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 2px solid;
+  overflow: hidden;
+  background: repeating-conic-gradient(#f1edf9 0 25%, #faf9ff 0 50%) 0/24px 24px;
+  border-radius: 15px;
+}
+.previewBoard canvas {
+  grid-area: 1/1;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 475px;
+  object-fit: contain;
+}
+.original {
+  pointer-events: none;
+}
+.output {
+  cursor: grab;
+  touch-action: none;
+}
+.output:active {
+  cursor: grabbing;
+}
+.settings {
+  display: flex;
+  align-self: start;
+  flex-direction: column;
+  gap: 10px;
+  background: #faf6ff;
+  padding: 16px;
+  border: 2px solid;
+  border-radius: 15px;
+}
+.settings label,
+.toolbar label {
+  font-weight: 850;
+  font-size: 15px;
+  display: block;
+}
+.settings input,
+.settings select {
+  display: block;
+  width: 100%;
+  padding: 7px 10px;
+  margin-top: 4px;
+  border-radius: 9px;
+  font-size: 16px;
+  font-weight: 650;
+}
+.settings input[type="color"] {
+  height: 39px;
+  padding: 3px;
+}
+.settings output {
+  display: block;
+  font-size: 13px;
+}
+.settings input[type="range"],
+.toolbar input[type="range"] {
+  padding: 0;
+  vertical-align: middle;
+  accent-color: #6341bd;
+}
+.studioMeta {
+  font-size: 14px;
+  margin: 9px 0;
+}
+.leftStage small {
+  display: block;
+  max-width: none;
+  margin: 9px 0;
+}
+.frames {
+  margin-top: 10px;
+}
+.tile {
+  width: 84px;
+  gap: 1px;
+  cursor: grab;
+}
+.tile canvas {
+  border: 2px solid;
+  border-radius: 8px;
+  box-sizing: content-box;
+}
+.tile button {
+  width: 27px;
+  padding: 0;
+  border-radius: 7px;
+}
+.exportRow {
+  padding-top: 14px;
+  border-top: 2px solid;
+  gap: 14px;
+}
+.exportRow button:first-child {
+  background: var(--ink);
+  color: #fff;
+  padding: 12px 23px;
+  font-size: 18px;
+}
+.exportRow span {
+  font-size: 14px;
+}
+#result.done .download {
+  animation: pop 0.45s ease-out;
+}
+#result.done:before {
+  content: "✦";
+  font-size: 28px;
+  color: #8d49bf;
+  animation: pop 0.6s ease-out;
+}
+.card[data-cat="Creative"]:hover > svg,
+.playBanner > svg {
+  animation: wobble 2s ease-in-out infinite;
+}
+@keyframes wobble {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-5px) rotate(5deg);
+  }
+}
+@keyframes pop {
+  0% {
+    transform: scale(0.65);
+  }
+  55% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (max-width: 740px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .settings {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 11px;
+  }
+  .settings label:has(input[type="text"]),
+  .settings small,
+  .settings label:has(#pg-preset) {
+    grid-column: 1/-1;
+  }
+  .playLink {
+    padding: 12px;
+    margin-bottom: 16px;
+  }
+  .playLink span {
+    font-size: 19px;
+  }
+  .playLink b {
+    font-size: 13px;
+    text-align: right;
+  }
+  .previewBoard canvas {
+    max-height: 330px;
+  }
+  .toolbar button {
+    font-size: 13px;
+    padding: 7px 9px;
+  }
+  #heart {
+    padding: 3px 7px;
+  }
+  .bar {
+    gap: 8px;
+  }
+  body:has(#play) header > svg {
+    width: 20%;
+  }
+  .playBanner > svg {
+    width: 24%;
+  }
+  .playBanner p {
+    font-size: 15px;
+  }
+  .tile {
+    width: 68px;
+  }
+  .tile canvas {
+    width: 64px;
+  }
+  .tile button {
+    width: 22px;
+  }
+  .settings button {
+    padding: 5px;
+  }
+  .toolbar input {
+    max-width: 45%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #result.done .download,
+  #result.done:before,
+  .card[data-cat="Creative"]:hover > svg,
+  .playBanner > svg {
+    animation: none;
+  }
+}
+nav button {
+  padding: 8px 9px;
+  font-size: 15px;
+  gap: 6px;
+}
+@media (max-width: 740px) {
+  nav button {
+    font-size: 14px;
+    padding: 7px 9px;
+  }
+  .playLink span {
+    font-size: 17px;
+  }
+  .playLink b {
+    font-size: 0;
+  }
+  .playLink b:after {
+    content: "Explore →";
+    font-size: 13px;
+  }
+  .playLink {
+    gap: 4px;
+  }
+  .playLink span svg {
+    width: 16px;
+  }
+  .playLink span {
+    gap: 5px;
+  }
+}
+@media (max-width: 400px) {
+  .toolbar button {
+    padding: 7px;
+    font-size: 12px;
+  }
+  .toolbar {
+    gap: 5px;
+  }
+}

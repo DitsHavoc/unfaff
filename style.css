@@ -772,10 +772,10 @@ body[data-i="26"] #status:not(:empty) {
   background: #ffce3b;
   border: 3px solid;
 }
-nav button:last-child {
+nav button:nth-child(8) {
   background: #ffe48b;
 }
-nav button:last-child[aria-pressed="true"] {
+nav button:nth-child(8)[aria-pressed="true"] {
   background: #201e20;
 }
 @media (max-width: 620px) {

@@ -135,8 +135,8 @@
 44 colour palette from image
 43 color picker from image
 - remove location data from photo
-- add watermark to image
-- combine images side by side
+59 add watermark to image
+55 combine images side by side
 - resize multiple images at once
 #PDF & Office files
 14 jpg to pdf
@@ -196,10 +196,10 @@
 - mp3 converter
 - mp4 to mp3
 - mp3 cutter
-- gif maker
-- video to gif
-- mp4 to gif
-- meme generator
+53 gif maker
+54 video to gif
+54 mp4 to gif
+52 meme generator
 - video editor
 #Hardware tests
 31 mic test
