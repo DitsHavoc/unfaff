@@ -1,0 +1,209 @@
+const ink = "#201e20",
+  yellow = "#ffcf38",
+  red = "#ff644f",
+  sky = "#83ccff",
+  mint = "#66dbad",
+  paper = "#fffdf4",
+  lilac = "#b597ff";
+const p = (d, c = "none") => '<path d="' + d + '" fill="' + c + '"/>';
+const box = (x, y, w, h, c, r = 5) =>
+  '<rect x="' +
+  x +
+  '" y="' +
+  y +
+  '" width="' +
+  w +
+  '" height="' +
+  h +
+  '" rx="' +
+  r +
+  '" fill="' +
+  c +
+  '"/>';
+const dot = (x, y, r, c = ink) =>
+  '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + c + '"/>';
+const g = (t, b) => '<g transform="' + t + '">' + b + "</g>";
+const svg = (v, b) =>
+  '<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="' +
+  v +
+  '" stroke="' +
+  ink +
+  '" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+  b +
+  "</svg>";
+const face =
+  '<g stroke-width="5"><path d="M-16 -10v8M16 -10v8M-9 7q9 12 18 0"/></g>';
+const star = p("M0 -15Q1 -2 12 0Q1 1 0 15Q-2 1 -12 0Q-1 -2 0 -15", paper);
+const sheet =
+  p("M-34 -43H12L34 -21V43H-34Z", paper) + p("M12 -43V-21H34", yellow);
+const photo =
+  box(-49, -39, 98, 80, paper) +
+  box(-40, -30, 80, 56, sky, 1) +
+  dot(19, -15, 7, yellow) +
+  p("M-40 15L-16 -13L6 10L17 1L40 21V26H-40Z", mint);
+export const logo = svg(
+  "-34 -34 68 68",
+  p(
+    "M-9 -24C-7 -37 10 -33 11 -23C22 -31 33 -17 23 -9C38 -6 33 12 23 11C31 25 14 31 9 23C6 37 -11 34 -11 23C-25 31 -31 15 -23 9C-38 5 -33 -12 -23 -11C-31 -24 -15 -31 -9 -24Z",
+    yellow,
+  ) + g("scale(.62)", face),
+);
+export const hero = svg(
+  "0 0 430 262",
+  '<ellipse cx="220" cy="239" rx="133" ry="9" fill="#e9ac23" stroke="none"/>' +
+    g("translate(66 50)", star) +
+    g("translate(350 173) scale(.76)", star) +
+    p(
+      "M104 70L89 59M110 55L104 39M365 130l17 5M367 117l14 -4M45 195l-13 9M52 205l-6 13",
+    ) +
+    '<g class="float">' +
+    g("translate(340 60) rotate(17) scale(.93)", photo) +
+    "</g>" +
+    g(
+      "translate(80 147) rotate(-19)",
+      sheet + g("translate(0 9) scale(.74)", face),
+    ) +
+    g(
+      "translate(214 130) rotate(-6)",
+      p(
+        "M-29 76Q-24 105 -58 96Q-73 91 -83 108H-15L-10 76M34 72Q33 98 61 94Q84 92 83 108H18L14 76",
+        ink,
+      ) +
+        box(-91, -84, 191, 164, lilac, 21) +
+        box(-91, -84, 173, 164, paper, 21) +
+        box(-76, -69, 142, 110, ink, 20) +
+        box(-70, -62, 134, 100, mint, 18) +
+        g("translate(-6 -13) scale(1.6)", face) +
+        p("M-54 -40l7 -7M-50 -29l16 -16") +
+        dot(-61, 60, 6, red) +
+        box(7, 56, 52, 7, ink, 3) +
+        p("M-90 3Q-132 -2 -131 39M98 16Q131 22 129 -17"),
+    ) +
+    g(
+      "translate(82 180) rotate(-30)",
+      box(-21, -16, 42, 32, paper, 14) + p("M-11 -15v12M0 -15v12M11 -15v12"),
+    ) +
+    g(
+      "translate(336 94) rotate(22)",
+      box(-21, -16, 42, 32, paper, 14) + p("M-11 -15v12M0 -15v12M11 -15v12"),
+    ),
+);
+const zip =
+  p("M-56 -34H-14L-4 -23H56V39H-56Z", yellow) +
+  box(-56, -17, 112, 56, "#ffac32") +
+  box(-6, -33, 12, 72, paper, 0) +
+  Array.from({ length: 8 }, (_, i) => p("M-5 " + (i * 8 - 27) + "h10")).join(
+    "",
+  ) +
+  box(-10, -12, 20, 25, sky) +
+  dot(0, 5, 2);
+const monitor =
+  box(-59, -42, 118, 76, paper, 9) +
+  box(-51, -34, 102, 59, sky) +
+  p("M-12 34l-4 12h32l-4 -12M-26 46h52");
+const keys =
+  box(-67, -26, 134, 64, ink, 9) +
+  box(-67, -32, 134, 63, paper, 9) +
+  Array.from({ length: 18 }, (_, j) =>
+    box(
+      -57 + (j % 6) * 20,
+      -24 + Math.floor(j / 6) * 17,
+      14,
+      12,
+      [yellow, lilac, mint, sky, paper, red][(j * 7 + Math.floor(j / 6)) % 6],
+      2,
+    ),
+  ).join("");
+const pdf =
+  sheet +
+  box(-42, -5, 63, 28, red) +
+  '<text x="-11" y="16" font-family="sans-serif" font-size="19" font-weight="900" fill="white" stroke="none" text-anchor="middle">PDF</text>';
+const tag = (s, c = paper) =>
+  box(-52, -31, 104, 62, c, 10) +
+  '<text x="0" y="13" font-family="sans-serif" font-size="36" font-weight="900" text-anchor="middle" fill="' +
+  ink +
+  '" stroke="none">' +
+  s +
+  "</text>";
+const press =
+  box(-47, -54, 94, 105, ink) +
+  box(-36, -53, 72, 104, paper) +
+  box(-10, -47, 20, 29, sky) +
+  g("translate(0 16) scale(.74 .52)", photo) +
+  '<g class="platen">' +
+  box(-58, -24, 116, 19, yellow) +
+  p("M-50 -6l12 -17M-27 -6l12 -17M-4 -6l12 -17M19 -6l12 -17M42 -6l12 -17") +
+  "</g>" +
+  box(-61, -57, 122, 17, red) +
+  box(-61, 39, 122, 17, red) +
+  dot(47, -49, 3, paper) +
+  p("M-51 13l-12 -5M-50 22l-12 6M51 14l13 -6M51 24l11 5");
+const images = [
+  press,
+  g("translate(-24 -8) rotate(-12)", pdf) +
+    g("translate(22 6) rotate(12)", pdf),
+  zip,
+  keys,
+  photo,
+  tag("Aa", yellow),
+  pdf,
+  monitor,
+  photo,
+  photo,
+  photo,
+  photo,
+  pdf,
+  pdf,
+  pdf,
+  zip,
+  zip,
+  tag("abc"),
+  tag("123"),
+  monitor,
+];
+export function art(i) {
+  let a = images[i],
+    symbol = [
+      "",
+      "",
+      "",
+      "",
+      "↔",
+      "",
+      "✂",
+      "",
+      "↻",
+      "JPG",
+      "◩",
+      "◐",
+      "−",
+      "↻",
+      "+",
+      "↓",
+      "Aa",
+      "",
+      "",
+      "",
+    ][i];
+  if (i === 7) a += g("translate(0 -5) scale(.72)", face);
+  if (i === 19)
+    a += p(
+      "M-20 -28V-14M-27 -21H-13M22 6v13M16 12h12M-9 -13h27v19H-9Z",
+      yellow,
+    );
+  if (i === 15) a += p("M-27 -33l-18 -24M29 -34l16 -23");
+  return svg(
+    "-110 -72 220 144",
+    '<ellipse cy="55" rx="67" ry="6" fill="' +
+      ink +
+      '" opacity=".14" stroke="none"/>' +
+      g("translate(-83 -19) scale(.7)", star) +
+      g("translate(78 28) scale(.6)", star) +
+      p("M64 -35l9 -12M73 -27l14 -4M-75 19l-9 5") +
+      g(
+        "rotate(" + (i === 0 ? 0 : i % 2 ? 8 : -8) + ")",
+        a +
+          (symbol ? g("translate(32 23) scale(.56)", tag(symbol, yellow)) : ""),
+      ),
+  );
+}

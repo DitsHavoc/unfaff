@@ -1,0 +1,668 @@
+const $ = (s) => document.querySelector(s),
+  all = (s) => [...document.querySelectorAll(s)];
+const tools = JSON.parse($("#data").textContent);
+let i = +document.body.dataset.i,
+  files = [],
+  urls = [],
+  busy = false;
+const imageTools = [0, 4, 8, 9, 10, 11],
+  pdfTools = [1, 6, 12, 13],
+  multi = [1, 2, 14, 16];
+const isPhoto = (f) =>
+  /\.(png|jpe?g|webp|bmp|avif)$/i.test(f.name) ||
+  /^image\/(png|jpeg|webp|bmp|avif)$/.test(f.type);
+const isPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+const isZip = (f) => /\.zip$/i.test(f.name);
+const size = (b) =>
+  b >= 1e6 ? (b / 1e6).toFixed(2) + " MB" : Math.ceil(b / 1000) + " KB";
+function add(parent, tag, text, click) {
+  const el = document.createElement(tag);
+  el.textContent = text;
+  if (click) el.onclick = click;
+  parent.append(el);
+  return el;
+}
+function shared() {
+  $("#privacy").onclick = () => $("dialog").showModal();
+  $("#random").onclick = () => {
+    const choices = tools.filter((_, n) => n !== i);
+    location.href =
+      "/" + choices[Math.floor(Math.random() * choices.length)][0] + "/";
+  };
+  if ($("#pick")) {
+    $("#pick").onclick = () => $("#file").click();
+    $("#file").onchange = (e) => {
+      receive([...e.target.files]);
+      e.target.value = "";
+    };
+  }
+}
+shared();
+window.ondragover = (e) => {
+  e.preventDefault();
+  if ($("#pick")) document.body.classList.add("drag");
+};
+window.ondragleave = (e) => {
+  if (!e.relatedTarget) document.body.classList.remove("drag");
+};
+window.ondrop = (e) => {
+  e.preventDefault();
+  document.body.classList.remove("drag");
+  if ($("#pick")) receive([...e.dataTransfer.files]);
+};
+window.onpopstate = () => location.reload();
+if (i < 0) {
+  const input = $("input[type=search]"),
+    tabs = all("nav button");
+  function filter(cat) {
+    let count = 0;
+    for (const el of all(".card")) {
+      const match =
+        (!cat || cat === el.dataset.cat) &&
+        input.value
+          .toLowerCase()
+          .trim()
+          .split(/\s+/)
+          .every((q) =>
+            tools[el.dataset.i].join(" ").toLowerCase().includes(q),
+          );
+      el.hidden = !match;
+      if (match) count++;
+    }
+    $("#empty").hidden = !!count;
+  }
+  tabs.forEach(
+    (b, n) =>
+      (b.onclick = () => {
+        input.value = "";
+        tabs.forEach((t) => t.setAttribute("aria-pressed", t === b));
+        filter(n ? b.textContent.trim() : "");
+      }),
+  );
+  input.oninput = () => {
+    tabs.forEach((t, n) => t.setAttribute("aria-pressed", !n));
+    filter();
+  };
+} else setup();
+async function openTool(n, batch) {
+  const link = "/" + tools[n][0] + "/";
+  try {
+    const res = await fetch(link);
+    if (!res.ok) throw Error();
+    const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+    history.pushState({}, "", link);
+    document.title = doc.title;
+    $("main").replaceWith(doc.querySelector("main"));
+    i = n;
+    shared();
+    setup();
+    receive(batch);
+    scrollTo(0, 0);
+  } catch {
+    location.href = link;
+  }
+}
+function receive(batch) {
+  if (!batch.length || busy) return;
+  if (i === -1) {
+    const panel = $("#suggest");
+    panel.hidden = false;
+    panel.replaceChildren();
+    add(
+      panel,
+      "b",
+      (batch.length === 1 ? batch[0].name : batch.length + " files") +
+        " · " +
+        size(batch.reduce((a, b) => a + b.size, 0)) +
+        " — Choose a fix",
+    );
+    let choices = [];
+    if (batch.every(isPhoto))
+      choices = batch.length === 1 ? [...imageTools, 14] : [14];
+    if (batch.every(isPdf)) choices = batch.length === 1 ? [6, 12, 13, 1] : [1];
+    if (batch.length === 1 && isZip(batch[0])) choices = [15];
+    for (const n of [...choices, 2, 16])
+      add(panel, "button", tools[n][1], () => openTool(n, batch));
+    add(panel, "button", "Clear", () => {
+      panel.replaceChildren();
+      panel.hidden = true;
+    });
+    panel.scrollIntoView({ block: "nearest" });
+    return;
+  }
+  clear();
+  const valid = pdfTools.includes(i)
+    ? isPdf
+    : imageTools.includes(i) || i === 14
+      ? isPhoto
+      : i === 15
+        ? isZip
+        : () => true;
+  if (!batch.every(valid))
+    return say(
+      "That file type doesn’t fit this tool. " + $("#hint").textContent,
+    );
+  if (!multi.includes(i) && batch.length > 1)
+    return say("Choose just one file for this tool.");
+  const next = multi.includes(i) ? files.concat(batch) : batch;
+  if (next.reduce((a, b) => a + b.size, 0) > 100000000 || next.length > 200)
+    return say("Try a smaller batch, up to 100 MB and 200 files.");
+  files = next;
+  renderList();
+}
+function renderList() {
+  clear();
+  const list = $("#list");
+  list.replaceChildren();
+  files.forEach((f, n) => {
+    const row = add(list, "div", "");
+    row.className = "entry";
+    add(row, "span", f.name + " · " + size(f.size));
+    if (n)
+      add(row, "button", "↑", () => {
+        [files[n - 1], files[n]] = [files[n], files[n - 1]];
+        renderList();
+      }).ariaLabel = "Move up";
+    add(row, "button", "×", () => {
+      files.splice(n, 1);
+      renderList();
+    }).ariaLabel = "Remove file";
+  });
+  $("#controls").hidden = !files.length;
+  if (files.length && imageTools.includes(i)) preview(files[0]);
+}
+function say(s) {
+  $("#status").textContent = s;
+}
+function clear() {
+  urls.forEach((u) => URL.revokeObjectURL(u));
+  urls = [];
+  $("#result").replaceChildren();
+  say("");
+}
+function url(blob) {
+  const u = URL.createObjectURL(blob);
+  urls.push(u);
+  return u;
+}
+function preview(blob) {
+  let img = add($("#result"), "img", "");
+  img.src = url(blob);
+  img.alt = "Image preview";
+}
+function save(blob, name) {
+  const link = add(
+    $("#result"),
+    "a",
+    "Download " + name + " · " + size(blob.size),
+  );
+  link.href = url(blob);
+  link.download = name;
+  link.className = "download";
+}
+function setup() {
+  const c = $("#controls");
+  if (!$("#pick")) return extras(c);
+  const many = multi.includes(i),
+    photo = imageTools.includes(i) || i === 14,
+    pdf = pdfTools.includes(i);
+  $("#file").multiple = many;
+  $("#file").accept = photo
+    ? ".jpg,.jpeg,.png,.webp,.bmp,.avif"
+    : pdf
+      ? ".pdf"
+      : i === 15
+        ? ".zip"
+        : "";
+  $("#hint").textContent =
+    "Or drop " +
+    (many ? "files" : "one file") +
+    " here · " +
+    (photo
+      ? "JPG, PNG, WebP, BMP or AVIF"
+      : pdf
+        ? "PDF only"
+        : i === 15
+          ? "ZIP only"
+          : "Any file type");
+  if (!many) $("#pick").lastChild.textContent = " Choose file";
+  const field = (name, html) => "<label>" + name + " " + html + "</label>";
+  const select = (name, opts) =>
+    field(
+      name,
+      '<select id="mode">' +
+        opts.map((t) => "<option>" + t + "</option>").join("") +
+        "</select>",
+    );
+  const angle = select("Rotate", ["90°", "180°", "270°"]);
+  c.innerHTML =
+    {
+      0: field(
+        "Maximum MB",
+        '<input id="val" type="number" min=".01" max="100" step=".1" value="2">',
+      ),
+      4: field(
+        "Width in pixels",
+        '<input type="number" id="val" value="1000">',
+      ),
+      8: angle,
+      9: select("Save as", ["JPG", "PNG", "WebP"]),
+      10: select("Direction", ["Left to right", "Top to bottom"]),
+      13: angle,
+      16: field("Name", '<input id="val" value="Photo" maxlength="60">'),
+    }[i] || "";
+  if ([6, 12, 13].includes(i))
+    c.innerHTML += field(
+      i === 12
+        ? "Remove pages"
+        : i === 13
+          ? "Pages (blank for all)"
+          : "Keep pages",
+      '<input id="val" placeholder="1, 3-5">',
+    );
+  c.hidden = true;
+  c.oninput = clear;
+  add(
+    c,
+    "button",
+    {
+      0: "Crush image",
+      1: "Merge PDFs",
+      2: "Make ZIP",
+      12: "Remove pages",
+      15: "Open ZIP",
+      16: "Rename & zip",
+    }[i] || "Create copy",
+    run,
+  ).id = "go";
+}
+async function run() {
+  if (busy) return;
+  busy = true;
+  clear();
+  say("Working…");
+  $("#work").inert = true;
+  document.body.classList.add("busy");
+  const val = $("#val")?.value.trim(),
+    mode = $("#mode")?.selectedIndex || 0;
+  try {
+    if (imageTools.includes(i)) await picture(val, mode);
+    else if (pdfTools.includes(i) || i === 14) await documents(val, mode);
+    else await archive(val);
+    if ($("#status").textContent === "Working…")
+      say("Ready! Your originals are unchanged.");
+  } catch (err) {
+    clear();
+    say(
+      err instanceof Friendly
+        ? err.message
+        : "Unable to read this file. Check it opens on your device and isn’t password protected.",
+    );
+  } finally {
+    busy = false;
+    $("#work").inert = false;
+    document.body.classList.remove("busy");
+  }
+}
+class Friendly extends Error {}
+function check(ok, message) {
+  if (!ok) throw new Friendly(message);
+}
+async function raster(file, w, mode, format) {
+  const img = await createImageBitmap(file);
+  try {
+    const canvas = document.createElement("canvas");
+    const width = w || img.width,
+      height = Math.max(1, Math.round((img.height * width) / img.width));
+    const turn = i === 8 ? mode + 1 : 0;
+    check(
+      width * height <= 32000000 && Math.max(width, height) <= 16384,
+      "Try a smaller image or width.",
+    );
+    canvas.width = turn % 2 ? height : width;
+    canvas.height = turn % 2 ? width : height;
+    const ctx = canvas.getContext("2d");
+    if (format === "jpeg") {
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.translate(canvas.width / 2, canvas.height / 2);
+    ctx.rotate((turn * Math.PI) / 2);
+    if (i === 10) ctx.scale(mode ? 1 : -1, mode ? -1 : 1);
+    if (i === 11) ctx.filter = "grayscale(1)";
+    ctx.drawImage(img, -width / 2, -height / 2, width, height);
+    return canvas;
+  } finally {
+    img.close();
+  }
+}
+function encode(canvas, type, q = 0.92) {
+  return new Promise((resolve, reject) =>
+    canvas.toBlob(
+      (b) =>
+        b && b.type === "image/" + type
+          ? resolve(b)
+          : reject(
+              new Friendly(
+                "This browser can’t save that format. Try a different one.",
+              ),
+            ),
+      "image/" + type,
+      q,
+    ),
+  );
+}
+async function picture(val, mode) {
+  if (i === 4)
+    check(
+      Number.isInteger(+val) && +val > 0 && +val <= 16384,
+      "Choose a whole width from 1 to 16,384 pixels.",
+    );
+  const format =
+    i === 0 ? "jpeg" : i === 9 ? ["jpeg", "png", "webp"][mode] : "png";
+  let canvas = await raster(files[0], i === 4 ? +val : 0, mode, format);
+  let blob = await encode(canvas, format);
+  if (i === 0) {
+    check(
+      +val >= 0.01 && +val <= 100,
+      "Choose a target between 0.01 and 100 MB.",
+    );
+    const limit = Math.min(+val * 1e6, files[0].size - 1);
+    for (let k = 0; blob.size > limit && k < 14; k++) {
+      if (k > 3)
+        canvas = await raster(
+          files[0],
+          Math.max(1, Math.floor(canvas.width * 0.75)),
+          mode,
+          format,
+        );
+      blob = await encode(canvas, format, [0.84, 0.72, 0.6, 0.48][k] || 0.58);
+    }
+    check(
+      blob.size <= limit,
+      "This image is already tiny. Try a larger limit or use Resize Image.",
+    );
+  }
+  say(
+    size(files[0].size) +
+      " → " +
+      size(blob.size) +
+      " · " +
+      canvas.width +
+      " × " +
+      canvas.height +
+      " px",
+  );
+  save(blob, "unfaff." + (format === "jpeg" ? "jpg" : format));
+  preview(blob);
+}
+function range(input, total) {
+  const result = new Set();
+  for (const part of input.split(",")) {
+    const match = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    const a = +match?.[1],
+      b = +(match?.[2] || a);
+    check(
+      a >= 1 && b >= a && b <= total,
+      "Enter pages from 1 to " + total + ", separated by commas.",
+    );
+    for (let n = a; n <= b; n++) result.add(n - 1);
+  }
+  return [...result];
+}
+async function documents(val, mode) {
+  if (i === 1) check(files.length > 1, "Add another PDF to merge.");
+  if (!window.PDFLib)
+    await new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = "/pdf.js";
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.append(s);
+    });
+  const { PDFDocument, degrees } = window.PDFLib;
+  let dest = await PDFDocument.create();
+  for (const file of files) {
+    if (i === 14) {
+      const canvas = await raster(file, 0, 0, "jpeg");
+      const image = await dest.embedJpg(
+        await (await encode(canvas, "jpeg")).arrayBuffer(),
+      );
+      const [w, h] = image.width > image.height ? [842, 595] : [595, 842];
+      const page = dest.addPage([w, h]);
+      const { width, height } = image.scaleToFit(w - 36, h - 36);
+      page.drawImage(image, {
+        x: (w - width) / 2,
+        y: (h - height) / 2,
+        width,
+        height,
+      });
+      continue;
+    }
+    const src = await PDFDocument.load(await file.arrayBuffer());
+    const all = src.getPageIndices();
+    let pages = i === 1 || (i === 13 && !val) ? all : range(val, all.length);
+    if (i === 13) {
+      dest = src;
+      for (const index of pages) {
+        const page = src.getPage(index);
+        page.setRotation(
+          degrees((page.getRotation().angle + 90 * (mode + 1)) % 360),
+        );
+      }
+    } else {
+      if (i === 12) pages = all.filter((n) => !pages.includes(n));
+      check(pages.length, "Leave at least one page in the PDF.");
+      for (const page of await dest.copyPages(src, pages)) dest.addPage(page);
+    }
+  }
+  save(
+    new Blob([await dest.save()], { type: "application/pdf" }),
+    "unfaff.pdf",
+  );
+  say("Ready · " + dest.getPageCount() + " page(s)");
+}
+async function archive(val) {
+  const { zipSync, unzipSync } = await import("/zip.js");
+  if (i === 15) {
+    let sum = 0,
+      count = 0;
+    const data = unzipSync(new Uint8Array(await files[0].arrayBuffer()), {
+      filter: (f) => {
+        sum += f.originalSize;
+        check(
+          sum <= 100000000 && ++count <= 300,
+          "Use a ZIP with fewer than 300 entries and under 100 MB extracted.",
+        );
+        return (
+          !f.name.endsWith("/") &&
+          !["__proto__", "constructor", "prototype"].includes(f.name)
+        );
+      },
+    });
+    check(Object.keys(data).length, "No files in this archive.");
+    for (const [name, bytes] of Object.entries(data))
+      save(new Blob([bytes]), name.split(/[\\/]/).pop());
+  } else {
+    const entries = Object.create(null);
+    if (i === 16)
+      check(
+        val && !/[\\/:*?"<>|]/.test(val),
+        "Choose a simple name without special characters.",
+      );
+    for (const [n, file] of files.entries()) {
+      const suffix = file.name.match(/\.[^.]+$/)?.[0] || "";
+      let name =
+        i === 16
+          ? val + "-" + String(n + 1).padStart(3, "0") + suffix
+          : file.name;
+      while (name in entries || name in Object.prototype) name = "copy-" + name;
+      entries[name] = new Uint8Array(await file.arrayBuffer());
+    }
+    save(
+      new Blob([zipSync(entries, { level: 4 })], { type: "application/zip" }),
+      "unfaff.zip",
+    );
+  }
+}
+function extras(c) {
+  const res = $("#result");
+  if (i === 3) {
+    const keys = new Set(),
+      pad = add(c, "button", "Click here, then press a key");
+    pad.id = "pad";
+    pad.onkeydown = (e) => {
+      if (e.key === "Tab") return;
+      e.preventDefault();
+      const key = e.code || e.key;
+      if (!keys.has(key)) add(res, "kbd", key);
+      keys.add(key);
+      pad.textContent = key + " pressed";
+      say(keys.size + " unique keys detected");
+    };
+    pad.onkeyup = () => (pad.textContent = "Try another key");
+    add(c, "button", "Reset", () => {
+      keys.clear();
+      clear();
+      pad.focus();
+    });
+  } else if (i === 7) {
+    add(c, "button", "Start screen test", () => {
+      const panel = add(document.body, "div", "");
+      panel.id = "screen";
+      const colours = ["#000", "#fff", "#f00", "#0f0", "#00f"];
+      let n = 0;
+      panel.style.background = colours[n];
+      panel.onclick = () =>
+        (panel.style.background = colours[++n % colours.length]);
+      const stop = () => {
+        if (document.fullscreenElement) document.exitFullscreen();
+        panel.remove();
+        document.removeEventListener("keydown", esc);
+      };
+      const esc = (e) => {
+        if (e.key === "Escape") stop();
+      };
+      document.addEventListener("keydown", esc);
+      add(panel, "button", "Finish", stop).focus();
+      panel.requestFullscreen?.().catch(() => {});
+    });
+  } else if (i === 19) {
+    const shortcuts = {
+      Windows: [
+        ["Windows", "Shift", "S"],
+        ["Windows", "PrtScn"],
+        "Drag over the area, then paste with Ctrl + V.",
+        "Look in Pictures → Screenshots.",
+      ],
+      Mac: [
+        ["Shift", "Command", "4"],
+        ["Shift", "Command", "3"],
+        "Drag over the area to save a screenshot.",
+        "Look on your desktop unless you changed the save location.",
+      ],
+      Chromebook: [
+        ["Ctrl", "Shift", "Show windows"],
+        ["Ctrl", "Show windows"],
+        "Select a region with your pointer.",
+        "Open Downloads to find the capture.",
+      ],
+      Android: [
+        null,
+        ["Power", "Volume down"],
+        "",
+        "Press briefly together. On most phones you can crop the preview.",
+      ],
+      iPhone: [
+        null,
+        ["Side", "Volume up"],
+        "",
+        "For Face ID models. On models with a Home button, press Home and Side or Top.",
+      ],
+    };
+    for (const [name, [partial, full, tip, other]] of Object.entries(
+      shortcuts,
+    )) {
+      const choose = () => {
+        clear();
+        for (const [keys, label, help] of [
+          [partial, "Selected area", tip],
+          [full, "Full screen", other],
+        ])
+          if (keys) {
+            add(res, "div", label);
+            keys.forEach((k) => add(res, "kbd", k));
+            add(res, "div", help).style.width = "100%";
+          }
+      };
+      add(c, "button", name, choose);
+      if (name === "Windows") choose();
+    }
+  } else {
+    const input = add(c, "textarea", "");
+    input.placeholder = "Paste or type here…";
+    input.ariaLabel = "Original text";
+    if (i === 18) {
+      input.oninput = () => {
+        const words = input.value.match(/\S+/g)?.length || 0;
+        say(
+          words +
+            " words · " +
+            [...input.value].length +
+            " characters · " +
+            Math.ceil(words / 200) +
+            " min read",
+        );
+      };
+      input.oninput();
+    } else {
+      const output = add(res, "textarea", "");
+      output.readOnly = true;
+      output.ariaLabel = "Result";
+      const actions =
+        i === 5
+          ? {
+              "Sentence case": (s) =>
+                s
+                  .toLowerCase()
+                  .replace(/(^\s*|[.!?]\s+)(\p{L})/gu, (m) => m.toUpperCase()),
+              lowercase: (s) => s.toLowerCase(),
+              UPPERCASE: (s) => s.toUpperCase(),
+            }
+          : {
+              "Clean spaces": (s) =>
+                s
+                  .trim()
+                  .replace(/[^\S\n]+/g, " ")
+                  .replace(/ *\n+ */g, "\n"),
+              "Remove duplicates": (s) =>
+                [...new Set(s.split("\n"))].join("\n"),
+              "Sort A–Z": (s) =>
+                s
+                  .split("\n")
+                  .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
+                  .join("\n"),
+            };
+      for (const [name, fn] of Object.entries(actions))
+        add(c, "button", name, () => {
+          output.value = fn(input.value);
+          say("");
+        });
+      input.oninput = () => {
+        output.value = "";
+        say("");
+      };
+      add(res, "button", "Copy result", async () => {
+        if (!output.value)
+          return say("Enter some text and choose a change first.");
+        try {
+          await navigator.clipboard.writeText(output.value);
+          say("Copied!");
+        } catch {
+          output.select();
+          say("Use your device’s Copy command.");
+        }
+      });
+    }
+  }
+}

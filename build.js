@@ -1,0 +1,211 @@
+import fs from "node:fs";
+import { art, hero, logo } from "./art.js";
+const tools = [
+  [
+    "compress-image",
+    "Image Crusher",
+    "Images",
+    "Shrink a photo to fit a file size limit.",
+    "Start with 2 MB for an upload form. We reduce JPEG quality first, then dimensions if needed. Transparent areas turn white.",
+  ],
+  [
+    "merge-pdf",
+    "Merge PDFs",
+    "PDFs",
+    "Join several PDFs into one document.",
+    "Choose two or more PDFs. Move them into reading order before joining them.",
+  ],
+  [
+    "zip-files",
+    "Zip Files",
+    "Files",
+    "Pack your files into one ZIP archive.",
+    "Choose files together or add more in batches. Photos and video may already be compressed.",
+  ],
+  [
+    "keyboard-test",
+    "Keyboard Tester",
+    "Computer",
+    "See which keys your browser can detect.",
+    "Click the test area, then press a few keys. Some system shortcuts never reach this page. Avoid typing passwords.",
+  ],
+  [
+    "resize-image",
+    "Resize Image",
+    "Images",
+    "Change the width and keep the proportions.",
+    "Enter a width in pixels. The height adjusts automatically to avoid stretching.",
+  ],
+  [
+    "change-case",
+    "Fix My Caps",
+    "Text",
+    "Change capital letters without retyping.",
+    "Paste your text and choose a case. Check names and abbreviations before copying.",
+  ],
+  [
+    "extract-pdf",
+    "Split a PDF",
+    "PDFs",
+    "Save selected pages as a new PDF.",
+    "Enter page numbers or ranges in the order you want them, such as 3, 1-2.",
+  ],
+  [
+    "screen-test",
+    "Screen Tester",
+    "Computer",
+    "Check your screen for stuck pixels.",
+    "Start the test and tap to change colour. Check the same spot against each background. Press Escape or Finish to return.",
+  ],
+  [
+    "rotate-image",
+    "Rotate Image",
+    "Images",
+    "Turn a sideways photo the right way up.",
+    "Choose a clockwise angle. Check the new orientation in the preview before saving.",
+  ],
+  [
+    "convert-image",
+    "Convert Image",
+    "Images",
+    "Switch between JPG, PNG and WebP.",
+    "Use PNG for transparency or JPG for photos. JPG uses a white background.",
+  ],
+  [
+    "flip-image",
+    "Mirror Image",
+    "Images",
+    "Flip a picture horizontally or vertically.",
+    "Flip left to right to correct mirrored text in a selfie.",
+  ],
+  [
+    "greyscale-image",
+    "Black & White",
+    "Images",
+    "Turn a colour picture into a greyscale PNG.",
+    "Check the contrast in the preview. Your original stays in colour.",
+  ],
+  [
+    "remove-pdf-pages",
+    "PDF Shredder",
+    "PDFs",
+    "Delete unwanted pages from a PDF.",
+    "Type the pages to discard, such as 2, 4-6. Keep at least one page.",
+  ],
+  [
+    "rotate-pdf",
+    "Rotate PDF",
+    "PDFs",
+    "Turn sideways pages in a document.",
+    "Enter a page range or leave it blank to rotate the entire document clockwise.",
+  ],
+  [
+    "images-to-pdf",
+    "Photos to PDF",
+    "PDFs",
+    "Fit photos onto individual A4 pages.",
+    "Arrange the files in order. Each page adapts to portrait or landscape.",
+  ],
+  [
+    "unzip-files",
+    "Unzip Files",
+    "Files",
+    "Open a ZIP and save individual files.",
+    "Choose an unencrypted ZIP under 100 MB. Only open files you trust.",
+  ],
+  [
+    "rename-files",
+    "Bulk Rename",
+    "Files",
+    "Number your files with a shared name.",
+    "Set a short name and arrange your files. Download a ZIP with the new names and original extensions.",
+  ],
+  [
+    "clean-text",
+    "Tidy Text",
+    "Text",
+    "Remove extra spaces or duplicate lines.",
+    "Paste a messy list. Choose whether to clean spacing, sort lines or remove repeated entries.",
+  ],
+  [
+    "word-count",
+    "Word Counter",
+    "Text",
+    "Count words, characters and reading time.",
+    "Paste or type to see live totals. Reading time assumes 200 words per minute.",
+  ],
+  [
+    "screenshot",
+    "Take a Screenshot",
+    "Computer",
+    "Find the shortcut for your device.",
+    "Choose your device and the area to capture. Try the highlighted keys together.",
+  ],
+];
+fs.mkdirSync("dist", { recursive: true });
+const copy = (a, b) => fs.copyFileSync(a, "dist/" + b);
+for (const f of ["fredoka", "nunito"])
+  copy(
+    "node_modules/@fontsource-variable/" +
+      f +
+      "/files/" +
+      f +
+      "-latin-wght-normal.woff2",
+    f + ".woff2",
+  );
+copy("node_modules/fflate/esm/browser.js", "zip.js");
+copy("node_modules/pdf-lib/dist/pdf-lib.min.js", "pdf.js");
+for (const f of ["app.js", "style.css"]) copy(f, f);
+fs.writeFileSync("dist/icon.svg", logo);
+const icon = (name) =>
+  fs.readFileSync("node_modules/lucide-static/icons/" + name + ".svg", "utf8");
+const cards = tools.map(
+  ([url, title, cat, desc], i) =>
+    `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
+);
+const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
+const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor"][i])}${t}</button>`).join("")}</nav><div id="grid">${cards.join("")}</div><p id="empty" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+for (let i = -1; i < tools.length; i++) {
+  const [url, title, cat, desc, help] = tools[i] || [
+    "",
+    "Free online tools",
+    "",
+    "Drop a file to find free tools for images, PDFs, ZIPs and more. Files stay on your device.",
+  ];
+  const related = cards
+    .filter((_, j) => i !== j && tools[j][2] === cat)
+    .slice(0, 4);
+  const page =
+    i < 0
+      ? home
+      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article><h2>More ${cat.toLowerCase()} tools</h2><div id="grid">${related.join("")}</div>`;
+  const dir = "dist/" + url;
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(
+    dir + "/index.html",
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><body data-i="${i}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; Less faff. More done.<button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+  );
+}
+fs.writeFileSync(
+  "dist/licences.txt",
+  [
+    "fflate",
+    "pdf-lib",
+    "lucide-static",
+    "@fontsource-variable/fredoka",
+    "@fontsource-variable/nunito",
+  ]
+    .map(
+      (name) =>
+        name +
+        "\n" +
+        fs.readFileSync(
+          "node_modules/" +
+            name +
+            "/LICENSE" +
+            (name === "pdf-lib" ? ".md" : ""),
+          "utf8",
+        ),
+    )
+    .join("\n\n"),
+);
