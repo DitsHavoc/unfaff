@@ -147,6 +147,7 @@ const tools = [
 ];
 tools.push(...additions, ...release3, ...playground);
 const limits = ["100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
+const limitMB = v => parseInt(v) / (v.endsWith("KB") ? 1000 : 1);
 const presets = limits.map((v) => [
   "compress-image-to-" + v.toLowerCase(),
   "Compress image to " + v,
@@ -244,14 +245,18 @@ const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show y
 for (let route = -1; route < routes.length; route++) {
   const i = route >= tools.length ? 0 : route;
   const preset = limits[route - tools.length];
-  const options =
-    i === 0
-      ? '<div class="limits">Quick sizes ' +
-        presets
-          .map(([path], n) => '<a href="/' + path + '/">' + limits[n] + "</a>")
-          .join(" ") +
-        "</div>"
-      : "";
+  const options = i === 0 || i === 4
+    ? `<div class="limits" role="group" aria-label="Quick sizes">
+        <b>${i === 0 ? "File size limit" : "Image width"}</b>
+        ${i === 0
+          ? presets.map(([path, title, , desc], n) =>
+              `<a href="/${path}/" data-value="${limitMB(limits[n])}" data-title="${title}" data-desc="${desc}">${limits[n]}</a>`
+            ).join("")
+          : [480, 800, 1000, 1080, 1280, 1920].map(width =>
+              `<button type="button" data-value="${width}">${width} px</button>`
+            ).join("")}
+      </div>`
+    : "";
   const guide = guides[i]
     ? '<section class="guide">' +
       Object.entries(guides[i])
@@ -286,7 +291,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? parseInt(preset) / (preset.endsWith("KB") ? 1000 : 1) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.4.1 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.4.2 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(

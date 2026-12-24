@@ -116,6 +116,7 @@ async function openTool(n, batch) {
     document.title = doc.title;
     for (const selector of ["link[rel=canonical]", "meta[name=description]"])
       $(selector).replaceWith(doc.querySelector(selector));
+    releaseSource();
     creator?.dispose();
     creator = null;
     files = [];
@@ -235,6 +236,76 @@ function receive(batch) {
   files = next;
   renderList();
 }
+// The source lives as long as the selection, independently of generated downloads.
+let sourceURL;
+function releaseSource() {
+  if (sourceURL) URL.revokeObjectURL(sourceURL);
+  sourceURL = null;
+}
+function showSource() {
+  releaseSource();
+  const file = files[0];
+  const photo = imageTools.includes(i) || [27, 28, 29, 40, 43, 44, 45, 46, 48, 49].includes(i);
+  if (!photo) return;
+  $("#drop").classList.toggle("loaded", !!file);
+  $("#pick").lastChild.textContent = file ? " Change image" : " Choose file";
+  $("#hint").hidden = !!file;
+  if (!file) return;
+  const row = $("#list .entry");
+  row.classList.add("source");
+  const img = document.createElement("img");
+  img.alt = "Original image";
+  row.prepend(img);
+  img.onload = () => {
+    if (!img.isConnected) return;
+    add(row.querySelector("span"), "small", "Original · " + img.naturalWidth + " × " + img.naturalHeight + " px");
+    updateDimensions();
+  };
+  img.onerror = () => { img.hidden = true; };
+  sourceURL = URL.createObjectURL(file);
+  img.src = sourceURL;
+}
+function updateDimensions() {
+  if (i !== 4) return;
+  const img = $(".source img");
+  const width = +$("#val").value;
+  const height = img?.naturalWidth && Math.max(1, Math.round(img.naturalHeight * width / img.naturalWidth));
+  $("#dimensions").textContent = height && Number.isInteger(width) && width > 0 && width <= 16384
+    ? "Output · " + width + " × " + height + " px" : "";
+}
+function quickSizes() {
+  const field = $("#val");
+  const choices = all(".limits [data-value]");
+  function sync(changeRoute) {
+    const selected = choices.find(el => +el.dataset.value === +field.value);
+    for (const el of choices) {
+      if (i === 4) el.setAttribute("aria-pressed", el === selected);
+      else if (el === selected) el.setAttribute("aria-current", "true");
+      else el.removeAttribute("aria-current");
+    }
+    updateDimensions();
+    if (!changeRoute || i !== 0) return;
+    const path = selected?.pathname || "/" + tools[0][0] + "/";
+    if (location.pathname === path) return;
+    const title = selected?.dataset.title || tools[0][1];
+    const desc = selected?.dataset.desc || tools[0][3];
+    history.replaceState(history.state, "", path);
+    document.title = title + " | Unfaff";
+    $("header h1").textContent = title;
+    $("header p").textContent = desc;
+    $("link[rel=canonical]").href = path;
+    $("meta[name=description]").content = desc + " " + tools[0][4];
+  }
+  for (const el of choices) el.onclick = event => {
+    if (el.tagName === "A" && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
+    event.preventDefault();
+    if (+field.value !== +el.dataset.value) clear();
+    field.value = el.dataset.value;
+    sync(true);
+  };
+  field.addEventListener("input", () => sync(true));
+  sync(false);
+}
 function renderList() {
   clear();
   const list = $("#list");
@@ -254,7 +325,8 @@ function renderList() {
     }).ariaLabel = "Remove file";
   });
   $("#controls").hidden = !files.length;
-  if (files.length && imageTools.includes(i)) preview(files[0]);
+  showSource();
+  updateDimensions();
 }
 function say(s) {
   $("#status").textContent = s;
@@ -288,7 +360,7 @@ function save(blob, name, label = name) {
     const next = add($("#result"), "div", "");
     next.className = "continueTools";
     add(next, "b", "Use this image in");
-    for (const n of [0, 52, 57, 58, 59, 45].filter((n) => n !== i))
+    for (const n of [0, 4, 52, 57, 58, 59, 45].filter((n) => n !== i))
       add(next, "button", tools[n][1], () =>
         openTool(n, [new File([blob], name, { type: blob.type })]),
       );
@@ -403,7 +475,7 @@ function setup() {
       ),
       4: field(
         "Width in pixels",
-        '<input type="number" id="val" value="1000">',
+        '<input type="number" id="val" min="1" max="16384" value="1000">',
       ),
       8: angle,
       9: select("Save as", ["JPG", "PNG", "WebP"]),
@@ -421,6 +493,12 @@ function setup() {
       '<input id="val" placeholder="1, 3-5">',
     );
   if (i === 0) c.querySelector("#val").value = document.body.dataset.limit || 2;
+  if (i === 4) {
+    const dimensions = add(c, "span", "");
+    dimensions.id = "dimensions";
+    dimensions.setAttribute("aria-live", "polite");
+  }
+  if (i === 0 || i === 4) quickSizes();
   if (i === 9) {
     const format = new URLSearchParams(location.search).get("format");
     $("#mode").selectedIndex = Math.max(0, ["jpg", "png", "webp"].indexOf(format));
@@ -432,6 +510,8 @@ function setup() {
     "button",
     {
       0: "Crush image",
+      4: "Resize image",
+      9: "Convert image",
       1: "Merge PDFs",
       2: "Make ZIP",
       12: "Remove pages",

@@ -47,3 +47,9 @@ Run python qa/creative.py with FFmpeg installed. The suite checks all eight expo
 - Rejected files clear single-file selections. Batch users can confirm their previous selection.
 - Image Crusher returns the original unchanged when it fits, including any embedded metadata. PDF image export accepts All. ZIP downloads show folder paths.
 - Run python qa/polish.py alongside the existing tests against the local server on port 8077.
+
+## v0.4.2
+
+- Image Crusher updates the target without reloading. Preset links still support direct visits and sharing.
+- Resize Image includes six width presets with proportional height feedback. Original thumbnails stay visible across settings changes. Downloads can go straight to Resize Image.
+- Run python qa/selection.py against the local build to check source retention, preset links, downloads and image handoff.

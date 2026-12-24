@@ -612,11 +612,78 @@ kbd,
   flex-wrap: wrap;
   margin: 14px 0;
 }
-.limits a {
-  background: var(--c);
-  padding: 6px 10px;
-  border-radius: 9px;
+.limits b {
+  flex-basis: 100%;
+  font-size: 16px;
+}
+.limits [data-value] {
+  text-align: center;
+  background: white;
+  padding: 10px 12px;
+  border: 2px solid;
+  border-radius: 12px;
+  font-size: 16px;
   font-weight: 850;
+  flex: 1 0 84px;
+}
+.limits [data-value]:hover { background: var(--c); }
+.limits [aria-current], .limits [aria-pressed="true"] {
+  background: var(--sun);
+  box-shadow: 2px 3px var(--ink);
+}
+#drop.loaded {
+  padding: 0;
+  border: none;
+  background: transparent;
+}
+.loaded #pick {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 16px;
+  color: var(--ink);
+  background: white;
+}
+.loaded #pick:hover { background: var(--c); }
+.entry.source {
+  margin-top: 12px;
+  border: 2px solid;
+  border-radius: 16px;
+  background: #fffdf5;
+  padding: 10px;
+  gap: 10px;
+}
+.source img {
+  width: min(27%, 128px);
+  height: 88px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #eeeae2;
+}
+.source span { min-width: 0; font-weight: 850; }
+.source small, #dimensions {
+  display: block;
+  font-size: 15px;
+  font-weight: 750;
+}
+#dimensions:empty { display: none; }
+#controls label { font-weight: 800; }
+#controls label :is(input,select) { margin-left: 4px; }
+#controls #go { margin-left: auto; }
+#result .download {
+  background: #b1efc4;
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+#result .download:hover { background: #97e9b2; }
+@media (max-width: 700px) {
+  .limits { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .limits b { grid-column: 1/-1; }
+  .limits [data-value] { font-size: 14px; padding: 11px 0; }
+  #controls #go { width: 100%; }
+  #controls label:has(#val) { display: grid; gap: 5px; width: 100%; }
+  #controls label #val { width: 100%; margin: 0; }
+  .source span { font-size: 15px; }
+  .source small { font-size: 13px; }
 }
 .tools button,
 .tools select {
