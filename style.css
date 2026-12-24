@@ -997,3 +997,9 @@ button:disabled { opacity: .5; cursor: default; transform: none; }
   .shortcuts a { font-size: 15px; }
   .limits:has([data-value="0.05"]) [data-value="5"] { grid-column: 1/-1; }
 }
+#controls.passwords label { display: grid; gap: 5px; flex: 1 1 205px; }
+#controls.passwords input { width: 100%; margin: 0; }
+#result .workbook { overflow: auto; max-height: 300px; }
+.workbook table { border-collapse: collapse; font-size: 15px; }
+.workbook th, .workbook td { white-space: nowrap; padding: 8px; border: 1px solid #cec7bd; }
+.workbook th { background: #d4f6de; }

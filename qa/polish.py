@@ -15,13 +15,16 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as w:
     p.set_default_timeout(6000)
     p.goto(root)
     search = p.get_by_role("searchbox")
-    for query in ["word to pdf", "GIF to MP4", "gif to video", "docx to pdf"]:
+    for query in ["excel to pdf", "GIF to MP4", "gif to video", "pdf to powerpoint"]:
         search.fill(query)
         assert p.locator(".card:visible").count() == 0
         assert "can’t convert" in p.inner_text("#empty")
         search.press("Enter")
         assert p.url == root
     for query, path in [
+        ("docx to pdf", "word-to-pdf/"),
+        ("password protect pdf", "protect-pdf/"),
+        ("unlock pdf", "unlock-pdf/"),
         ("resize jpg", "resize-image/"),
         ("scan qr code", "qr-code-reader/"),
         ("change png to webp", "png-to-webp/"),
@@ -30,7 +33,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as w:
         search.fill(query)
         search.press("Enter")
         p.wait_for_url(root + path)
-        if "-to-" in path:
+        if path in ("png-to-webp/", "webp-to-png/"):
             assert p.input_value("#mode").lower() == path.strip("/").split("-to-")[1]
         p.goto(root)
     directory = Path(folder)

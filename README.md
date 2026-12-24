@@ -73,3 +73,13 @@ Run python qa/discovery.py from the repository root with the built site served o
 The canonical origin remains https://unfaff.onrender.com. Search Console preparation uses an optional GOOGLE_SITE_VERIFICATION build variable containing only the HTML verification token. After deploying that value, verify the URL-prefix property in the owner's account and submit https://unfaff.onrender.com/sitemap.xml. No verification token is bundled by default.
 
 Tracking and advertising are off. Leave UNFAFF_COUNTS_URL unset. A future explicitly approved HTTPS collector can accept text/plain JSON with a numeric tool ID string and an open or download event. The browser sends no referrer, cookies, file contents, names, query text or visitor ID in those counts. An endpoint can still receive network metadata. Review its logging and disclosures before enabling it. The hidden sponsor container follows the main content and has no network integration.
+
+## v0.7a (0.7.0)
+
+64 tools and 84 sitemap pages. IDs 60–63 are Word to PDF, Protect PDF, Unlock PDF and PDF to Excel. All document processing runs in the browser. The new modules and fonts load on demand.
+
+- Word to PDF reads DOCX text, basic formatting, simple tables and embedded PNG/JPEG pictures. It reflows onto A4 using Roboto. The result may differ from Word for complex layouts, unsupported scripts, lists, tracked changes, headers and footers. Legacy DOC files need conversion to DOCX first.
+- Protect PDF and Unlock PDF run qpdf in a short-lived worker. Password fields are excluded from the settings history. Opening a protected document requires the existing password. Keep the original and check any signatures after changes.
+- PDF to Excel uses selectable text positions on up to 100 pages, with one sheet per page. Check columns, missing rows and totals before relying on a conversion. It does not perform OCR or recover spreadsheet formulas.
+
+Run python qa/office.py with python-docx and openpyxl in addition to the normal test dependencies. The regression set expects 98 full matches, 15 partial and 87 missing. The Google verification file remains part of the static build.

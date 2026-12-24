@@ -61,6 +61,10 @@ const aliases = [
   "screenshot beautify annotate frame background mockup",
   "resize image instagram youtube tiktok post story thumbnail social media",
   "add watermark to image logo copyright text stamp",
+  "convert microsoft word docx pdf document",
+  "password protect lock secure encrypt add set pdf",
+  "unlock decrypt remove password protection pdf known current",
+  "convert export pdf table excel xlsx spreadsheet",
 ];
 function words(s) {
   return s
@@ -132,7 +136,7 @@ export function search(input, tabs, tools, cards, history) {
     const images = ["jpg", "png", "webp", "bmp", "avif"];
     const videos = ["mp4", "mov", "webm", "video"];
     const formats = query.filter(q =>
-      [...images, ...videos, "pdf", "heic", "heif", "word", "docx", "gif"].includes(q)
+      [...images, ...videos, "pdf", "heic", "heif", "word", "docx", "gif", "excel", "xlsx", "powerpoint", "pptx"].includes(q)
     );
     if (/\bfrom\b/i.test(input.value) && !/\b(to|into)\b/i.test(input.value))
       formats.reverse();
@@ -140,6 +144,7 @@ export function search(input, tabs, tools, cards, history) {
     const conversion = formats.length === 2 ? formats.join("-") : "";
     const routes = {
       "png-jpg": 29, "jpg-png": 28, "pdf-png": 41, "pdf-jpg": 42,
+      "word-pdf": 60, "docx-pdf": 60, "pdf-excel": 63, "pdf-xlsx": 63,
       "pdf-word": 23, "pdf-docx": 23, "heic-jpg": 39, "heif-jpg": 39,
     };
     let preferred = routes[conversion];
@@ -157,7 +162,11 @@ export function search(input, tabs, tools, cards, history) {
     const sized = limit && !formats.includes("pdf") && /image|photo|picture|jpg|jpeg|png|compress|reduce|shrink/i.test(input.value);
     if (direct) preferred = direct[0];
     else if (sized && !conversion) preferred = 0;
-    const terms = direct || (sized && preferred === 0) ? [] : preferred === undefined ? query : query.filter(q =>
+    const passwordTask = !conversion && query.includes("pdf") &&
+      query.some(t=>["lock","unlock","protect","encrypt","decrypt","password"].includes(t)) &&
+      !query.some(t=>["forgot","forgotten","recover","lost","without","crack"].includes(t));
+    if (passwordTask) preferred = query.some(t=>["unlock","remove","decrypt"].includes(t)) ? 62 : 61;
+    const terms = passwordTask || direct || (sized && preferred === 0) ? [] : preferred === undefined ? query : query.filter(q =>
       !["change", "turn", "convert", "save", "as", "file", "files", "export", "converter"].includes(q)
     );
     cards.forEach((el, n) => {

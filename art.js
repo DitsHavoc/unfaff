@@ -162,7 +162,12 @@ const images = [
   monitor,
 ];
 export function art(i) {
-  if (i >= 52) {
+  if (i >= 60) {
+    const lock = p(i === 61 ? "M-18 0V-16a18 18 0 0 1 36 0V0" : "M-18 0V-16a18 18 0 0 1 36 0")
+      + box(-27,-4,54,40,i === 61 ? yellow : mint,7) + dot(0,13,5,ink) + p("M0 17v9");
+    images[i] = pdf + g("translate(36 20) scale(.72)", i === 60 ? tag("W", sky) : i === 63 ? tag("XLS", mint) : lock);
+  }
+  if (i >= 52 && i < 60) {
     const play =
       box(-51, -36, 102, 72, ink, 12) + p("M-13 -20L20 0L-13 20Z", yellow);
     const burst = p(

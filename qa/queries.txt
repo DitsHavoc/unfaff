@@ -157,12 +157,12 @@
 25? compress pdf
 25 compress scanned pdf
 26 sign pdf
-- word to pdf
+60 word to pdf
 - excel to pdf
 - powerpoint to pdf
 42 pdf to jpg
 41 pdf to png
-- pdf to excel
+63? pdf to excel
 - pdf to powerpoint
 23? pdf to text
 - convert scanned pdf to searchable pdf

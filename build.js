@@ -147,7 +147,12 @@ const tools = [
     "Choose your device and the area to capture. Try the highlighted keys together.",
   ],
 ];
-tools.push(...additions, ...release3, ...playground);
+tools.push(...additions, ...release3, ...playground,
+  ["word-to-pdf","Word to PDF","PDFs","Turn a DOCX into a PDF with selectable text.","For simple Word documents with text, pictures and tables. Layout, fonts and page breaks may change. Headers, footers, text boxes and tracked changes are not fully supported. For older DOC files, save a DOCX in Word first."],
+  ["protect-pdf","Password Protect PDF","PDFs","Require a password to open a copy of your PDF.","Use a unique password and keep it somewhere safe. Unfaff cannot recover it. Test the new copy before sharing and send the password separately."],
+  ["unlock-pdf","Unlock PDF","PDFs","Enter the current opening password to save an unlocked copy.","Use this only for documents you have permission to unlock. You need the existing password. The downloaded copy can be opened by anyone."],
+  ["pdf-to-excel","PDF to Excel","PDFs","Extract selectable PDF text into an XLSX workbook.","Best for simple tables with aligned columns. Each page gets a sheet. Check the preview and totals before use. Scanned images need text recognition first."]
+);
 const limits = ["50KB", "100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
 const limitMB = v => parseInt(v) / (v.endsWith("KB") ? 1000 : 1);
 const presets = limits.map((v) => [
@@ -164,8 +169,9 @@ const taskLinks = (entries,heading) => entries.length
   ? `<section class="shortcuts"><h2>${heading}</h2><div>${entries.map(([slug,name]) =>
       `<a href="/${slug}/">${name}</a>`).join("")}</div></section>` : "";
 const next = {
+  60:[23,61,1,26],61:[62,26,1,25],62:[61,24,23,63],63:[23,40,6,41],
   0:[4,9,45,58],1:[6,12,13,25],4:[0,45,58,9],6:[1,12,13,41],9:[0,4,28,29],
-  12:[1,6,13,25],14:[1,25,13,26],23:[40,24,6,25],24:[26,1,25,12],25:[6,1,14,41],
+  12:[1,6,13,25],14:[1,25,13,26],23:[60,63,40,24],24:[26,1,25,12],25:[6,1,14,41],
   26:[24,25,1,6],28:[9,0,4,29],29:[9,0,4,28],30:[48,49,58,57],39:[0,4,14,9],
   41:[42,14,6,1],42:[41,0,14,6],45:[4,0,46,58],48:[30,49,40,43],
   52:[58,55,56,59],53:[54,56,58,52],54:[53,56,52,58],58:[45,0,59,55],
@@ -202,7 +208,11 @@ for (const [path, name] of Object.entries({
     "eng.traineddata.gz",
 }))
   copy("node_modules/" + path, name);
-for (const file of ["features.js", "documents.js"]) copy(file, file);
+for (const file of ["features.js", "documents.js", "office.js", "pdf-worker.js"]) copy(file, file);
+for (const file of ["qpdf.js","qpdf.mjs","qpdf.wasm","browser.js"])
+  copy("node_modules/@jspawn/qpdf-wasm/"+file,file);
+for (const file of ["pdfmake.min.js","vfs_fonts.js"])
+  copy("node_modules/pdfmake/build/"+file,file);
 fs.cpSync("node_modules/pdfjs-dist/standard_fonts", "dist/fonts", {
   recursive: true,
 });
@@ -305,17 +315,19 @@ for (let route = -1; route < routes.length; route++) {
     i < 0
       ? home.replace('<div id="grid">', '<details class="quickTasks"><summary>Quick tasks · File limits, photo sizes and conversions</summary>' +
           taskLinks([presets[0],...specific],"Start with the settings you need") + '</details><div id="grid">')
-      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
+      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 && i !== 60 && i !== 62 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
   const dir = "dist/" + url;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<div class="sponsor" aria-label="Advertisement" hidden></div><footer>Unfaff &nbsp; · &nbsp; v0.6.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<div class="sponsor" aria-label="Advertisement" hidden></div><footer>Unfaff &nbsp; · &nbsp; v0.7.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
   "dist/licences.txt",
   [
+    "@jspawn/qpdf-wasm",
+    "pdfmake",
     "fflate",
     "gifenc",
     "@fontsource/nunito",
@@ -368,14 +380,14 @@ const creative =
     )
     .replace('data-i="-1"', 'data-i="-2"')
     .replace(/<label>.*?<\/label>/s, "") +
-  `<a href="/" class="back">← All tools</a><section class="playBanner"><div><h1>Creative Playground</h1><p>Make a meme, animate a message or give a screenshot a little polish. Try the samples or bring your own.</p></div>${art(53)}</section><div id="grid">${cards.slice(52).join("")}</div>` +
+  `<a href="/" class="back">← All tools</a><section class="playBanner"><div><h1>Creative Playground</h1><p>Make a meme, animate a message or give a screenshot a little polish. Try the samples or bring your own.</p></div>${art(53)}</section><div id="grid">${cards.slice(52,60).join("")}</div>` +
   landing.slice(landing.indexOf("<footer>"));
 fs.mkdirSync("dist/creative", { recursive: true });
 fs.writeFileSync("dist/creative/index.html", creative);
 
 
 publish(base,[
-  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 60 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
+  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 64 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
   ["creative","Creative Playground","Creative","Create memes, GIFs, collages and social images with eight free tools. Start with a sample or use your own picture.","",-2,true],
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);

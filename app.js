@@ -11,12 +11,13 @@ let i = +document.body.dataset.i,
   urls = [],
   busy = false;
 const imageTools = [0, 4, 8, 9, 10, 11],
-  pdfTools = [1, 6, 12, 13, 23, 24, 25, 26, 41, 42],
+  pdfTools = [1, 6, 12, 13, 23, 24, 25, 26, 41, 42, 61, 62, 63],
   multi = [1, 2, 14, 16];
 const isHeic = (f) => /\.hei[cf]$/i.test(f.name);
 const isPhoto = (f) =>
   /\.(png|jpe?g|webp|bmp|avif)$/i.test(f.name) ||
   /^image\/(png|jpeg|webp|bmp|avif)$/.test(f.type);
+const isWord = f => /\.docx$/i.test(f.name);
 const isPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
 const isZip = (f) => /\.zip$/i.test(f.name);
 const size = (b) =>
@@ -91,7 +92,7 @@ function shared() {
 shared();
 window.ondragover = (e) => {
   e.preventDefault();
-  if (e.dataTransfer.types.includes("Files") && ($("#pick") || i >= 52)) document.body.classList.add("drag");
+  if (e.dataTransfer.types.includes("Files") && ($("#pick") || i >= 52 && i < 60)) document.body.classList.add("drag");
 };
 window.ondragleave = (e) => {
   if (!e.relatedTarget) document.body.classList.remove("drag");
@@ -99,7 +100,7 @@ window.ondragleave = (e) => {
 window.ondrop = (e) => {
   e.preventDefault();
   document.body.classList.remove("drag");
-  if ($("#pick") || i >= 52) receive([...e.dataTransfer.files]);
+  if ($("#pick") || i >= 52 && i < 60) receive([...e.dataTransfer.files]);
 };
 window.onpopstate = () => location.reload();
 if (i === -2) {
@@ -147,7 +148,7 @@ async function openTool(n, batch) {
 }
 function receive(batch, append = false) {
   if (!batch.length || busy) return;
-  if (i >= 52) {
+  if (i >= 52 && i < 60) {
     if (creator) creator.receive(batch);
     else queued = batch;
     return;
@@ -196,7 +197,8 @@ function receive(batch, append = false) {
       choices = [54];
     if (batch.every(isPdf))
       choices =
-        batch.length === 1 ? [23, 24, 25, 26, 41, 42, 6, 12, 13, 1] : [1];
+        batch.length === 1 ? [23, 63, 61, 62, 24, 25, 26, 41, 42, 6, 12, 13, 1] : [1];
+    if (batch.length === 1 && isWord(batch[0])) choices = [60];
     if (batch.length === 1 && isHeic(batch[0])) choices = [39];
     if (batch.length === 1 && isZip(batch[0])) choices = [15];
     for (const n of [...choices, 2, 16])
@@ -209,7 +211,7 @@ function receive(batch, append = false) {
     return;
   }
   clear();
-  const valid =
+  const valid = i === 60 ? isWord :
     i === 39
       ? isHeic
       : i === 28
@@ -329,7 +331,7 @@ function setupActions(c) {
   const bar = document.createElement("div");
   bar.className = "editBar";
   $("#list").after(bar);
-  const fields = [...c.querySelectorAll("input,select")];
+  const fields = [...c.querySelectorAll("input:not([type=password]),select")];
   const values = () => fields.map(el => el.value);
   const defaults = values();
   let last = defaults, history = [], restoring = false, transaction;
@@ -517,6 +519,7 @@ async function picture(val,mode) {
 }
 
 function renderList() {
+  for (const input of all("#controls input[type=password]")) input.value = "";
   stopPreview();
   sheet?.clear();
   clear();
@@ -583,7 +586,7 @@ function save(blob, name, label = name) {
   }
 }
 function setup() {
-  if (i >= 52) {
+  if (i >= 52 && i < 60) {
     const active = i;
     import("/playground.js")
       .then(({ mount }) => {
@@ -607,7 +610,7 @@ function setup() {
       ? simple(i, c, { add, say, clear, save, preview, encode })
       : extras(c);
   if (i >= 20) {
-    const ext = pdfTools.includes(i)
+    const ext = i === 60 ? ".docx" : pdfTools.includes(i)
       ? ".pdf"
       : { 28: ".jpg,.jpeg", 29: ".png", 39: ".heic,.heif" }[i] ||
         ".jpg,.jpeg,.png,.webp,.bmp,.avif";
@@ -618,6 +621,15 @@ function setup() {
       "Or drop one file here · " +
       ext.replaceAll(".", "").replaceAll(",", ", ").toUpperCase();
     c.hidden = true;
+    if (i === 61 || i === 62) {
+      const protect = i === 61;
+      c.classList.add("passwords");
+      c.innerHTML = protect
+        ? '<label>New password <input id="key" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label><label>Confirm password <input id="confirmKey" type="password" autocomplete="new-password"></label>'
+        : '<label>Current PDF password <input id="key" type="password" autocomplete="off"></label>';
+    }
+    if (i === 63)
+      c.innerHTML = '<label>Columns <select id="mode"><option>Automatic</option><option>Split smaller gaps</option><option>One column per line</option></select></label>';
     if ([41, 42].includes(i))
       c.innerHTML =
         '<label>Pages <input id="val" placeholder="All or 1, 3-5"></label><label>Long edge <select id="mode"><option>1600 px</option><option>900 px</option><option>2400 px</option></select></label>';
@@ -628,6 +640,10 @@ function setup() {
       c,
       "button",
       {
+        60: "Create PDF",
+        61: "Protect PDF",
+        62: "Unlock PDF",
+        63: "Create Excel workbook",
         23: "Convert to Word",
         24: "Open editor",
         25: "Compress PDF",
@@ -749,7 +765,8 @@ async function run() {
   const val = $("#val")?.value.trim(),
     mode = $("#mode")?.selectedIndex || 0;
   try {
-    if (i >= 20)
+    if (i >= 60) await (await import("/office.js")).office(i, files[0], mode, {check,save,say,add});
+    else if (i >= 20)
       await (
         pdfTools.includes(i) ? pdfAction : i >= 41 ? processImage : advanced
       )(i, files[0], mode, {
