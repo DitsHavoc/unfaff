@@ -7,6 +7,7 @@ const dims = (img) => [
   img.videoHeight || img.height,
 ];
 const sizes = {
+  "Full HD": [1920, 1080],
   "Instagram square": [1080, 1080],
   "Portrait post": [1080, 1350],
   "Story / TikTok": [1080, 1920],
@@ -323,7 +324,7 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
     shadow: 48,
     pin: i === 57 ? [0.72, 0.74] : [0.8, 0.88],
     focus: [0.5, 0.5],
-    preset: "Instagram square",
+    preset: i === 58 && Object.hasOwn(sizes, document.body.dataset.task) ? document.body.dataset.task : "Instagram square",
     width: 1080,
     height: 1080,
     opacity: 75,

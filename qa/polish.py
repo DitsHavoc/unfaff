@@ -24,14 +24,14 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as w:
     for query, path in [
         ("resize jpg", "resize-image/"),
         ("scan qr code", "qr-code-reader/"),
-        ("change png to webp", "convert-image/?format=webp"),
-        ("webp to png", "convert-image/?format=png"),
+        ("change png to webp", "png-to-webp/"),
+        ("webp to png", "webp-to-png/"),
     ]:
         search.fill(query)
         search.press("Enter")
         p.wait_for_url(root + path)
-        if "format=" in path:
-            assert p.input_value("#mode").lower() == path.split("=")[1]
+        if "-to-" in path:
+            assert p.input_value("#mode").lower() == path.strip("/").split("-to-")[1]
         p.goto(root)
     directory = Path(folder)
     photo = directory / "tiny.png"

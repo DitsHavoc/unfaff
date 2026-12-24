@@ -1,3 +1,5 @@
+import { targets } from "./targets.js";
+import { publish } from "./discovery.js";
 import { build } from "esbuild";
 import { additions, guides, release3, playground } from "./catalogue.js";
 import { randomBytes } from "node:crypto";
@@ -146,7 +148,7 @@ const tools = [
   ],
 ];
 tools.push(...additions, ...release3, ...playground);
-const limits = ["100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
+const limits = ["50KB", "100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
 const limitMB = v => parseInt(v) / (v.endsWith("KB") ? 1000 : 1);
 const presets = limits.map((v) => [
   "compress-image-to-" + v.toLowerCase(),
@@ -155,7 +157,19 @@ const presets = limits.map((v) => [
   "Fit an image within " + v + " for an upload limit.",
   tools[0][4],
 ]);
-const routes = tools.concat(presets);
+const specific = targets.map(([i,slug,title,desc,tip]) =>
+  [slug,title,tools[i][2],desc,tip]);
+const routes = tools.concat(presets,specific);
+const taskLinks = (entries,heading) => entries.length
+  ? `<section class="shortcuts"><h2>${heading}</h2><div>${entries.map(([slug,name]) =>
+      `<a href="/${slug}/">${name}</a>`).join("")}</div></section>` : "";
+const next = {
+  0:[4,9,45,58],1:[6,12,13,25],4:[0,45,58,9],6:[1,12,13,41],9:[0,4,28,29],
+  12:[1,6,13,25],14:[1,25,13,26],23:[40,24,6,25],24:[26,1,25,12],25:[6,1,14,41],
+  26:[24,25,1,6],28:[9,0,4,29],29:[9,0,4,28],30:[48,49,58,57],39:[0,4,14,9],
+  41:[42,14,6,1],42:[41,0,14,6],45:[4,0,46,58],48:[30,49,40,43],
+  52:[58,55,56,59],53:[54,56,58,52],54:[53,56,52,58],58:[45,0,59,55],
+};
 fs.mkdirSync("dist", { recursive: true });
 const copy = (a, b) => fs.copyFileSync(a, "dist/" + b);
 for (const f of ["fredoka", "nunito"])
@@ -170,6 +184,7 @@ for (const f of ["fredoka", "nunito"])
 copy("node_modules/fflate/esm/browser.js", "zip.js");
 copy("node_modules/pdf-lib/dist/pdf-lib.min.js", "pdf.js");
 for (const f of ["app.js", "style.css", "arrange.js"]) copy(f, f);
+copy("targets.js","targets.js");
 fs.writeFileSync("dist/icon.svg", logo);
 const icon = (name) =>
   fs.readFileSync("node_modules/lucide-static/icons/" + name + ".svg", "utf8");
@@ -243,7 +258,8 @@ const cards = tools.map(
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
 const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
-  const i = route >= tools.length ? 0 : route;
+  const task = targets[route-tools.length-presets.length];
+  const i = task ? task[0] : route >= tools.length ? 0 : route;
   const preset = limits[route - tools.length];
   const options = i === 0 || i === 4
     ? `<div class="limits" role="group" aria-label="Quick sizes">
@@ -280,18 +296,20 @@ for (let route = -1; route < routes.length; route++) {
     "",
     "Drop a file to find free tools for images, PDFs, ZIPs and more. Files stay on your device.",
   ];
-  const related = cards
-    .filter((_, j) => i !== j && tools[j][2] === cat)
-    .slice(0, 4);
+  const related = (next[i] || tools.map((_,j)=>j)
+    .filter(j=>i!==j && tools[j][2]===cat).slice(0,4)).map(j=>cards[j]);
+  const siblings = specific.filter((r,n) => targets[n][0] === i && url !== r[0]);
+  if (task) siblings.push(tools[i]);
   const page =
     i < 0
-      ? home
-      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article><h2>More ${cat.toLowerCase()} tools</h2><div id="grid">${related.join("")}</div>`;
+      ? home.replace('<div id="grid">', '<details class="quickTasks"><summary>Quick tasks · File limits, photo sizes and conversions</summary>' +
+          taskLinks([presets[0],...specific],"Start with the settings you need") + '</details><div id="grid">')
+      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
   const dir = "dist/" + url;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.5.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<div class="sponsor" aria-label="Advertisement" hidden></div><footer>Unfaff &nbsp; · &nbsp; v0.6.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -299,6 +317,7 @@ fs.writeFileSync(
   [
     "fflate",
     "gifenc",
+    "@fontsource/nunito",
     "@fontsource/anton",
     "@fontsource/bangers",
     "diff",
@@ -352,3 +371,10 @@ const creative =
   landing.slice(landing.indexOf("<footer>"));
 fs.mkdirSync("dist/creative", { recursive: true });
 fs.writeFileSync("dist/creative/index.html", creative);
+
+
+publish(base,[
+  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 60 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
+  ["creative","Creative Playground","Creative","Create memes, GIFs, collages and social images with eight free tools. Start with a sample or use your own picture.","",-2,true],
+  ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
+]);

@@ -1,3 +1,4 @@
+import { targets, intent } from "./targets.js";
 // Common ways people describe a task, indexed by the permanent catalogue IDs.
 const aliases = [
   "reduce file size smaller shrink batch bulk images photos multiple at once jpg photo picture compress image upload limit email kb mb",
@@ -123,9 +124,11 @@ export function search(input, tabs, tools, cards, history) {
     words(aliases[n]),
     words(cat + " " + desc + " " + help),
   ]);
+  const originals = cards.map(card => card.querySelector("strong").textContent);
   function filter(cat) {
     let count = 0;
-    const query = words(input.value);
+    const query = words(input.value)
+      .map(term => ({pdfs:"pdf", pics:"photos", pic:"photo", photograph:"photo", photographs:"photos", downsize:"shrink"})[term] || term);
     const images = ["jpg", "png", "webp", "bmp", "avif"];
     const videos = ["mp4", "mov", "webm", "video"];
     const formats = query.filter(q =>
@@ -147,10 +150,16 @@ export function search(input, tabs, tools, cards, history) {
     }
     if (conversion && videos.includes(source) && target === "gif") preferred = 54;
     const unsupported = conversion && preferred === undefined && source !== target;
-    const terms = preferred === undefined ? query : query.filter(q =>
+    const direct = unsupported ? null :
+      conversion ? targets.find(([id, slug]) => id === 9 && slug === source+"-to-"+target)
+        : intent(input.value);
+    const limit = query.find(w => /^(50kb|100kb|200kb|500kb|[125]mb)$/.test(w));
+    const sized = limit && !formats.includes("pdf") && /image|photo|picture|jpg|jpeg|png|compress|reduce|shrink/i.test(input.value);
+    if (direct) preferred = direct[0];
+    else if (sized && !conversion) preferred = 0;
+    const terms = direct || (sized && preferred === 0) ? [] : preferred === undefined ? query : query.filter(q =>
       !["change", "turn", "convert", "save", "as", "file", "files", "export", "converter"].includes(q)
     );
-    const limit = query.find((w) => /^(100kb|200kb|500kb|[125]mb)$/.test(w));
     cards.forEach((el, n) => {
       const [title, tags, more] = index[n];
       let score =
@@ -188,12 +197,20 @@ export function search(input, tabs, tools, cards, history) {
         });
       el.hidden = !match;
       el.style.order = -score;
+      const label = direct?.[0] === n ? direct[2] : originals[n];
+      const heading = el.querySelector("strong");
+      if (heading.textContent !== label) heading.textContent = label;
+      const detail = el.querySelector("small");
+      const description = direct?.[0] === n ? direct[3] : tools[n][3];
+      if (detail.textContent !== description) detail.textContent = description;
+      el.href = "/" + tools[n][0] + "/";
       if (n === 9)
         el.href = "/" + tools[n][0] + "/" + (preferred === 9 ? "?format=" + target : "");
       if (n === 0)
         el.href = limit
           ? "/compress-image-to-" + limit + "/"
           : "/compress-image/";
+      if (direct?.[0] === n) el.href = "/" + direct[1] + "/";
       if (match) count++;
     });
     const empty = document.querySelector("#empty");
@@ -206,6 +223,7 @@ export function search(input, tabs, tools, cards, history) {
         : cat === "Recent"
           ? "Open a tool to see it here."
           : "No matching tools. Try “photo”, “PDF” or “ZIP”.";
+    document.querySelector(".quickTasks").hidden = !!cat || !!input.value.trim();
     document.querySelector(".playLink").hidden =
       !!(cat && cat !== "Creative") || !!input.value.trim();
   }

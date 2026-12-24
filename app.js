@@ -118,8 +118,9 @@ async function openTool(n, batch) {
     const doc = new DOMParser().parseFromString(await res.text(), "text/html");
     history.pushState({}, "", link);
     document.title = doc.title;
-    for (const selector of ["link[rel=canonical]", "meta[name=description]"])
-      $(selector).replaceWith(doc.querySelector(selector));
+    const metadata = 'link[rel=canonical],meta[name=description],meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"]';
+    all(metadata).forEach(el=>el.remove());
+    document.head.append(...doc.head.querySelectorAll(metadata));
     stopPreview();
     sheet?.clear();
     sheet = actions = null;
@@ -131,9 +132,11 @@ async function openTool(n, batch) {
     urls.forEach((u) => URL.revokeObjectURL(u));
     urls = [];
     document.body.dataset.limit = doc.body.dataset.limit;
+    document.body.dataset.task = doc.body.dataset.task;
     $("main").replaceWith(doc.querySelector("main"));
     i = n;
     document.body.dataset.i = n;
+    window.dispatchEvent(new Event("toolopen"));
     shared();
     setup();
     receive(batch);
@@ -302,7 +305,15 @@ function quickSizes() {
     $("header h1").textContent = title;
     $("header p").textContent = desc;
     $("link[rel=canonical]").href = path;
-    $("meta[name=description]").content = desc + " " + tools[0][4];
+    $("meta[name=description]").content = desc + " " + tools[0][4].split(". ")[0] + ".";
+    const canonical = $("link[rel=canonical]").href;
+    const share = new URL("/share/" + path.split("/")[1] + ".png",canonical).href;
+    $('meta[property="og:url"]').content = canonical;
+    $('meta[property="og:image:alt"]').content = title + " on Unfaff";
+    for (const [key,value] of Object.entries({title:document.title, image:share, description:$("meta[name=description]").content}))
+      for (const el of all('meta[property="og:'+key+'"],meta[name="twitter:'+key+'"]')) el.content = value;
+    const schema = $('script[type="application/ld+json"]');
+    schema.textContent = JSON.stringify({...JSON.parse(schema.textContent), url:canonical, name:title, image:share, description:$("meta[name=description]").content});
   }
   for (const el of choices) el.onclick = event => {
     if (el.tagName === "A" && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
@@ -378,7 +389,12 @@ function setupActions(c) {
         ? (i === 0 ? "Compress " : "Resize ") + files.length + " images"
         : i === 0 ? "Crush image" : "Resize image";
     }
-    if (i === 1) $("#go").textContent = files.length === 1 ? "Save PDF" : "Merge PDFs";
+    if (i === 1) {
+      const pair = document.body.dataset.task === "pair";
+      $("#go").disabled = pair && files.length < 2;
+      $("#go").textContent = files.length === 1 ? (pair ? "Add a second PDF" : "Save PDF") : "Merge PDFs";
+      if (pair && files.length === 1) say("Choose your second PDF to merge the two documents.");
+    }
   }
   c.oninput = e => {
     if (!restoring && transaction !== e.target) {
@@ -525,6 +541,7 @@ function renderList() {
   showSource();
   updateDimensions();
   actions?.refresh();
+  if (files.length && sheet && document.body.dataset.task === "arrange") sheet.open(files.slice());
   schedulePreview();
 }
 function say(s) {
@@ -631,6 +648,7 @@ function setup() {
       }[i],
       run,
     ).id = "go";
+    if (i === 25 && document.body.dataset.task === "small") $("#mode").selectedIndex = 1;
     setupActions(c);
     return;
   }
@@ -699,7 +717,7 @@ function setup() {
   }
   if (i === 0 || i === 4) quickSizes();
   if (i === 9) {
-    const format = new URLSearchParams(location.search).get("format");
+    const format = document.body.dataset.task || new URLSearchParams(location.search).get("format");
     $("#mode").selectedIndex = Math.max(0, ["jpg", "png", "webp"].indexOf(format));
   }
   c.hidden = true;

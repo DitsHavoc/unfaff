@@ -63,3 +63,13 @@ Image settings update previews locally. Compression, resize and conversion have 
 Open Merge PDFs and select Arrange pages to reorder up to 150 pages across one or more PDFs. Drag or use the arrow buttons. Changing the selected files resets page order. Larger documents still support file-level merging.
 
 Run python qa/effortless.py against the local build. The suite checks comparison input, undo, reset, duplicate filenames, both batch formats and page order across PDF files. The 200-query set now expects 97 first-place matches, 14 partial and 89 missing.
+
+## v0.6.0
+
+There are 80 indexable pages across 60 tools, seven file-size presets, eleven task shortcuts and two hubs. targets.js defines the additional task pages and search intents. discovery.js builds page-specific metadata and 1200 × 630 PNG cards. The web app manifest supplies home-screen icons. A network connection is required.
+
+Run python qa/discovery.py from the repository root with the built site served on port 8077. It checks sitemap paths, links, titles, descriptions, structured data, sharing images, search destinations and exported image sizes and formats.
+
+The canonical origin remains https://unfaff.onrender.com. Search Console preparation uses an optional GOOGLE_SITE_VERIFICATION build variable containing only the HTML verification token. After deploying that value, verify the URL-prefix property in the owner's account and submit https://unfaff.onrender.com/sitemap.xml. No verification token is bundled by default.
+
+Tracking and advertising are off. Leave UNFAFF_COUNTS_URL unset. A future explicitly approved HTTPS collector can accept text/plain JSON with a numeric tool ID string and an open or download event. The browser sends no referrer, cookies, file contents, names, query text or visitor ID in those counts. An endpoint can still receive network metadata. Review its logging and disclosures before enabling it. The hidden sponsor container follows the main content and has no network integration.
