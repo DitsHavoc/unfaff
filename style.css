@@ -856,3 +856,116 @@ nav button:nth-child(8)[aria-pressed="true"] {
     width: 100%;
   }
 }
+
+/* Editing and export */
+.editBar, #drop.loaded, .organiser {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.editBar, .organiser { margin-top: 14px; }
+.editBar button, #append, .organiser button {
+  padding: 9px 12px;
+  font-size: 15px;
+}
+.editBar button:last-child, #append { background: var(--c); }
+button:disabled { opacity: .5; cursor: default; transform: none; }
+#compare {
+  margin-top: 20px;
+  padding: 14px;
+  border: 2px solid;
+  border-radius: 18px;
+  background: #fffdf5;
+  text-align: center;
+}
+#compare p, .organiser p { margin: 4px 0 12px; }
+#compare > img { max-width: 100%; max-height: 350px; }
+.splitView {
+  margin: 10px auto;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #eae8df;
+  --cut: 50%;
+}
+.splitView img, .splitView input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+.splitView img + img { clip-path: inset(0 0 0 var(--cut)); }
+.splitView:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--cut);
+  height: 100%;
+  border-left: 3px solid white;
+  box-shadow: 0 0 4px #0009;
+  pointer-events: none;
+}
+.splitView input {
+  appearance: none;
+  background: transparent;
+  border: none;
+  cursor: ew-resize;
+  z-index: 1;
+}
+.splitView:focus-within { outline: 3px solid #305bcb; }
+.splitView input::-webkit-slider-thumb {
+  appearance: none;
+  width: 38px;
+  height: 38px;
+  border: 3px solid;
+  border-radius: 50%;
+  background: var(--sun) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='m12 11-5 5 5 5m8-10 5 5-5 5' fill='none' stroke='black' stroke-width='2'/%3E%3C/svg%3E") center;
+}
+.splitView input::-moz-range-thumb { background: var(--sun); width: 32px; height: 32px; border-radius: 50%; border: 2px solid; }
+.sheet {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(auto-fill,minmax(min(120px,100%),1fr));
+  gap: 8px;
+  max-height: 460px;
+  overflow: auto;
+  padding: 3px;
+}
+.sheet > div {
+  cursor: grab;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  padding: 8px 3px;
+  text-align: center;
+  background: #f8f5ec;
+}
+.sheet .target { background: var(--sun); }
+.sheet canvas { width: 100%; height: 120px; object-fit: contain; pointer-events: none; }
+.sheet b { display: block; font-size: 14px; }
+.sheet button { display: inline-flex; margin: 5px 2px 0; min-width: 42px; }
+#result .download { animation: ready .25s ease-out; }
+@keyframes ready { from { opacity: .2; transform: translateY(6px); } }
+@media (max-width: 700px) {
+  article { overflow: clip; }
+  #controls:has(#go) {
+    position: sticky;
+    bottom: 0;
+    background: white;
+    z-index: 2;
+    padding: 8px 0 max(8px,env(safe-area-inset-bottom));
+    border-top: 2px solid #201e201f;
+  }
+  .editBar button, #append { font-size: 14px; padding: 9px; }
+  #controls:has(#go) label:has(#val) { display: flex; align-items: center; justify-content: space-between; font-size: 15px; }
+  #controls:has(#go) label #val { width: 48%; }
+  #controls:has(#go) label select { margin: 0; padding: 9px; }
+}
+.longList { max-height: 280px; overflow: auto; padding: 0 6px 5px 0; }
+.editBar small { flex-basis: 100%; }
+@media (prefers-reduced-motion: reduce) {
+  #result .download { animation: none; }
+}

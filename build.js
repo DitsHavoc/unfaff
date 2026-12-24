@@ -8,15 +8,15 @@ const tools = [
     "compress-image",
     "Image Crusher",
     "Images",
-    "Shrink a photo to fit a file size limit.",
-    "Pick a target size for your upload form. Files that already fit stay unchanged. Otherwise we reduce JPEG quality first, then dimensions if needed. Transparent areas turn white.",
+    "Shrink one photo or a whole batch to fit a size limit.",
+    "Choose up to 50 images. Each image gets the same limit. Batches download as a ZIP. Files that already fit stay unchanged. Otherwise we reduce JPEG quality first, then dimensions if needed. Transparent areas turn white.",
   ],
   [
     "merge-pdf",
     "Merge PDFs",
     "PDFs",
-    "Join several PDFs into one document.",
-    "Choose two or more PDFs. Move them into reading order before joining them.",
+    "Merge PDFs or rearrange pages in one file.",
+    "Choose one or more PDFs. Use Arrange pages to drag thumbnails or move them with the arrows. Changing the file list resets the page order.",
   ],
   [
     "zip-files",
@@ -36,8 +36,8 @@ const tools = [
     "resize-image",
     "Resize Image",
     "Images",
-    "Change the width and keep the proportions.",
-    "Enter a width in pixels. The height adjusts automatically to avoid stretching.",
+    "Resize one image or a batch without stretching.",
+    "Choose up to 50 images and enter a width in pixels. Batches download as a ZIP. The height adjusts automatically to avoid stretching.",
   ],
   [
     "change-case",
@@ -169,7 +169,7 @@ for (const f of ["fredoka", "nunito"])
   );
 copy("node_modules/fflate/esm/browser.js", "zip.js");
 copy("node_modules/pdf-lib/dist/pdf-lib.min.js", "pdf.js");
-for (const f of ["app.js", "style.css"]) copy(f, f);
+for (const f of ["app.js", "style.css", "arrange.js"]) copy(f, f);
 fs.writeFileSync("dist/icon.svg", logo);
 const icon = (name) =>
   fs.readFileSync("node_modules/lucide-static/icons/" + name + ".svg", "utf8");
@@ -291,7 +291,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.4.2 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.5.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(

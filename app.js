@@ -1,3 +1,4 @@
+import { arranger } from "./arrange.js";
 import { search } from "./search.js";
 import { interactive, processImage } from "./studio.js";
 import { simple, advanced } from "./features.js";
@@ -27,6 +28,8 @@ function add(parent, tag, text, click) {
   parent.append(el);
   return el;
 }
+let sheet, actions, liveTimer, revision = 0, cached, appendPhotos = false;
+const batchImage = () => i === 0 || i === 4;
 let creator = null,
   queued = [];
 const memory = {};
@@ -77,9 +80,10 @@ function shared() {
       "/" + choices[Math.floor(Math.random() * choices.length)][0] + "/";
   };
   if ($("#pick")) {
-    $("#pick").onclick = () => $("#file").click();
+    $("#pick").onclick = () => { appendPhotos = false; $("#file").click(); };
     $("#file").onchange = (e) => {
-      receive([...e.target.files]);
+      receive([...e.target.files], appendPhotos);
+      appendPhotos = false;
       e.target.value = "";
     };
   }
@@ -87,7 +91,7 @@ function shared() {
 shared();
 window.ondragover = (e) => {
   e.preventDefault();
-  if ($("#pick") || i >= 52) document.body.classList.add("drag");
+  if (e.dataTransfer.types.includes("Files") && ($("#pick") || i >= 52)) document.body.classList.add("drag");
 };
 window.ondragleave = (e) => {
   if (!e.relatedTarget) document.body.classList.remove("drag");
@@ -116,6 +120,9 @@ async function openTool(n, batch) {
     document.title = doc.title;
     for (const selector of ["link[rel=canonical]", "meta[name=description]"])
       $(selector).replaceWith(doc.querySelector(selector));
+    stopPreview();
+    sheet?.clear();
+    sheet = actions = null;
     releaseSource();
     creator?.dispose();
     creator = null;
@@ -135,7 +142,7 @@ async function openTool(n, batch) {
     location.href = link;
   }
 }
-function receive(batch) {
+function receive(batch, append = false) {
   if (!batch.length || busy) return;
   if (i >= 52) {
     if (creator) creator.receive(batch);
@@ -181,7 +188,7 @@ function receive(batch) {
                   ? [28]
                   : []),
             ]
-          : [14, 53, 55];
+          : [0, 4, 14, 53, 55];
     if (batch.length === 1 && batch[0].type.startsWith("video/"))
       choices = [54];
     if (batch.every(isPdf))
@@ -216,7 +223,7 @@ function receive(batch) {
                   ? isZip
                   : () => true;
   function reject(message) {
-    if (!multi.includes(i)) files = [];
+    if (!multi.includes(i) && !append) files = [];
     renderList();
     if (files.length) {
       $("#controls").hidden = true;
@@ -228,11 +235,12 @@ function receive(batch) {
     return reject(
       "That file type doesn’t fit this tool. " + $("#hint").textContent,
     );
-  if (!multi.includes(i) && batch.length > 1)
+  if (!multi.includes(i) && !batchImage() && batch.length > 1)
     return reject("Choose just one file for this tool.");
-  const next = multi.includes(i) ? files.concat(batch) : batch;
+  const next = multi.includes(i) || (batchImage() && append) ? files.concat(batch) : batch;
   if (next.reduce((a, b) => a + b.size, 0) > 100000000 || next.length > 200)
     return reject("Try a smaller batch, up to 100 MB and 200 files.");
+  if (batchImage() && next.length > 50) return reject("Choose up to 50 images at a time.");
   files = next;
   renderList();
 }
@@ -248,7 +256,7 @@ function showSource() {
   const photo = imageTools.includes(i) || [27, 28, 29, 40, 43, 44, 45, 46, 48, 49].includes(i);
   if (!photo) return;
   $("#drop").classList.toggle("loaded", !!file);
-  $("#pick").lastChild.textContent = file ? " Change image" : " Choose file";
+  $("#pick").lastChild.textContent = file ? (files.length > 1 ? " Replace batch" : " Change image") : batchImage() ? " Choose images" : " Choose file";
   $("#hint").hidden = !!file;
   if (!file) return;
   const row = $("#list .entry");
@@ -299,16 +307,205 @@ function quickSizes() {
   for (const el of choices) el.onclick = event => {
     if (el.tagName === "A" && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return;
     event.preventDefault();
-    if (+field.value !== +el.dataset.value) clear();
+    if (+field.value === +el.dataset.value) return;
     field.value = el.dataset.value;
-    sync(true);
+    field.dispatchEvent(new Event("input", {bubbles:true}));
   };
   field.addEventListener("input", () => sync(true));
   sync(false);
 }
+function setupActions(c) {
+  const bar = document.createElement("div");
+  bar.className = "editBar";
+  $("#list").after(bar);
+  const fields = [...c.querySelectorAll("input,select")];
+  const values = () => fields.map(el => el.value);
+  const defaults = values();
+  let last = defaults, history = [], restoring = false, transaction;
+  function restore(state) {
+    restoring = true;
+    fields.forEach((el,n) => el.value = state[n]);
+    fields[0]?.dispatchEvent(new Event("input",{bubbles:true}));
+    restoring = false;
+    transaction = null;
+  }
+  const undo = add(bar,"button","Undo", () => restore(history.pop()));
+  undo.title = "Undo the last settings change";
+  const reset = add(bar,"button","Reset settings", () => restore(defaults));
+  add(bar,"button","Start again", () => {
+    files = [];
+    history = [];
+    restore(defaults);
+    renderList();
+    $("#pick").focus();
+  });
+  if (batchImage()) {
+    add($("#drop"),"button","Add images", () => {
+      appendPhotos = true;
+      $("#file").click();
+    }).id = "append";
+  }
+  if (i === 1) {
+    const host = document.createElement("section");
+    host.className = "organiser";
+    bar.after(host);
+    sheet = arranger(host,add,clear);
+    const arrange = add(bar,"button","Arrange pages",async () => {
+      if (!host.hidden) {
+        host.scrollIntoView({block:"nearest"});
+        return;
+      }
+      arrange.disabled = true;
+      try { await sheet.open(files.slice()); }
+      finally { arrange.disabled = false; }
+    });
+  }
+  const summary = add(bar,"small","");
+  const stage = document.createElement("section");
+  stage.id = "compare";
+  stage.hidden = true;
+  $("#result").after(stage);
+  function refresh() {
+    bar.hidden = !files.length;
+    summary.hidden = !batchImage() || files.length < 2;
+    summary.textContent = files.length + " images · One ZIP download · Preview shows the first image";
+    undo.hidden = reset.hidden = !fields.length;
+    undo.disabled = !history.length;
+    reset.disabled = values().every((v,n) => v === defaults[n]);
+    if (batchImage()) {
+      $("#append").hidden = !files.length;
+      $("#go").textContent = files.length > 1
+        ? (i === 0 ? "Compress " : "Resize ") + files.length + " images"
+        : i === 0 ? "Crush image" : "Resize image";
+    }
+    if (i === 1) $("#go").textContent = files.length === 1 ? "Save PDF" : "Merge PDFs";
+  }
+  c.oninput = e => {
+    if (!restoring && transaction !== e.target) {
+      history.push(last);
+      if (history.length > 30) history.shift();
+    }
+    transaction = e.isTrusted && e.target.tagName === "INPUT" ? e.target : null;
+    last = values();
+    clear();
+    refresh();
+    schedulePreview();
+  };
+  c.addEventListener("focusout", () => transaction = null);
+  actions = { refresh };
+  refresh();
+}
+function stopPreview() {
+  revision++;
+  clearTimeout(liveTimer);
+  cached = null;
+  const stage = $("#compare");
+  if (stage) {
+    stage.hidden = true;
+    stage.replaceChildren();
+    if (stage.outputURL) URL.revokeObjectURL(stage.outputURL);
+    stage.outputURL = null;
+  }
+}
+function stats(before, after) {
+  const percent = Math.round(Math.abs(before-after) / Math.max(1,before) * 100);
+  return size(before) + " → " + size(after) +
+    (before === after ? " · Same size" : " · " + (percent || "<1") + "% " + (after < before ? "smaller" : "larger"));
+}
+function compare(out) {
+  const stage = $("#compare");
+  if (!stage || !sourceURL) return;
+  if (stage.outputURL) URL.revokeObjectURL(stage.outputURL);
+  stage.replaceChildren();
+  stage.hidden = false;
+  const first = files.length > 1 ? "First image · " : "";
+  add(stage,"strong",first + out.width + " × " + out.height + " px · " + out.ext.toUpperCase());
+  add(stage,"p",out.blob === files[0] ? "Already within the limit. The original will be kept." : stats(files[0].size,out.blob.size));
+  if (out.blob === files[0]) return;
+  stage.outputURL = URL.createObjectURL(out.blob);
+  const box = add(stage,"div","");
+  box.className = "splitView";
+  box.style.aspectRatio = out.width + "/" + out.height;
+  box.style.maxWidth = Math.max(1, 360*out.width/out.height) + "px";
+  for (const [label, src] of [["Original",sourceURL], ["Result",stage.outputURL]]) {
+    const image = add(box,"img","");
+    image.alt = label;
+    image.src = src;
+  }
+  const slider = add(box,"input","");
+  slider.type = "range";
+  slider.ariaLabel = "Compare original on left and result on right";
+  slider.oninput = () => box.style.setProperty("--cut", slider.value + "%");
+  add(stage,"small","Original ← Slide to compare → Result");
+}
+function schedulePreview() {
+  stopPreview();
+  if (!files.length || !imageTools.includes(i) || $("#controls").hidden) return;
+  const id = revision;
+  const file = files[0], val = $("#val")?.value, mode = $("#mode")?.selectedIndex || 0;
+  const tool = i;
+  liveTimer = setTimeout(async () => {
+    try {
+      const out = await firstOutput(file,val,mode,tool);
+      if (id !== revision) return;
+      if (batchImage() || i === 9) compare(out);
+      else {
+        const stage = $("#compare");
+        stage.hidden = false;
+        stage.outputURL = URL.createObjectURL(out.blob);
+        const img = add(stage,"img","");
+        img.alt = "Live preview";
+        img.src = stage.outputURL;
+      }
+    } catch (err) {
+      if (id === revision && !busy && err instanceof Friendly) say(err.message);
+    }
+  }, 320);
+}
+function firstOutput(file,val,mode,tool) {
+  if (!cached || cached.file !== file || cached.val !== val || cached.mode !== mode)
+    cached = {file,val,mode,promise: transform(file,val,mode,tool)};
+  return cached.promise;
+}
+async function picture(val,mode) {
+  const out = await firstOutput(files[0],val,mode,i);
+  if (batchImage() || i === 9) compare(out);
+  if (files.length === 1) {
+    say(out.blob === files[0] ? "Already within your limit. Original kept." :
+      "Ready · " + stats(files[0].size,out.blob.size));
+    save(out.blob,out.blob === files[0] ? files[0].name : "unfaff." + out.ext);
+    if (!batchImage() && i !== 9 && $("#compare").hidden) preview(out.blob);
+    return;
+  }
+  const {zipSync} = await import("/zip.js");
+  const entries = Object.create(null);
+  let before = 0, after = 0;
+  for (const [n,file] of files.entries()) {
+    say("Processing " + (n+1) + " of " + files.length + "…");
+    let result;
+    try {
+      result = n ? await transform(file,val,mode,i) : out;
+    } catch (error) {
+      throw new Friendly(file.name + " · " + (error instanceof Friendly ? error.message : "Couldn’t open this image. Remove it and try again."));
+    }
+    before += file.size;
+    after += result.blob.size;
+    check(after <= 150000000,"This batch exceeds 150 MB after processing. Try fewer images.");
+    const base = file.name.replace(/\.[^.]+$/, "").replace(/[^\p{L}\p{N} _-]/gu,"_").slice(0,90);
+    const ext = /^[a-z0-9]{1,8}$/i.test(result.ext) ? result.ext : "img";
+    const name = String(n+1).padStart(2,"0") + "-" + base + "." + ext;
+    entries[name] = new Uint8Array(await result.blob.arrayBuffer());
+  }
+  save(new Blob([zipSync(entries,{level:0})],{type:"application/zip"}),"unfaff-images.zip");
+  say(files.length + " images ready · " + stats(before,after));
+}
+
 function renderList() {
+  stopPreview();
+  sheet?.clear();
   clear();
   const list = $("#list");
+  list.classList.toggle("longList", files.length > 4);
   list.replaceChildren();
   files.forEach((f, n) => {
     const row = add(list, "div", "");
@@ -327,6 +524,8 @@ function renderList() {
   $("#controls").hidden = !files.length;
   showSource();
   updateDimensions();
+  actions?.refresh();
+  schedulePreview();
 }
 function say(s) {
   $("#status").textContent = s;
@@ -408,7 +607,6 @@ function setup() {
     if (i === 25)
       c.innerHTML =
         '<label>Quality <select id="mode"><option>Balanced</option><option>Smaller file</option><option>High detail</option></select></label>';
-    c.oninput = clear;
     add(
       c,
       "button",
@@ -433,12 +631,13 @@ function setup() {
       }[i],
       run,
     ).id = "go";
+    setupActions(c);
     return;
   }
   const many = multi.includes(i),
     photo = imageTools.includes(i) || i === 14,
     pdf = pdfTools.includes(i);
-  $("#file").multiple = many;
+  $("#file").multiple = many || batchImage();
   $("#file").accept = photo
     ? ".jpg,.jpeg,.png,.webp,.bmp,.avif"
     : pdf
@@ -448,7 +647,7 @@ function setup() {
         : "";
   $("#hint").textContent =
     "Or drop " +
-    (many ? "files" : "one file") +
+    (many || batchImage() ? "files" : "one file") +
     " here · " +
     (photo
       ? "JPG, PNG, WebP, BMP or AVIF"
@@ -504,7 +703,6 @@ function setup() {
     $("#mode").selectedIndex = Math.max(0, ["jpg", "png", "webp"].indexOf(format));
   }
   c.hidden = true;
-  c.oninput = clear;
   add(
     c,
     "button",
@@ -520,10 +718,12 @@ function setup() {
     }[i] || "Create copy",
     run,
   ).id = "go";
+  setupActions(c);
 }
 async function run() {
   if (busy) return;
   busy = true;
+  clearTimeout(liveTimer);
   clear();
   say("Working…");
   $("#work").inert = true;
@@ -568,13 +768,13 @@ class Friendly extends Error {}
 function check(ok, message) {
   if (!ok) throw new Friendly(message);
 }
-async function raster(file, w, mode, format) {
+async function raster(file, w, mode, format, tool = i) {
   const img = await createImageBitmap(file);
   try {
     const canvas = document.createElement("canvas");
     const width = w || img.width,
       height = Math.max(1, Math.round((img.height * width) / img.width));
-    const turn = i === 8 ? mode + 1 : 0;
+    const turn = tool === 8 ? mode + 1 : 0;
     check(
       width * height <= 32000000 && Math.max(width, height) <= 16384,
       "Try a smaller image or width.",
@@ -588,8 +788,8 @@ async function raster(file, w, mode, format) {
     }
     ctx.translate(canvas.width / 2, canvas.height / 2);
     ctx.rotate((turn * Math.PI) / 2);
-    if (i === 10) ctx.scale(mode ? 1 : -1, mode ? -1 : 1);
-    if (i === 11) ctx.filter = "grayscale(1)";
+    if (tool === 10) ctx.scale(mode ? 1 : -1, mode ? -1 : 1);
+    if (tool === 11) ctx.filter = "grayscale(1)";
     ctx.drawImage(img, -width / 2, -height / 2, width, height);
     return canvas;
   } finally {
@@ -612,35 +812,33 @@ function encode(canvas, type, q = 0.92) {
     ),
   );
 }
-async function picture(val, mode) {
-  if (i === 4)
+async function transform(file, val, mode, tool) {
+  if (tool === 4)
     check(
       Number.isInteger(+val) && +val > 0 && +val <= 16384,
       "Choose a whole width from 1 to 16,384 pixels.",
     );
   const format =
-    i === 0 ? "jpeg" : i === 9 ? ["jpeg", "png", "webp"][mode] : "png";
-  let canvas = await raster(files[0], i === 4 ? +val : 0, mode, format);
-  let blob = await encode(canvas, format);
-  if (i === 0) {
+    tool === 0 ? "jpeg" : tool === 9 ? ["jpeg", "png", "webp"][mode] : "png";
+  let canvas = await raster(file, tool === 4 ? +val : 0, mode, format, tool);
+  let blob;
+  if (tool === 0) {
     check(
       +val >= 0.01 && +val <= 100,
       "Choose a target between 0.01 and 100 MB.",
     );
     const limit = Math.round(+val * 1e6);
-    if (files[0].size <= limit) {
-      say("Already within your limit. You can use the original file unchanged.");
-      preview(files[0]);
-      save(files[0], files[0].name);
-      return;
+    if (file.size <= limit) {
+      return {blob:file, width:canvas.width, height:canvas.height, ext:file.name.split(".").pop()};
     }
+    blob = await encode(canvas, format);
     for (let k = 0; blob.size > limit && k < 14; k++) {
       if (k > 3)
         canvas = await raster(
-          files[0],
+          file,
           Math.max(1, Math.floor(canvas.width * 0.75)),
           mode,
-          format,
+          format, tool,
         );
       blob = await encode(canvas, format, [0.84, 0.72, 0.6, 0.48][k] || 0.58);
     }
@@ -648,19 +846,8 @@ async function picture(val, mode) {
       blob.size <= limit,
       "Couldn’t reach that size. Try a larger limit or use Resize Image.",
     );
-  }
-  say(
-    size(files[0].size) +
-      " → " +
-      size(blob.size) +
-      " · " +
-      canvas.width +
-      " × " +
-      canvas.height +
-      " px",
-  );
-  save(blob, "unfaff." + (format === "jpeg" ? "jpg" : format));
-  preview(blob);
+  } else blob = await encode(canvas, format);
+  return {blob, width:canvas.width, height:canvas.height, ext:format === "jpeg" ? "jpg" : format};
 }
 function range(input, total) {
   const result = new Set();
@@ -677,7 +864,7 @@ function range(input, total) {
   return [...result];
 }
 async function documents(val, mode) {
-  if (i === 1) check(files.length > 1, "Add another PDF to merge.");
+  const order = sheet?.order() || [];
   if (!window.PDFLib)
     await new Promise((resolve, reject) => {
       const s = document.createElement("script");
@@ -688,6 +875,7 @@ async function documents(val, mode) {
     });
   const { PDFDocument, degrees } = window.PDFLib;
   let dest = await PDFDocument.create();
+  const groups = [];
   for (const file of files) {
     if (i === 14) {
       const canvas = await raster(file, 0, 0, "jpeg");
@@ -708,7 +896,9 @@ async function documents(val, mode) {
     const src = await PDFDocument.load(await file.arrayBuffer());
     const all = src.getPageIndices();
     let pages = i === 1 || (i === 13 && !val) ? all : range(val, all.length);
-    if (i === 13) {
+    if (i === 1 && order.length) {
+      groups.push(await dest.copyPages(src, all));
+    } else if (i === 13) {
       dest = src;
       for (const index of pages) {
         const page = src.getPage(index);
@@ -722,6 +912,7 @@ async function documents(val, mode) {
       for (const page of await dest.copyPages(src, pages)) dest.addPage(page);
     }
   }
+  for (const {file,index} of order) dest.addPage(groups[file][index]);
   save(
     new Blob([await dest.save()], { type: "application/pdf" }),
     "unfaff.pdf",

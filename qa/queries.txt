@@ -137,7 +137,7 @@
 - remove location data from photo
 59 add watermark to image
 55 combine images side by side
-- resize multiple images at once
+4 resize multiple images at once
 #PDF & Office files
 14 jpg to pdf
 14 jpeg to pdf
@@ -168,7 +168,7 @@
 - convert scanned pdf to searchable pdf
 - epub to pdf
 - resize pdf
-- reorder pdf pages visually
+1 reorder pdf pages visually
 - add page numbers to pdf
 - compare two pdfs
 #Archives & text

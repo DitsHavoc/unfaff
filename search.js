@@ -1,10 +1,10 @@
 // Common ways people describe a task, indexed by the permanent catalogue IDs.
 const aliases = [
-  "reduce file size smaller shrink jpg photo picture compress image upload limit email kb mb",
-  "combine join pdf files together",
+  "reduce file size smaller shrink batch bulk images photos multiple at once jpg photo picture compress image upload limit email kb mb",
+  "combine join pdf files together reorder rearrange sort pages visually thumbnails drag drop",
   "compress folder archive zip files",
   "test keyboard keys working",
-  "jpg png webp avif bmp image resizer resize photo picture change width dimensions pixels",
+  "jpg png webp avif bmp image resizer resize batch bulk images multiple photos at once photo picture change width dimensions pixels",
   "case converter change uppercase lowercase capitals",
   "extract pages from pdf split",
   "dead pixel test monitor display",

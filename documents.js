@@ -1,6 +1,6 @@
 import { script } from "./features.js";
 const $ = (s) => document.querySelector(s);
-async function loadReader(file) {
+export async function loadReader(file) {
   const pdf = await import("/reader.mjs");
   pdf.GlobalWorkerOptions.workerSrc = "/pdf.worker.mjs";
   const task = pdf.getDocument({
@@ -13,7 +13,7 @@ async function loadReader(file) {
   });
   return task.promise;
 }
-async function render(page, max) {
+export async function render(page, max) {
   const v = page.getViewport({ scale: 1 });
   const viewport = page.getViewport({
     scale: max / Math.max(v.width, v.height),

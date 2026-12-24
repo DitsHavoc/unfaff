@@ -53,3 +53,13 @@ Run python qa/creative.py with FFmpeg installed. The suite checks all eight expo
 - Image Crusher updates the target without reloading. Preset links still support direct visits and sharing.
 - Resize Image includes six width presets with proportional height feedback. Original thumbnails stay visible across settings changes. Downloads can go straight to Resize Image.
 - Run python qa/selection.py against the local build to check source retention, preset links, downloads and image handoff.
+
+## v0.5.0
+
+Image Crusher and Resize Image accept up to 50 images and 100 MB total. The preview shows the first image. A batch downloads as one ZIP with numbered filenames and a 150 MB limit on the combined output before packing. Percentages compare image bytes, excluding ZIP overhead. Files that already meet the compression target retain their original bytes and metadata.
+
+Image settings update previews locally. Compression, resize and conversion have a comparison slider when processing changes the file. Use Undo for recent field changes, Reset settings to keep the selection, or Start again to clear it. Changes to the selected files or leaving the page can discard edits.
+
+Open Merge PDFs and select Arrange pages to reorder up to 150 pages across one or more PDFs. Drag or use the arrow buttons. Changing the selected files resets page order. Larger documents still support file-level merging.
+
+Run python qa/effortless.py against the local build. The suite checks comparison input, undo, reset, duplicate filenames, both batch formats and page order across PDF files. The 200-query set now expects 97 first-place matches, 14 partial and 89 missing.
