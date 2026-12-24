@@ -40,3 +40,10 @@ The Creative Playground at /creative/ links to eight editors (IDs 52–59). The 
 Creative inputs are limited to 100 MB per selection. Single still images are scaled to a maximum long edge of 4096 px, collage sources to 1800 px, and GIF sources to 960 px. Animated exports use a maximum long edge of 640 px. Short video clips need a browser-supported codec, finite duration and a selection up to eight seconds long. Projects, undo history and file hand-offs last only for the current page.
 
 Run python qa/creative.py with FFmpeg installed. The suite checks all eight exports, changes between frames, real WebM trimming, saved tools, undo/redo and moving an image between tools. The 200-phrase regression suite now expects 95 full matches, with 14 partial and 91 missing.
+
+## v0.4.1
+
+- Search respects conversion direction, preselects image output formats and improves JPG resizing and QR scanning results.
+- Rejected files clear single-file selections. Batch users can confirm their previous selection.
+- Image Crusher returns the original unchanged when it fits, including any embedded metadata. PDF image export accepts All. ZIP downloads show folder paths.
+- Run python qa/polish.py alongside the existing tests against the local server on port 8077.

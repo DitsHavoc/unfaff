@@ -114,6 +114,8 @@ async function openTool(n, batch) {
     const doc = new DOMParser().parseFromString(await res.text(), "text/html");
     history.pushState({}, "", link);
     document.title = doc.title;
+    for (const selector of ["link[rel=canonical]", "meta[name=description]"])
+      $(selector).replaceWith(doc.querySelector(selector));
     creator?.dispose();
     creator = null;
     files = [];
@@ -212,15 +214,24 @@ function receive(batch) {
                 : i === 15
                   ? isZip
                   : () => true;
+  function reject(message) {
+    if (!multi.includes(i)) files = [];
+    renderList();
+    if (files.length) {
+      $("#controls").hidden = true;
+      add($("#result"), "button", "Keep previous selection", renderList);
+    }
+    say(message);
+  }
   if (!batch.every(valid))
-    return say(
+    return reject(
       "That file type doesn’t fit this tool. " + $("#hint").textContent,
     );
   if (!multi.includes(i) && batch.length > 1)
-    return say("Choose just one file for this tool.");
+    return reject("Choose just one file for this tool.");
   const next = multi.includes(i) ? files.concat(batch) : batch;
   if (next.reduce((a, b) => a + b.size, 0) > 100000000 || next.length > 200)
-    return say("Try a smaller batch, up to 100 MB and 200 files.");
+    return reject("Try a smaller batch, up to 100 MB and 200 files.");
   files = next;
   renderList();
 }
@@ -264,11 +275,11 @@ function preview(blob) {
   img.src = url(blob);
   img.alt = "Image preview";
 }
-function save(blob, name) {
+function save(blob, name, label = name) {
   const link = add(
     $("#result"),
     "a",
-    "Download " + name + " · " + size(blob.size),
+    "Download " + label + " · " + size(blob.size),
   );
   link.href = url(blob);
   link.download = name;
@@ -388,7 +399,7 @@ function setup() {
     {
       0: field(
         "Maximum MB",
-        '<input id="val" type="number" min=".01" max="100" step=".1" value="2">',
+        '<input id="val" type="number" min=".01" max="100" step=".01" value="2">',
       ),
       4: field(
         "Width in pixels",
@@ -410,6 +421,10 @@ function setup() {
       '<input id="val" placeholder="1, 3-5">',
     );
   if (i === 0) c.querySelector("#val").value = document.body.dataset.limit || 2;
+  if (i === 9) {
+    const format = new URLSearchParams(location.search).get("format");
+    $("#mode").selectedIndex = Math.max(0, ["jpg", "png", "webp"].indexOf(format));
+  }
   c.hidden = true;
   c.oninput = clear;
   add(
@@ -532,7 +547,13 @@ async function picture(val, mode) {
       +val >= 0.01 && +val <= 100,
       "Choose a target between 0.01 and 100 MB.",
     );
-    const limit = Math.min(+val * 1e6, files[0].size - 1);
+    const limit = Math.round(+val * 1e6);
+    if (files[0].size <= limit) {
+      say("Already within your limit. You can use the original file unchanged.");
+      preview(files[0]);
+      save(files[0], files[0].name);
+      return;
+    }
     for (let k = 0; blob.size > limit && k < 14; k++) {
       if (k > 3)
         canvas = await raster(
@@ -545,7 +566,7 @@ async function picture(val, mode) {
     }
     check(
       blob.size <= limit,
-      "This image is already tiny. Try a larger limit or use Resize Image.",
+      "Couldn’t reach that size. Try a larger limit or use Resize Image.",
     );
   }
   say(
@@ -647,7 +668,7 @@ async function archive(val) {
     });
     check(Object.keys(data).length, "No files in this archive.");
     for (const [name, bytes] of Object.entries(data))
-      save(new Blob([bytes]), name.split(/[\\/]/).pop());
+      save(new Blob([bytes]), name.split(/[\\/]/).pop(), name);
   } else {
     const entries = Object.create(null);
     if (i === 16)

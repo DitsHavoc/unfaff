@@ -9,7 +9,7 @@ const tools = [
     "Image Crusher",
     "Images",
     "Shrink a photo to fit a file size limit.",
-    "Pick a target size for your upload form. We reduce JPEG quality first, then dimensions if needed. Transparent areas turn white.",
+    "Pick a target size for your upload form. Files that already fit stay unchanged. Otherwise we reduce JPEG quality first, then dimensions if needed. Transparent areas turn white.",
   ],
   [
     "merge-pdf",
@@ -151,7 +151,7 @@ const presets = limits.map((v) => [
   "compress-image-to-" + v.toLowerCase(),
   "Compress image to " + v,
   "Images",
-  "Make a JPEG under " + v + " for an upload limit.",
+  "Fit an image within " + v + " for an upload limit.",
   tools[0][4],
 ]);
 const routes = tools.concat(presets);
@@ -240,7 +240,7 @@ const cards = tools.map(
     `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
 );
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
-const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div id="grid">${cards.join("")}</div><p id="empty" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const i = route >= tools.length ? 0 : route;
   const preset = limits[route - tools.length];
@@ -286,7 +286,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? parseInt(preset) / (preset.endsWith("KB") ? 1000 : 1) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.4.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? parseInt(preset) / (preset.endsWith("KB") ? 1000 : 1) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.4.1 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(

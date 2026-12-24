@@ -65,6 +65,8 @@ with sync_playwright() as w:
                         else pdf if i in (6, 12, 13) else z if i == 15 else photo
                     ),
                 )
+            if i == 0:
+                p.fill("#val", "0.1")
             if i in [6, 12]:
                 p.fill("#val", "1,3")
             p.click("#go")

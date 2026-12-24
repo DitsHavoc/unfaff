@@ -1,0 +1,78 @@
+"""Run against the static build served on port 8077."""
+import os
+import tempfile
+import zipfile
+from pathlib import Path
+
+import fitz
+from PIL import Image
+from playwright.sync_api import sync_playwright
+
+root = "http://127.0.0.1:8077/"
+with tempfile.TemporaryDirectory() as folder, sync_playwright() as w:
+    browser = w.chromium.launch(executable_path=os.getenv("CHROME"))
+    p = browser.new_page(viewport={"width": 320, "height": 700})
+    p.set_default_timeout(6000)
+    p.goto(root)
+    search = p.get_by_role("searchbox")
+    for query in ["word to pdf", "GIF to MP4", "gif to video", "docx to pdf"]:
+        search.fill(query)
+        assert p.locator(".card:visible").count() == 0
+        assert "can’t convert" in p.inner_text("#empty")
+        search.press("Enter")
+        assert p.url == root
+    for query, path in [
+        ("resize jpg", "resize-image/"),
+        ("scan qr code", "qr-code-reader/"),
+        ("change png to webp", "convert-image/?format=webp"),
+        ("webp to png", "convert-image/?format=png"),
+    ]:
+        search.fill(query)
+        search.press("Enter")
+        p.wait_for_url(root + path)
+        if "format=" in path:
+            assert p.input_value("#mode").lower() == path.split("=")[1]
+        p.goto(root)
+    directory = Path(folder)
+    photo = directory / "tiny.png"
+    Image.new("RGBA", (32, 32)).save(photo)
+    pdf = directory / "pages.pdf"
+    with fitz.open() as doc:
+        doc.new_page()
+        doc.new_page()
+        doc.save(pdf)
+    p.goto(root + "compress-image-to-100kb/")
+    p.set_input_files("#file", photo)
+    p.click("#go")
+    with p.expect_download() as download:
+        p.click(".download")
+    assert download.value.path().read_bytes() == photo.read_bytes()
+    p.set_input_files("#file", pdf)
+    assert p.is_hidden("#go") and not p.inner_text("#list")
+    assert not p.locator(".download").count()
+    p.goto(root + "merge-pdf/")
+    p.set_input_files("#file", [pdf, pdf])
+    p.set_input_files("#file", photo)
+    assert p.is_hidden("#go")
+    p.get_by_text("Keep previous selection").click()
+    assert p.is_visible("#go")
+    p.goto(root + "pdf-to-png/")
+    p.set_input_files("#file", pdf)
+    p.fill("#val", "All")
+    p.click("#go")
+    with p.expect_download() as download:
+        p.click(".download")
+    with zipfile.ZipFile(download.value.path()) as archive:
+        assert len(archive.namelist()) == 2
+    z = directory / "folders.zip"
+    names = ["one/readme.txt", "two/readme.txt"]
+    with zipfile.ZipFile(z, "w") as archive:
+        for name in names:
+            archive.writestr(name, name)
+    p.goto(root + "unzip-files/")
+    p.set_input_files("#file", z)
+    p.click("#go")
+    p.wait_for_selector(".download")
+    assert all(name in p.inner_text("#result") for name in names)
+    browser.close()
+    print("Polish checks passed")

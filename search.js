@@ -4,7 +4,7 @@ const aliases = [
   "combine join pdf files together",
   "compress folder archive zip files",
   "test keyboard keys working",
-  "image resizer resize photo picture change width dimensions pixels",
+  "jpg png webp avif bmp image resizer resize photo picture change width dimensions pixels",
   "case converter change uppercase lowercase capitals",
   "extract pages from pdf split",
   "dead pixel test monitor display",
@@ -48,7 +48,7 @@ const aliases = [
   "crop image cut photo trim picture",
   "blur faces in photo pixelate part of screenshot cover censor hide details",
   "diff checker compare text documents differences",
-  "qr code scanner reader decode from screenshot image",
+  "qr code scan read scanner reader decode from screenshot image",
   "barcode scanner reader upc ean scan from photo",
   "sound audio test speakers stereo left right headphones",
   "fps test frame rate refresh monitor hz",
@@ -126,34 +126,30 @@ export function search(input, tabs, tools, cards, history) {
   function filter(cat) {
     let count = 0;
     const query = words(input.value);
-    const formats = query.filter((q) =>
-      [
-        "jpg",
-        "png",
-        "pdf",
-        "webp",
-        "bmp",
-        "avif",
-        "heic",
-        "heif",
-        "word",
-      ].includes(q),
+    const images = ["jpg", "png", "webp", "bmp", "avif"];
+    const videos = ["mp4", "mov", "webm", "video"];
+    const formats = query.filter(q =>
+      [...images, ...videos, "pdf", "heic", "heif", "word", "docx", "gif"].includes(q)
     );
+    if (/\bfrom\b/i.test(input.value) && !/\b(to|into)\b/i.test(input.value))
+      formats.reverse();
+    const [source, target] = formats;
     const conversion = formats.length === 2 ? formats.join("-") : "";
-    const preferred =
-      {
-        "png-jpg": 29,
-        "jpg-png": 28,
-        "pdf-png": 41,
-        "pdf-jpg": 42,
-        "pdf-word": 23,
-        "heic-jpg": 39,
-        "heif-jpg": 39,
-      }[conversion] ??
-      (conversion.endsWith("-pdf") &&
-      ["jpg", "png", "webp", "bmp", "avif"].includes(formats[0])
-        ? 14
-        : undefined);
+    const routes = {
+      "png-jpg": 29, "jpg-png": 28, "pdf-png": 41, "pdf-jpg": 42,
+      "pdf-word": 23, "pdf-docx": 23, "heic-jpg": 39, "heif-jpg": 39,
+    };
+    let preferred = routes[conversion];
+    if (conversion && images.includes(source)) {
+      if (target === "pdf") preferred = 14;
+      else if (source !== target && ["jpg", "png", "webp"].includes(target))
+        preferred ??= 9;
+    }
+    if (conversion && videos.includes(source) && target === "gif") preferred = 54;
+    const unsupported = conversion && preferred === undefined && source !== target;
+    const terms = preferred === undefined ? query : query.filter(q =>
+      !["change", "turn", "convert", "save", "as", "file", "files", "export", "converter"].includes(q)
+    );
     const limit = query.find((w) => /^(100kb|200kb|500kb|[125]mb)$/.test(w));
     cards.forEach((el, n) => {
       const [title, tags, more] = index[n];
@@ -164,16 +160,15 @@ export function search(input, tabs, tools, cards, history) {
             ? 100
             : 0;
       const match =
-        (preferred === undefined ||
-          preferred === n ||
-          ![14, 28, 29, 41, 42].includes(n)) &&
+        !unsupported &&
+        (preferred === undefined || preferred === n) &&
         (!cat ||
           (cat === "Popular fixes"
             ? [19, 20, 21, 22, 23, 24].includes(n)
             : cat === "Favourites" || cat === "Recent"
               ? history(cat).includes(n)
               : cat === el.dataset.cat)) &&
-        query.every((q) => {
+        terms.every((q) => {
           const v =
             limit && limit === q && n === 0
               ? 15
@@ -193,6 +188,8 @@ export function search(input, tabs, tools, cards, history) {
         });
       el.hidden = !match;
       el.style.order = -score;
+      if (n === 9)
+        el.href = "/" + tools[n][0] + "/" + (preferred === 9 ? "?format=" + target : "");
       if (n === 0)
         el.href = limit
           ? "/compress-image-to-" + limit + "/"
@@ -202,7 +199,9 @@ export function search(input, tabs, tools, cards, history) {
     const empty = document.querySelector("#empty");
     empty.hidden = !!count;
     empty.textContent =
-      cat === "Favourites"
+      unsupported
+        ? "Unfaff can’t convert " + source.toUpperCase() + " to " + target.toUpperCase() + " yet."
+        : cat === "Favourites"
         ? "Tap the heart on a tool page to save it here."
         : cat === "Recent"
           ? "Open a tool to see it here."

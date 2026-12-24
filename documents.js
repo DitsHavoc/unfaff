@@ -306,7 +306,7 @@ async function exportPages(
   { check, say, save, preview, range, val, encode },
   mode,
 ) {
-  const pages = val
+  const pages = val && !/^all$/i.test(val)
     ? range(val, doc.numPages)
     : doc.getPageIndices?.() ||
       Array.from({ length: doc.numPages }, (_, i) => i);
