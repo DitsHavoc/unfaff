@@ -162,6 +162,60 @@ const images = [
   monitor,
 ];
 export function art(i) {
+  if (i >= 20) {
+    const badges = [
+      "↻",
+      "W",
+      "●",
+      "W",
+      "T",
+      "↓",
+      "✎",
+      "✂",
+      "PNG",
+      "JPG",
+      "QR",
+      "♫",
+      "●",
+      "↕",
+      "≫",
+      "IP",
+      "↶",
+      "Ⅱ",
+      "↓",
+      "HEIC",
+      "Aa",
+    ];
+    const item = [
+      monitor,
+      sheet,
+      monitor,
+      pdf,
+      pdf,
+      pdf,
+      pdf,
+      photo,
+      photo,
+      photo,
+      tag("▦"),
+      monitor,
+      monitor,
+      box(-27, -42, 54, 84, paper, 25) + box(-5, -32, 10, 19, sky),
+      monitor,
+      monitor,
+      keys,
+      monitor,
+      zip,
+      photo,
+      photo,
+    ][i - 20];
+    images[i] =
+      item +
+      g(
+        "translate(36 26) scale(.62)",
+        tag(badges[i - 20], [yellow, sky, red, mint][i % 4]),
+      );
+  }
   let a = images[i],
     symbol = [
       "",

@@ -1,3 +1,5 @@
+import { simple, advanced } from "./features.js";
+import { pdfAction } from "./documents.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const tools = JSON.parse($("#data").textContent);
@@ -6,8 +8,9 @@ let i = +document.body.dataset.i,
   urls = [],
   busy = false;
 const imageTools = [0, 4, 8, 9, 10, 11],
-  pdfTools = [1, 6, 12, 13],
+  pdfTools = [1, 6, 12, 13, 23, 24, 25, 26],
   multi = [1, 2, 14, 16];
+const isHeic = (f) => /\.hei[cf]$/i.test(f.name);
 const isPhoto = (f) =>
   /\.(png|jpe?g|webp|bmp|avif)$/i.test(f.name) ||
   /^image\/(png|jpeg|webp|bmp|avif)$/.test(f.type);
@@ -54,17 +57,44 @@ window.onpopstate = () => location.reload();
 if (i < 0) {
   const input = $("input[type=search]"),
     tabs = all("nav button");
+  const aliases = {
+    19: "windows mac macbook chromebook screenshot android iphone",
+    20: "chrome safari firefox edge cookies",
+    21: "blank page microsoft word",
+    22: "screen record mac windows",
+    23: "convert pdf to word docx",
+    24: "edit a pdf annotate fill",
+    25: "reduce size shrink pdf",
+    27: "remove image background transparent",
+    31: "mic",
+    32: "camera",
+    40: "ocr image to text",
+  };
   function filter(cat) {
     let count = 0;
     for (const el of all(".card")) {
       const match =
-        (!cat || cat === el.dataset.cat) &&
+        (cat === "Popular fixes"
+          ? [19, 20, 21, 22, 23, 24].includes(+el.dataset.i)
+          : !cat || cat === el.dataset.cat) &&
         input.value
           .toLowerCase()
           .trim()
           .split(/\s+/)
+          .filter(
+            (word) =>
+              !["how", "do", "i", "on", "my", "a", "the", "to", "in"].includes(
+                word,
+              ),
+          )
           .every((q) =>
-            tools[el.dataset.i].join(" ").toLowerCase().includes(q),
+            (
+              tools[el.dataset.i].join(" ") +
+              " " +
+              (aliases[el.dataset.i] || "")
+            )
+              .toLowerCase()
+              .includes(q),
           );
       el.hidden = !match;
       if (match) count++;
@@ -94,6 +124,7 @@ async function openTool(n, batch) {
     document.title = doc.title;
     $("main").replaceWith(doc.querySelector("main"));
     i = n;
+    document.body.dataset.i = n;
     shared();
     setup();
     receive(batch);
@@ -118,8 +149,23 @@ function receive(batch) {
     );
     let choices = [];
     if (batch.every(isPhoto))
-      choices = batch.length === 1 ? [...imageTools, 14] : [14];
-    if (batch.every(isPdf)) choices = batch.length === 1 ? [6, 12, 13, 1] : [1];
+      choices =
+        batch.length === 1
+          ? [
+              ...imageTools,
+              14,
+              27,
+              40,
+              ...(/\.png$/i.test(batch[0].name)
+                ? [29]
+                : /\.jpe?g$/i.test(batch[0].name)
+                  ? [28]
+                  : []),
+            ]
+          : [14];
+    if (batch.every(isPdf))
+      choices = batch.length === 1 ? [23, 24, 25, 26, 6, 12, 13, 1] : [1];
+    if (batch.length === 1 && isHeic(batch[0])) choices = [39];
     if (batch.length === 1 && isZip(batch[0])) choices = [15];
     for (const n of [...choices, 2, 16])
       add(panel, "button", tools[n][1], () => openTool(n, batch));
@@ -131,13 +177,22 @@ function receive(batch) {
     return;
   }
   clear();
-  const valid = pdfTools.includes(i)
-    ? isPdf
-    : imageTools.includes(i) || i === 14
-      ? isPhoto
-      : i === 15
-        ? isZip
-        : () => true;
+  const valid =
+    i === 39
+      ? isHeic
+      : i === 28
+        ? (f) => /\.jpe?g$/i.test(f.name)
+        : i === 29
+          ? (f) => /\.png$/i.test(f.name)
+          : [27, 40].includes(i)
+            ? isPhoto
+            : pdfTools.includes(i)
+              ? isPdf
+              : imageTools.includes(i) || i === 14
+                ? isPhoto
+                : i === 15
+                  ? isZip
+                  : () => true;
   if (!batch.every(valid))
     return say(
       "That file type doesn’t fit this tool. " + $("#hint").textContent,
@@ -202,7 +257,44 @@ function save(blob, name) {
 }
 function setup() {
   const c = $("#controls");
-  if (!$("#pick")) return extras(c);
+  if (!$("#pick"))
+    return i >= 20
+      ? simple(i, c, { add, say, clear, save, preview, encode })
+      : extras(c);
+  if (i >= 20) {
+    const ext = pdfTools.includes(i)
+      ? ".pdf"
+      : { 28: ".jpg,.jpeg", 29: ".png", 39: ".heic,.heif" }[i] ||
+        ".jpg,.jpeg,.png,.webp,.bmp,.avif";
+    $("#file").multiple = false;
+    $("#file").accept = ext;
+    $("#pick").lastChild.textContent = " Choose file";
+    $("#hint").textContent =
+      "Or drop one file here · " +
+      ext.replaceAll(".", "").replaceAll(",", ", ").toUpperCase();
+    c.hidden = true;
+    if (i === 25)
+      c.innerHTML =
+        '<label>Quality <select id="mode"><option>Balanced</option><option>Smaller file</option><option>High detail</option></select></label>';
+    c.oninput = clear;
+    add(
+      c,
+      "button",
+      {
+        23: "Convert to Word",
+        24: "Open editor",
+        25: "Compress PDF",
+        26: "Open to sign",
+        27: "Choose background",
+        28: "Convert to PNG",
+        29: "Convert to JPG",
+        39: "Convert to JPG",
+        40: "Read text",
+      }[i],
+      run,
+    ).id = "go";
+    return;
+  }
   const many = multi.includes(i),
     photo = imageTools.includes(i) || i === 14,
     pdf = pdfTools.includes(i);
@@ -260,6 +352,7 @@ function setup() {
           : "Keep pages",
       '<input id="val" placeholder="1, 3-5">',
     );
+  if (i === 0) c.querySelector("#val").value = document.body.dataset.limit || 2;
   c.hidden = true;
   c.oninput = clear;
   add(
@@ -286,7 +379,18 @@ async function run() {
   const val = $("#val")?.value.trim(),
     mode = $("#mode")?.selectedIndex || 0;
   try {
-    if (imageTools.includes(i)) await picture(val, mode);
+    if (i >= 20)
+      await (pdfTools.includes(i) ? pdfAction : advanced)(i, files[0], mode, {
+        add,
+        say,
+        save,
+        preview,
+        check,
+        raster,
+        encode,
+        clear,
+      });
+    else if (imageTools.includes(i)) await picture(val, mode);
     else if (pdfTools.includes(i) || i === 14) await documents(val, mode);
     else await archive(val);
     if ($("#status").textContent === "Working…")
@@ -596,7 +700,19 @@ function extras(c) {
           }
       };
       add(c, "button", name, choose);
-      if (name === "Windows") choose();
+      if (
+        name ===
+        (/Android/.test(navigator.userAgent)
+          ? "Android"
+          : /iPhone/.test(navigator.userAgent)
+            ? "iPhone"
+            : /CrOS/.test(navigator.userAgent)
+              ? "Chromebook"
+              : /Mac/.test(navigator.platform)
+                ? "Mac"
+                : "Windows")
+      )
+        choose();
     }
   } else {
     const input = add(c, "textarea", "");

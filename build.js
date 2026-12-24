@@ -1,3 +1,5 @@
+import { additions, guides } from "./catalogue.js";
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import { art, hero, logo } from "./art.js";
 const tools = [
@@ -6,7 +8,7 @@ const tools = [
     "Image Crusher",
     "Images",
     "Shrink a photo to fit a file size limit.",
-    "Start with 2 MB for an upload form. We reduce JPEG quality first, then dimensions if needed. Transparent areas turn white.",
+    "Pick a target size for your upload form. We reduce JPEG quality first, then dimensions if needed. Transparent areas turn white.",
   ],
   [
     "merge-pdf",
@@ -138,10 +140,20 @@ const tools = [
     "screenshot",
     "Take a Screenshot",
     "Computer",
-    "Find the shortcut for your device.",
+    "Take a screenshot on a laptop, desktop or phone.",
     "Choose your device and the area to capture. Try the highlighted keys together.",
   ],
 ];
+tools.push(...additions);
+const limits = ["100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
+const presets = limits.map((v) => [
+  "compress-image-to-" + v.toLowerCase(),
+  "Compress image to " + v,
+  "Images",
+  "Make a JPEG under " + v + " for an upload limit.",
+  tools[0][4],
+]);
+const routes = tools.concat(presets);
 fs.mkdirSync("dist", { recursive: true });
 const copy = (a, b) => fs.copyFileSync(a, "dist/" + b);
 for (const f of ["fredoka", "nunito"])
@@ -159,14 +171,74 @@ for (const f of ["app.js", "style.css"]) copy(f, f);
 fs.writeFileSync("dist/icon.svg", logo);
 const icon = (name) =>
   fs.readFileSync("node_modules/lucide-static/icons/" + name + ".svg", "utf8");
+for (const [path, name] of Object.entries({
+  "pdfjs-dist/build/pdf.min.mjs": "reader.mjs",
+  "pdfjs-dist/build/pdf.worker.min.mjs": "pdf.worker.mjs",
+  "qrcode-generator/dist/qrcode.mjs": "qr.mjs",
+  "heic-to/dist/heic-to.min.js": "heic.mjs",
+  "tesseract.js/dist/tesseract.min.js": "ocr.js",
+  "tesseract.js/dist/worker.min.js": "worker.min.js",
+  "tesseract.js-core/tesseract-core-lstm.wasm.js":
+    "tesseract-core-lstm.wasm.js",
+  "@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz":
+    "eng.traineddata.gz",
+}))
+  copy("node_modules/" + path, name);
+for (const file of ["features.js", "documents.js"]) copy(file, file);
+fs.cpSync("node_modules/pdfjs-dist/standard_fonts", "dist/fonts", {
+  recursive: true,
+});
+fs.cpSync("node_modules/pdfjs-dist/cmaps", "dist/cmaps", { recursive: true });
+fs.cpSync("node_modules/pdfjs-dist/wasm", "dist/wasm", { recursive: true });
+fs.writeFileSync("dist/sample.bin", randomBytes(4 * 1024 * 1024));
+const base = "https://unfaff.onrender.com";
+fs.writeFileSync(
+  "dist/sitemap.xml",
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+    ["", ...routes.map((r) => r[0] + "/")]
+      .map((path) => "<url><loc>" + base + "/" + path + "</loc></url>")
+      .join("") +
+    "</urlset>",
+);
+fs.writeFileSync(
+  "dist/robots.txt",
+  "User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml",
+);
 const cards = tools.map(
   ([url, title, cat, desc], i) =>
     `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
 );
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
-const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor"][i])}${t}</button>`).join("")}</nav><div id="grid">${cards.join("")}</div><p id="empty" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
-for (let i = -1; i < tools.length; i++) {
-  const [url, title, cat, desc, help] = tools[i] || [
+const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star"][i])}${t}</button>`).join("")}</nav><div id="grid">${cards.join("")}</div><p id="empty" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+for (let route = -1; route < routes.length; route++) {
+  const i = route >= tools.length ? 0 : route;
+  const preset = limits[route - tools.length];
+  const options =
+    i === 0
+      ? '<div class="limits">Quick sizes ' +
+        presets
+          .map(([path], n) => '<a href="/' + path + '/">' + limits[n] + "</a>")
+          .join(" ") +
+        "</div>"
+      : "";
+  const guide = guides[i]
+    ? '<section class="guide">' +
+      Object.entries(guides[i])
+        .map(
+          ([label, steps], n) =>
+            "<details " +
+            (n ? "" : "open") +
+            "><summary>" +
+            label +
+            "</summary><ol>" +
+            steps.map((t) => "<li>" + t + "</li>").join("") +
+            "</ol></details>",
+        )
+        .join("") +
+      "</section>"
+    : "";
+
+  const [url, title, cat, desc, help] = routes[route] || [
     "",
     "Free online tools",
     "",
@@ -178,12 +250,12 @@ for (let i = -1; i < tools.length; i++) {
   const page =
     i < 0
       ? home
-      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article><h2>More ${cat.toLowerCase()} tools</h2><div id="grid">${related.join("")}</div>`;
+      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article><h2>More ${cat.toLowerCase()} tools</h2><div id="grid">${related.join("")}</div>`;
   const dir = "dist/" + url;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><body data-i="${i}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; Less faff. More done.<button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? parseInt(preset) / (preset.endsWith("KB") ? 1000 : 1) : 2}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<footer>Unfaff &nbsp; · &nbsp; v0.2.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -191,6 +263,10 @@ fs.writeFileSync(
   [
     "fflate",
     "pdf-lib",
+    "pdfjs-dist",
+    "heic-to",
+    "tesseract.js",
+    "tesseract.js-core",
     "lucide-static",
     "@fontsource-variable/fredoka",
     "@fontsource-variable/nunito",
@@ -203,9 +279,18 @@ fs.writeFileSync(
           "node_modules/" +
             name +
             "/LICENSE" +
-            (name === "pdf-lib" ? ".md" : ""),
+            (["pdf-lib", "tesseract.js"].includes(name) ? ".md" : ""),
           "utf8",
         ),
     )
     .join("\n\n"),
+);
+
+const mit = fs
+  .readFileSync("node_modules/fflate/LICENSE", "utf8")
+  .split("Permission is hereby")[1];
+fs.appendFileSync(
+  "dist/licences.txt",
+  "\n\nHEIC decoder source · https://github.com/hoppergee/heic-to (1.6.7)\n\nQR Code Generator for JavaScript · Copyright (c) 2009 Kazuhiko Arase\n@tesseract.js-data/eng · Balearica and contributors\nMIT License\nPermission is hereby" +
+    mit,
 );
