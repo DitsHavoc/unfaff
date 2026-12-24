@@ -1,3 +1,4 @@
+import { mediaEditor, mediaKind } from "./media.js";
 import { arranger } from "./arrange.js";
 import { search } from "./search.js";
 import { interactive, processImage } from "./studio.js";
@@ -148,6 +149,7 @@ async function openTool(n, batch) {
 }
 function receive(batch, append = false) {
   if (!batch.length || busy) return;
+  if (i >= 64) return creator.receive(batch);
   if (i >= 52 && i < 60) {
     if (creator) creator.receive(batch);
     else queued = batch;
@@ -193,8 +195,12 @@ function receive(batch, append = false) {
                   : []),
             ]
           : [0, 4, 14, 53, 55];
-    if (batch.length === 1 && batch[0].type.startsWith("video/"))
-      choices = [54];
+    if (batch.length === 1) {
+      const kind = mediaKind(batch[0]);
+      if (kind === "video") choices = [64,54,66,67];
+      if (kind === "gif") choices = [65];
+      if (kind === "audio") choices = [66,67];
+    }
     if (batch.every(isPdf))
       choices =
         batch.length === 1 ? [23, 63, 61, 62, 24, 25, 26, 41, 42, 6, 12, 13, 1] : [1];
@@ -575,6 +581,8 @@ function save(blob, name, label = name) {
   link.href = url(blob);
   link.download = name;
   link.className = "download";
+  if (blob.type === "image/gif")
+    add($("#result"),"button","Convert GIF to MP4",()=> openTool(65,[new File([blob],name,{type:blob.type})]));
   if (/^image\/(png|jpeg|webp)$/.test(blob.type)) {
     const next = add($("#result"), "div", "");
     next.className = "continueTools";
@@ -586,6 +594,10 @@ function save(blob, name, label = name) {
   }
 }
 function setup() {
+  if (i >= 64) {
+    creator = mediaEditor(i,{add,clear,save,say,openTool,size});
+    return;
+  }
   if (i >= 52 && i < 60) {
     const active = i;
     import("/playground.js")

@@ -1003,3 +1003,50 @@ button:disabled { opacity: .5; cursor: default; transform: none; }
 .workbook table { border-collapse: collapse; font-size: 15px; }
 .workbook th, .workbook td { white-space: nowrap; padding: 8px; border: 1px solid #cec7bd; }
 .workbook th { background: #d4f6de; }
+
+.mediaWork #list:not(:empty) {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding: 14px;
+  background: #fffaf0;
+  border: 2px solid;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.mediaWork :is(audio, video, #list img) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+.mediaWork #controls:has(#go) { position: static; }
+.mediaWork .mediaFields {
+  display: grid;
+  width: 100%;
+  gap: 12px;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+}
+.mediaFields label { display: grid; gap: 5px; font-size: 16px; }
+.mediaFields label:only-child, .mediaFields small { grid-column: 1/-1; }
+.mediaWork #controls .mediaFields :is(input,select) { margin: 0; width: 100%; min-width: 0; padding: 11px 8px; }
+.mediaWork progress { flex: 1; min-width: 80px; accent-color: #217352; }
+.mediaMarks { display: flex; flex-wrap: wrap; gap: 8px; }
+.mediaMarks button { padding: 10px; font-size: 14px; }
+.mediaMarks button:last-child { background: var(--sun); }
+.mediaWork #controls > small { width: 100%; font-size: 14px; }
+@media(max-width:360px) {
+  .mediaWork .mediaFields { grid-template-columns: minmax(0,1fr); }
+  .mediaWork #controls > button { flex-grow: 1; }
+}
+
+.selectionTime { width:100%; font-weight:850; }
+.mediaWork #list > * { min-width:0; }
+.mediaWork #controls .mediaFields label { min-width:0; }
+@media(max-width:540px) {
+  .mediaWork #controls > button { flex-grow: 1; }
+  .mediaWork #drop { padding: 14px; }
+  .mediaWork .mediaFields label { font-size: 14px; }
+}

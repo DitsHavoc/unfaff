@@ -151,7 +151,11 @@ tools.push(...additions, ...release3, ...playground,
   ["word-to-pdf","Word to PDF","PDFs","Turn a DOCX into a PDF with selectable text.","For simple Word documents with text, pictures and tables. Layout, fonts and page breaks may change. Headers, footers, text boxes and tracked changes are not fully supported. For older DOC files, save a DOCX in Word first."],
   ["protect-pdf","Password Protect PDF","PDFs","Require a password to open a copy of your PDF.","Use a unique password and keep it somewhere safe. Unfaff cannot recover it. Test the new copy before sharing and send the password separately."],
   ["unlock-pdf","Unlock PDF","PDFs","Enter the current opening password to save an unlocked copy.","Use this only for documents you have permission to unlock. You need the existing password. The downloaded copy can be opened by anyone."],
-  ["pdf-to-excel","PDF to Excel","PDFs","Extract selectable PDF text into an XLSX workbook.","Best for simple tables with aligned columns. Each page gets a sheet. Check the preview and totals before use. Scanned images need text recognition first."]
+  ["pdf-to-excel","PDF to Excel","PDFs","Extract selectable PDF text into an XLSX workbook.","Best for simple tables with aligned columns. Each page gets a sheet. Check the preview and totals before use. Scanned images need text recognition first."],
+  ["compress-video","Video Compressor","Media","Shrink a video to MP4 and choose whether to keep its sound.","Choose a quality level. The video keeps its proportions and won’t be enlarged. Some clips are already efficiently compressed. Check the size before replacing your original."],
+  ["gif-to-mp4","GIF to MP4","Media","Turn an animated GIF into a silent video.","Select how many times the animation plays. MP4 has no transparency. For best results, start with a GIF that has a solid background."],
+  ["convert-audio","Audio Converter","Media","Convert audio or extract sound from a video.","Choose MP3 or M4A for smaller files, or WAV or FLAC for lossless encoding. Converting a compressed recording cannot restore missing quality."],
+  ["trim-audio","Audio Trimmer","Media","Keep the part of a recording you want.","Preview your selection or type start and end times in seconds. Leave the end blank to keep the rest of the recording. Export a separate copy."]
 );
 const limits = ["50KB", "100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
 const limitMB = v => parseInt(v) / (v.endsWith("KB") ? 1000 : 1);
@@ -169,6 +173,7 @@ const taskLinks = (entries,heading) => entries.length
   ? `<section class="shortcuts"><h2>${heading}</h2><div>${entries.map(([slug,name]) =>
       `<a href="/${slug}/">${name}</a>`).join("")}</div></section>` : "";
 const next = {
+  64:[54,66,65,67],65:[54,53,64,56],66:[67,64,31,50],67:[66,31,50,64],54:[65,64,53,66],
   60:[23,61,1,26],61:[62,26,1,25],62:[61,24,23,63],63:[23,40,6,41],
   0:[4,9,45,58],1:[6,12,13,25],4:[0,45,58,9],6:[1,12,13,41],9:[0,4,28,29],
   12:[1,6,13,25],14:[1,25,13,26],23:[60,63,40,24],24:[26,1,25,12],25:[6,1,14,41],
@@ -192,6 +197,12 @@ copy("node_modules/fflate/esm/browser.js", "zip.js");
 copy("node_modules/pdf-lib/dist/pdf-lib.min.js", "pdf.js");
 for (const f of ["app.js", "style.css", "arrange.js"]) copy(f, f);
 copy("targets.js","targets.js");
+copy("media.js","media.js");
+copy("media-worker.js","media-worker.js");
+copy("node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js","ffmpeg-core.js");
+const ffmpeg = fs.readFileSync("node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm");
+for (let i=0;i<4;i++) fs.writeFileSync("dist/encoder-"+i+".bin",
+  ffmpeg.subarray(Math.floor(ffmpeg.length*i/4),Math.floor(ffmpeg.length*(i+1)/4)));
 fs.writeFileSync("dist/icon.svg", logo);
 const icon = (name) =>
   fs.readFileSync("node_modules/lucide-static/icons/" + name + ".svg", "utf8");
@@ -267,7 +278,7 @@ const cards = tools.map(
     `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
 );
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
-const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll show you what you can do with it.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const task = targets[route-tools.length-presets.length];
   const i = task ? task[0] : route >= tools.length ? 0 : route;
@@ -320,7 +331,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<div class="sponsor" aria-label="Advertisement" hidden></div><footer>Unfaff &nbsp; · &nbsp; v0.7.0 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<div class="sponsor" aria-label="Advertisement" hidden></div><footer>Unfaff &nbsp; · &nbsp; v0.7.1 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -368,6 +379,7 @@ fs.appendFileSync(
   "\n\nHEIC decoder source · https://github.com/hoppergee/heic-to (1.6.7)\n\nQR Code Generator for JavaScript · Copyright (c) 2009 Kazuhiko Arase\n@tesseract.js-data/eng · Balearica and contributors\nMIT License\nPermission is hereby" +
     mit,
 );
+fs.appendFileSync("dist/licences.txt", "\n\nFFmpeg.wasm · @ffmpeg/core 0.12.10 · GPL-2.0-or-later\nBuild sources and linked library versions: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10\nFFmpeg sources: https://ffmpeg.org/download.html\n"+fs.readFileSync("COPYING-FFmpeg","utf8"));
 const landing = fs.readFileSync("dist/index.html", "utf8");
 const creative =
   landing
@@ -387,7 +399,7 @@ fs.writeFileSync("dist/creative/index.html", creative);
 
 
 publish(base,[
-  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 64 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
+  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 68 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
   ["creative","Creative Playground","Creative","Create memes, GIFs, collages and social images with eight free tools. Start with a sample or use your own picture.","",-2,true],
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);

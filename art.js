@@ -162,7 +162,14 @@ const images = [
   monitor,
 ];
 export function art(i) {
-  if (i >= 60) {
+  if (i >= 64) {
+    const film = box(-56,-39,112,78,lilac,10) + box(-45,-28,90,56,paper,6)
+      + p("M-10 -17L19 0L-10 17Z",red);
+    const sound = box(-55,-39,110,78,mint,12) +
+      p("M-39 -3v6M-27 -12v24M-15 -23v46M-3 -9v18M9 -17v34M21 -23v46M33 -7v14");
+    images[i] = (i<66 ? film : sound) + g("translate(35 31) scale(.62)",tag(["MP4","GIF","MP3","CUT"][i-64],yellow));
+  }
+  if (i >= 60 && i < 64) {
     const lock = p(i === 61 ? "M-18 0V-16a18 18 0 0 1 36 0V0" : "M-18 0V-16a18 18 0 0 1 36 0")
       + box(-27,-4,54,40,i === 61 ? yellow : mint,7) + dot(0,13,5,ink) + p("M0 17v9");
     images[i] = pdf + g("translate(36 20) scale(.72)", i === 60 ? tag("W", sky) : i === 63 ? tag("XLS", mint) : lock);

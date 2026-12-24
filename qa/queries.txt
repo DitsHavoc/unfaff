@@ -192,10 +192,10 @@
 48 qr code scanner
 #Audio & video
 - video converter
-- video compressor
-- mp3 converter
-- mp4 to mp3
-- mp3 cutter
+64 video compressor
+66 mp3 converter
+66 mp4 to mp3
+67 mp3 cutter
 53 gif maker
 54 video to gif
 54 mp4 to gif

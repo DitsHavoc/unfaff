@@ -1,5 +1,7 @@
 // Each page maps to an existing tool, a working preset and task-specific guidance.
 export const targets = [
+  [66,"mp4-to-mp3","Convert MP4 to MP3","Save the audio track from a video as an MP3.","Choose a video with sound. Only the first audio track is exported. Use Audio Trimmer to keep a shorter section.","mp3"],
+  [54,"mp4-to-gif","Convert MP4 to GIF","Turn a video highlight into a looping GIF.","Choose a video and select up to eight seconds. Use a smaller frame size for sharing or choose a smoother frame rate for movement.","clip"],
   [58,"resize-image-to-1920x1080","Resize an image to 1920 × 1080","Make a full HD image for a slide, desktop or video.","Choose Fit to keep the whole picture and pick a background for any borders. Choose Fill and drag the picture to crop it to 16:9.", "Full HD"],
   [58,"resize-image-for-instagram","Resize a photo for Instagram","Start with a 1080 × 1080 square post or switch to a portrait post or story.","Keep faces and captions inside the frame. Drag to adjust the crop, or choose Fit to show the whole image.", "Instagram square"],
   [58,"instagram-story-size","Make an Instagram story image","Frame a photo at 1080 × 1920 for a vertical story.","Leave space at the top and bottom for the app controls. Use Fit for a landscape photo and set a background colour.", "Story / TikTok"],

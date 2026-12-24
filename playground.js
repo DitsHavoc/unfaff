@@ -331,6 +331,8 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
     start: 0,
     end: 3,
     fps: 10,
+    speed: 1,
+    direction: "Forward",
     quality: 128,
   });
   let s = initial(),
@@ -483,7 +485,7 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
           v.src = url;
           setTimeout(reject, 12000);
         });
-        if (!Number.isFinite(v.duration) || v.duration < 0.15) throw Error();
+        if (!v.videoWidth || !Number.isFinite(v.duration) || v.duration < 0.15) throw Error();
         images.push(v);
       } else {
         for (const file of files) {
@@ -599,6 +601,11 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
     }
     $("#pg-start").value = s.start;
     $("#pg-end").value = s.end;
+    const track = $("#pg-track");
+    if (track) {
+      track.max = Math.max(0,d - (s.end-s.start));
+      track.value = s.start;
+    }
   }
   const slide = (name, key, min, max, step = 1) =>
     field(name, key, "range", { min, max, step });
@@ -700,6 +707,35 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
         step: "any",
       });
       field("End (seconds)", "end", "number", { min: 0, max: d, step: "any" });
+      const label = add(controls,"label","Move this clip");
+      const track = add(label,"input","");
+      Object.assign(track,{id:"pg-track",type:"range",min:0,max:Math.max(0,d-(s.end-s.start)),step:0.01,value:s.start});
+      let span;
+      track.oninput = () => {
+        if (!span) {
+          remember();
+          span = s.end - s.start;
+        }
+        clear();
+        s.start = +track.value;
+        s.end = Math.min(d,s.start+span);
+        $("#pg-start").value=s.start;
+        $("#pg-end").value=+s.end.toFixed(3);
+        phase=0;
+        clock=performance.now();
+        seek(s.start);
+        draw();
+      };
+      track.onchange = () => { span = null; };
+      const presets = create(controls,"div","gifProfiles");
+      for (const [name,edge,fps,quality] of [["Small",320,6,64],["Balanced",480,10,128],["Smooth",640,15,256]])
+        btn(presets,name,()=>{
+          remember();
+          Object.assign(s,{edge,fps,quality});
+          build();
+        });
+      field("Direction", "direction", ["Forward","Reverse","Bounce"]);
+      field("Speed", "speed", [0.5,1,1.5,2]);
       field("Frames per second", "fps", [6, 10, 15]);
     }
     if (i === 55) {
@@ -761,8 +797,16 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
     return i === 53
       ? (s.delay * s.images.length) / 1000
       : i === 54
-        ? Math.max(0.1, s.end - s.start)
+        ? Math.max(0.1, (s.end - s.start) / s.speed)
         : s.duration;
+  }
+  function clipPhase(t) {
+    if (i !== 54) return t;
+    if (s.direction === "Reverse") return Math.max(0,1-t-1/frameCount());
+    return s.direction === "Bounce" ? 1-Math.abs(2*t-1) : t;
+  }
+  function frameCount() {
+    return Math.max(2, Math.round(duration() * (i === 54 ? s.fps : 15)));
   }
   function seek(value) {
     const v = s.images[0];
@@ -771,7 +815,7 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
   }
   function draw() {
     if (disposed) return;
-    hit = paint(canvas, i, s, phase);
+    hit = paint(canvas, i, s, clipPhase(phase));
     if (
       !animated &&
       i !== 55 &&
@@ -789,7 +833,7 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
       canvas.height +
       " px" +
       (animated ? " · " + duration().toFixed(2) + "s" : "");
-    note.textContent = animated
+    note.textContent = i===54 ? frameCount()+" frames · silent GIF" : animated
       ? "Preview the file size before saving."
       : "PNG · processed on this device";
   }
@@ -798,7 +842,7 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
     if (!running && playing && now - previous > 65 && !document.hidden) {
       previous = now;
       phase = (Math.max(0, now - clock) / (duration() * 1000)) % 1;
-      if (i === 54) seek(s.start + phase * duration());
+      if (i === 54) seek(s.start + clipPhase(phase) * (s.end-s.start));
       draw();
     }
     frameID = requestAnimationFrame(tick);
@@ -872,12 +916,12 @@ export function mount(i, { add, say, save, clear, encode, openTool }) {
     const count =
       i === 53
         ? s.images.length * (s.transition === "Cut" ? 1 : 5)
-        : Math.max(2, Math.round(duration() * (i === 54 ? s.fps : 15)));
+        : frameCount();
     for (let j = 0; j < count; j++) {
       if (local !== worker) throw Error();
-      const t = j / count;
+      const t = clipPhase(j / count);
       if (i === 54 && s.images[0])
-        await videoFrame(s.images[0], s.start + duration() * t);
+        await videoFrame(s.images[0], s.start + (s.end-s.start) * t);
       if (local !== worker) throw Error();
       paint(out, i, s, t);
       const { width, height } = out;

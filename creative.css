@@ -357,3 +357,10 @@ nav button {
     gap: 5px;
   }
 }
+.gifProfiles {
+  display:flex;
+  gap:5px;
+  flex-wrap:wrap;
+}
+.gifProfiles button { padding:8px; font-size:14px; flex:1; }
+.gifProfiles button:hover { background:var(--sun); }

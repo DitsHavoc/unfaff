@@ -83,3 +83,13 @@ Tracking and advertising are off. Leave UNFAFF_COUNTS_URL unset. A future explic
 - PDF to Excel uses selectable text positions on up to 100 pages, with one sheet per page. Check columns, missing rows and totals before relying on a conversion. It does not perform OCR or recover spreadsheet formulas.
 
 Run python qa/office.py with python-docx and openpyxl in addition to the normal test dependencies. The regression set expects 98 full matches, 15 partial and 87 missing. The Google verification file remains part of the static build.
+
+## v0.7b (0.7.1)
+
+68 tools and 90 sitemap pages. Use the Media filter for Video Compressor, GIF to MP4, Video to GIF, Audio Converter and Audio Trimmer. MP4 to MP3 and MP4 to GIF have dedicated links.
+
+Video compression outputs H.264 MP4 with optional AAC sound. GIF to MP4 plays one to three cycles. Video to GIF has a movable eight-second selection, export profiles, playback speed, reverse and bounce modes. It requires a browser-decodable clip. Audio conversion reads the first audio stream and exports stereo MP3, WAV, M4A or FLAC at 44.1 kHz. Audio trimming accepts decimal seconds.
+
+The four new tools accept one local file up to 100 MB. On export a short-lived worker downloads the single-threaded FFmpeg WebAssembly core from four same-origin binary parts, approximately 31 MiB total. Cancel terminates the worker. No media is sent to a server. Long recordings and high-resolution clips may exceed mobile memory. WAV export is limited to 15 minutes. Keep the original if the exported file is larger.
+
+Use python qa/media.py with FFmpeg and FFprobe installed. The fixtures use a test pattern and digital silence. Run the other ten suites too. The 200 search cases expect 102 first-place matches, 15 partial and 83 missing.

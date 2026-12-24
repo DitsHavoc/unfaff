@@ -65,6 +65,10 @@ const aliases = [
   "password protect lock secure encrypt add set pdf",
   "unlock decrypt remove password protection pdf known current",
   "convert export pdf table excel xlsx spreadsheet",
+  "compress video compressor reduce size shrink make smaller mp4 mov webm video files",
+  "gif mp4 movie video converter convert animated",
+  "audio converter convert extract sound mp4 video mov webm mp3 wav m4a aac flac ogg opus",
+  "trim audio mp3 cutter cut shorten recording split clip wav m4a flac ogg",
 ];
 function words(s) {
   return s
@@ -135,14 +139,16 @@ export function search(input, tabs, tools, cards, history) {
       .map(term => ({pdfs:"pdf", pics:"photos", pic:"photo", photograph:"photo", photographs:"photos", downsize:"shrink"})[term] || term);
     const images = ["jpg", "png", "webp", "bmp", "avif"];
     const videos = ["mp4", "mov", "webm", "video"];
+    const audio = ["mp3","wav","m4a","flac","ogg","opus","aac"];
     const formats = query.filter(q =>
-      [...images, ...videos, "pdf", "heic", "heif", "word", "docx", "gif", "excel", "xlsx", "powerpoint", "pptx"].includes(q)
+      [...images, ...videos, ...audio, "pdf", "heic", "heif", "word", "docx", "gif", "excel", "xlsx", "powerpoint", "pptx"].includes(q)
     );
     if (/\bfrom\b/i.test(input.value) && !/\b(to|into)\b/i.test(input.value))
       formats.reverse();
     const [source, target] = formats;
     const conversion = formats.length === 2 ? formats.join("-") : "";
     const routes = {
+      "gif-mp4": 65, "gif-video": 65,
       "png-jpg": 29, "jpg-png": 28, "pdf-png": 41, "pdf-jpg": 42,
       "word-pdf": 60, "docx-pdf": 60, "pdf-excel": 63, "pdf-xlsx": 63,
       "pdf-word": 23, "pdf-docx": 23, "heic-jpg": 39, "heif-jpg": 39,
@@ -154,12 +160,14 @@ export function search(input, tabs, tools, cards, history) {
         preferred ??= 9;
     }
     if (conversion && videos.includes(source) && target === "gif") preferred = 54;
+    if (conversion && [...audio,...videos].includes(source) &&
+        ["mp3","wav","m4a","flac"].includes(target)) preferred = 66;
     const unsupported = conversion && preferred === undefined && source !== target;
     const direct = unsupported ? null :
-      conversion ? targets.find(([id, slug]) => id === 9 && slug === source+"-to-"+target)
+      conversion ? targets.find(([, slug]) => slug === source+"-to-"+target)
         : intent(input.value);
     const limit = query.find(w => /^(50kb|100kb|200kb|500kb|[125]mb)$/.test(w));
-    const sized = limit && !formats.includes("pdf") && /image|photo|picture|jpg|jpeg|png|compress|reduce|shrink/i.test(input.value);
+    const sized = limit && !query.some(q=>["pdf",...audio,...videos].includes(q)) && /image|photo|picture|jpg|jpeg|png|compress|reduce|shrink/i.test(input.value);
     if (direct) preferred = direct[0];
     else if (sized && !conversion) preferred = 0;
     const passwordTask = !conversion && query.includes("pdf") &&
@@ -185,7 +193,7 @@ export function search(input, tabs, tools, cards, history) {
             ? [19, 20, 21, 22, 23, 24].includes(n)
             : cat === "Favourites" || cat === "Recent"
               ? history(cat).includes(n)
-              : cat === el.dataset.cat)) &&
+              : cat === el.dataset.cat || (cat === "Media" && n === 54))) &&
         terms.every((q) => {
           const v =
             limit && limit === q && n === 0
@@ -219,6 +227,7 @@ export function search(input, tabs, tools, cards, history) {
         el.href = limit
           ? "/compress-image-to-" + limit + "/"
           : "/compress-image/";
+      if (n===66 && preferred===66) el.href += "?format="+target;
       if (direct?.[0] === n) el.href = "/" + direct[1] + "/";
       if (match) count++;
     });

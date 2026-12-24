@@ -342,7 +342,7 @@ export const playground = [
     "Video to GIF",
     "Creative",
     "Trim a short clip and turn it into a GIF.",
-    "Choose a video your browser can play. Set the start and end in seconds, up to eight seconds apart. Export a silent GIF to preview its actual file size.",
+    "Pick up to eight seconds from a video your browser can play. Slide to move that selection. Try Small for sharing, Smooth for motion, or Bounce to go forwards and back. GIFs are silent.",
   ],
   [
     "collage-maker",
