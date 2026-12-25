@@ -161,7 +161,8 @@ tools.push(...additions, ...release3, ...playground,
   ["ai-background-remover","AI Background Remover","Images","Cut out a person or object and save a transparent PNG.","The first cutout loads about 16 MB of software and model data. Your photo stays here in your browser. Check fine edges and hair before saving."],
   ["upscale-image","AI Image Upscaler","Images","Enlarge a photo 2×, 3× or 4× and compare the detail before saving.","AI estimates fine detail and can change faces or lettering. Use smooth scaling for a quick result or pixel art for hard edges. AI supports outputs up to 8 MP. All modes save PNG files on your device."],
   ["passport-photo","Passport Photo Maker","Images","Check a UK digital photo or make a pair of 35 × 45 mm prints.","Use a recent, unedited original. File checks cannot confirm identity, pose, lighting or acceptance. For digital applications leave the photo uncropped."],
-  ["remove-image-metadata","Remove Image Metadata","Images","Strip GPS location, camera data and hidden tags from a photo.","Save a new image from the visible pixels. The original stays intact. PNG keeps transparency. JPEG uses a white background and can lose some detail. Check for visible addresses or other clues before sharing."]
+  ["remove-image-metadata","Remove Image Metadata","Images","Strip GPS location, camera data and hidden tags from a photo.","Save a new image from the visible pixels. The original stays intact. PNG keeps transparency. JPEG uses a white background and can lose some detail. Check for visible addresses or other clues before sharing."],
+  ["scan-document","Document Scanner","PDFs","Photograph paperwork, straighten the pages and save one PDF.","Place each sheet on a darker surface. Check the four corners and preview the result before saving. Clean reduces shadows. Use Original for photos and stamps. Scans are images without searchable text."],
 );
 const limits = ["50KB", "100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
 const limitMB = v => parseInt(v) / (v.endsWith("KB") ? 1000 : 1);
@@ -179,11 +180,12 @@ const taskLinks = (entries,heading) => entries.length
   ? `<section class="shortcuts"><h2>${heading}</h2><div>${entries.map(([slug,name]) =>
       `<a href="/${slug}/">${name}</a>`).join("")}</div></section>` : "";
 const next = {
+  72:[14,24,25,40],40:[72,14,6,1],
   68:[27,4,9,71],69:[4,0,68,71],70:[4,0,9,71],71:[46,0,4,68],27:[68,9,4,45],
   64:[54,66,65,67],65:[54,53,64,56],66:[67,64,31,50],67:[66,31,50,64],54:[65,64,53,66],
   60:[23,61,1,26],61:[62,26,1,25],62:[61,24,23,63],63:[23,40,6,41],
   0:[4,9,45,58],1:[6,12,13,25],4:[69,45,58,9],6:[1,12,13,41],9:[0,4,28,29],
-  12:[1,6,13,25],14:[1,25,13,26],23:[60,63,40,24],24:[26,1,25,12],25:[6,1,14,41],
+  12:[1,6,13,25],14:[72,25,13,26],23:[60,63,40,24],24:[26,1,25,12],25:[6,1,14,41],
   26:[24,25,1,6],28:[9,0,4,29],29:[9,0,4,28],30:[48,49,58,57],39:[0,4,14,9],
   41:[42,14,6,1],42:[41,0,14,6],45:[4,0,46,58],48:[30,49,40,43],
   52:[58,55,56,59],53:[54,56,58,52],54:[53,56,52,58],58:[45,0,59,55],
@@ -260,7 +262,7 @@ fs.writeFileSync(
   "dist/robots.txt",
   "User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml",
 );
-for (const f of ["search.js", "studio.js", "smart.js", "workflows.js"]) copy(f, f);
+for (const f of ["search.js", "studio.js", "smart.js", "workflows.js", "scan.js", "scan-worker.js"]) copy(f, f);
 fs.writeFileSync(
   "dist/knock.mp3",
   Buffer.from(fs.readFileSync("knock.b64", "utf8"), "base64"),
@@ -344,12 +346,12 @@ for (let route = -1; route < routes.length; route++) {
     : i < 0
       ? home.replace('<div id="grid">', '<details class="quickTasks"><summary>Quick tasks · File limits, photo sizes and conversions</summary>' +
           taskLinks([presets[0],...specific],"Start with the settings you need") + '</details><div id="grid">')
-      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 && i !== 60 && i !== 62 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
+      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 && i !== 60 && i !== 62 && i !== 72 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
   const dir = "dist/" + url;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? '<section class="sponsor" data-placement="after-content" aria-label="Advertisement" hidden><small>Advertisement</small><div></div></section>' : ""}<footer>Unfaff &nbsp; · &nbsp; v0.9.1 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? '<section class="sponsor" data-placement="after-content" aria-label="Advertisement" hidden><small>Advertisement</small><div></div></section>' : ""}<footer>Unfaff &nbsp; · &nbsp; v0.9.2 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -449,7 +451,7 @@ info.forEach(([path,title],n)=>{
 });
 publish(base,[
   ...info,
-  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 72 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
+  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 73 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
   ["creative","Creative Playground","Creative","Create memes, GIFs, collages and social images with eight free tools. Start with a sample or use your own picture.","",-2,true],
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);

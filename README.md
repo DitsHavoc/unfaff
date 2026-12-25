@@ -1,6 +1,6 @@
 # Unfaff
 
-60 free browser utilities. Files are held in memory for the current page. No upload endpoint, external assets, advertising or tracking.
+73 free browser utilities. Files are held in memory for the current page. No upload endpoint, external assets, advertising or tracking.
 
 ## Development
 
@@ -151,3 +151,9 @@ Use Manage pages to rotate, move or delete the current page. Undo and redo cover
 Ordinary exports copy the selected pages and add transparent overlays. Keep the original and check forms, links and digital signatures. If any saved page contains a redaction, the entire export uses a fresh PDF containing only PNG renders, 1600 pixels on the long edge. Black rectangles are drawn last. Searchable text, active fields, links and original metadata are discarded along with the source objects. Review the output visually for missed content and legibility. The user selects every redaction.
 
 Run python qa/editor.py alongside the other 16 suites. It checks marks, zoom, pan, page order, rotation, deletion, undo/redo, download invalidation, and the content and rendered pixels of a redacted PDF.
+
+## v0.9c (0.9.2) — Document Scanner
+
+Open /scan-document/ or choose Scan to PDF after dropping photos on the homepage. Take or select up to 20 photos (100 MB total). A dark, contrasting surface helps edge detection. Check the handles on each sheet, select a finish and preview. Rotate or reorder pages before making an A4 PDF. The local worker corrects perspective and exports image pages up to 2,200 pixels on the longest side. There is no OCR. Camera availability depends on the device and browser.
+
+Run qa/scanner.py against the built site to test capture selection, corner adjustment, cleanup, page order, PDF contents and editor handoff.

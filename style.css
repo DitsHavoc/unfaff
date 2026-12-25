@@ -1147,3 +1147,23 @@ footer { flex-wrap:wrap; gap:12px; }
   .edit .pdfPane { padding:3px; }
 }
 .edit .tools button[aria-pressed=true] { background:var(--sun); }
+
+.scanWork #drop,.scanNav,.scanEdges:not([hidden]),.scanWork #controls {
+  display:flex; flex-wrap:wrap; gap:8px; justify-content:center; align-items:center;
+}
+.scanWork #drop #pick { margin:0; }
+.scanWork #hint { width:100%; margin:0; }
+.scanWork #list { text-align:center; }
+.scanNav { margin:16px 0 10px; }
+.scanWork :is(button,select):not(#pick) { padding:9px 12px; font-size:16px; min-height:44px; }
+.scanWork #scanSave { background:var(--ink); color:white; }
+.scanWork #controls > * { flex:1 1 auto; width:auto; }
+.scanStage { position:relative; width:calc(100% - 40px); margin:26px auto; }
+.scanStage canvas { width:100%; display:block; }
+.scanStage canvas + canvas { position:absolute; inset:0; }
+.scanStage button:not(#pick) {
+  position:absolute; transform:translate(-50%,-50%); width:44px; height:44px;
+  touch-action:none; cursor:grab; border:none; box-shadow:none; padding:0;
+  background:radial-gradient(circle, #ffcf38 0 8px,#201e20 9px 11px,white 12px 14px,transparent 15px);
+}
+.scanStage button:active { cursor:grabbing; }

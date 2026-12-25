@@ -114,6 +114,7 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,job
       if(/\.webp$/i.test(file.name)) fix(9,"Convert to JPG","webp-to-jpg");
       else fix(9,"Change format");
     }
+    if(count<=20) fix(72,"Scan to PDF");
   } else if(choices.includes(1)) {
     if(!single) {
       fix(1,"Merge PDFs",count===2?"combine-two-pdfs":undefined);

@@ -162,7 +162,8 @@ const images = [
   monitor,
 ];
 export function art(i) {
-  if (i >= 68) images[i] = photo + g("translate(35 30) scale(.62)",tag(["AI","4x","ID","GPS"][i-68],yellow));
+  if (i >= 68 && i < 72) images[i] = photo + g("translate(35 30) scale(.62)",tag(["AI","4x","ID","GPS"][i-68],yellow));
+  if (i === 72) images[i] = box(-30,-41,60,82,paper)+p("M-14 -21h28M-14 -9h20M-14 14h28M-14 26h20")+p("M-52 -26v-21h18M52 -26v-21h-18M-52 26v21h18M52 26v21h-18")+box(-49,-2,98,7,mint,3);
   if (i >= 64 && i < 68) {
     const film = box(-56,-39,112,78,lilac,10) + box(-45,-28,90,56,paper,6)
       + p("M-10 -17L19 0L-10 17Z",red);

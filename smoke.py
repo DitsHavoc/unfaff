@@ -15,7 +15,7 @@ with sync_playwright() as w:
     p.set_default_timeout(4000)
     p.goto(root)
     urls = p.locator(".card").evaluate_all("(a)=>a.map(x=>x.href)")
-    assert len(urls) == 72
+    assert len(urls) == 73
     p.click("nav button:nth-child(2)")
     assert p.locator(".card:visible").count() == 21
     p.fill("input[type=search]", "merge")

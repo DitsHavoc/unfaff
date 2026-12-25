@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 
 dist = Path("dist")
 urls = [e.text for e in ElementTree.parse(dist/"sitemap.xml").iterfind(".//{*}loc")]
-assert len(urls) == len(set(urls)) == 102
+assert len(urls) == len(set(urls)) == 103
 titles, descriptions, links = set(), set(), set()
 for url in urls:
     path = urlsplit(url).path
@@ -26,9 +26,9 @@ for url in urls:
         assert im.size == (1200,630)
         im.verify()
     links.update(re.findall(r'<a [^>]*href="(/[^"]*/)"',html))
-assert len(titles) == len(descriptions) == 102
+assert len(titles) == len(descriptions) == 103
 assert {urlsplit(u).path for u in urls} - links <= {"/"}
-print("102 page checks passed", flush=True)
+print("103 page checks passed", flush=True)
 
 root = os.getenv("ROOT","http://127.0.0.1:8077/")
 with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:

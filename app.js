@@ -1,3 +1,4 @@
+import { scanner } from "./scan.js";
 import { workflows } from "./workflows.js";
 import { smartDrop } from "./smart.js";
 import { photoEditor } from "./photos.js";
@@ -609,6 +610,10 @@ function save(blob, name, label = name) {
   }
 }
 function setup() {
+  if (i === 72) {
+    creator = scanner({add,clear,save,say,encode,openTool});
+    return;
+  }
   if (i >= 68) {
     creator = photoEditor(i,{add,clear,save,say,encode,size});
     return;

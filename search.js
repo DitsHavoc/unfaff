@@ -73,6 +73,7 @@ const aliases = [
   "ai image upscaler upscale enhance detail sharpen super resolution enlarge picture increase resolution bigger pixel art 2x 3x 4x",
   "passport photo maker uk digital id print size check",
   "remove location data from photo metadata image gps exif privacy strip hidden camera tags",
+  "scan scanner document documents phone mobile camera paper paperwork receipt scan to pdf photos straighten perspective shadows",
 ];
 function words(s) {
   return s
