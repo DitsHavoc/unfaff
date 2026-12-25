@@ -1,6 +1,6 @@
 # Unfaff
 
-73 free browser utilities. Files are held in memory for the current page. No upload endpoint, external assets, advertising or tracking.
+73 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
 ## Development
 
@@ -72,7 +72,7 @@ Run python qa/discovery.py from the repository root with the built site served o
 
 The canonical origin remains https://unfaff.onrender.com. Search Console preparation uses an optional GOOGLE_SITE_VERIFICATION build variable containing only the HTML verification token. After deploying that value, verify the URL-prefix property in the owner's account and submit https://unfaff.onrender.com/sitemap.xml. No verification token is bundled by default.
 
-Tracking and advertising are off. Leave UNFAFF_COUNTS_URL unset. A future explicitly approved HTTPS collector can accept text/plain JSON with a numeric tool ID string and an open or download event. The browser sends no referrer, cookies, file contents, names, query text or visitor ID in those counts. An endpoint can still receive network metadata. Review its logging and disclosures before enabling it. The hidden sponsor container follows the main content and has no network integration.
+Visitor analytics are off. Leave UNFAFF_COUNTS_URL unset. A future explicitly approved HTTPS collector can accept text/plain JSON with a numeric tool ID string and an open or download event. The browser sends no referrer, cookies, file contents, names, query text or visitor ID in those counts. An endpoint can still receive network metadata. Review its logging and disclosures before enabling it. The hidden sponsor container follows the main content and has no network integration.
 
 ## v0.7a (0.7.0)
 
@@ -130,7 +130,7 @@ Run python qa/workflows.py alongside the other 13 suites to verify outputs and b
 
 The sitemap contains 102 URLs including six dedicated workflow pages and the About and Privacy pages. Each new workflow page accepts files directly. Search terms are based on the tasks people can perform here, not measured search volume. Inspect the property in Search Console for actual impressions, clicks, queries and indexing. The Google HTML verification file is still published at the root.
 
-The homepage and five step-by-step guides have one hidden, labelled placement below the page content. File tools, workflow pages and download panels have no placement. No ad provider, client ID, ad script, cookies, consent system or ads.txt entry has been added. Before enabling ads, review the live provider terms, configure consent for the intended markets, update the privacy disclosures with the actual operator and contact information, and check the filled placement on phones. Keep the placement away from tool controls. Review the site and apply separately. This release does not signify AdSense approval.
+At this release the homepage and five step-by-step guides had one hidden, labelled placement below the page content. File tools, workflow pages and download panels have no placement. No ad provider, client ID, ad script, cookies, consent system or ads.txt entry has been added. Before enabling ads, review the live provider terms, configure consent for the intended markets, update the privacy disclosures with the actual operator and contact information, and check the filled placement on phones. Keep the placement away from tool controls. Review the site and apply separately. This release does not signify AdSense approval.
 
 Run python qa/growth.py for mobile width checks, search destinations and mock placement checks. Run python qa/workflows.py normally and with DIRECT=1 for the dedicated pages, plus the existing suites.
 
@@ -157,3 +157,11 @@ Run python qa/editor.py alongside the other 16 suites. It checks marks, zoom, pa
 Open /scan-document/ or choose Scan to PDF after dropping photos on the homepage. Take or select up to 20 photos (100 MB total). A dark, contrasting surface helps edge detection. Check the handles on each sheet, select a finish and preview. Rotate or reorder pages before making an A4 PDF. The local worker corrects perspective and exports image pages up to 2,200 pixels on the longest side. There is no OCR. Camera availability depends on the device and browser.
 
 Run qa/scanner.py against the built site to test capture selection, corner adjustment, cleanup, page order, PDF contents and editor handoff.
+
+## AdSense
+
+One manual Unfaff Banner slot sits below the homepage grid and five help guides. Keep Auto ads off. Publish a European regulations message in Google Privacy & messaging with consent, refusal and preference controls. Use https://unfaff.onrender.com/privacy/ as the privacy URL. Confirm site status is Ready. The build publishes the publisher meta tag and ads.txt independently of banner availability.
+
+The Google script loads as the footer approaches. The manual slot waits for the Google consent API and an applicable TCF decision. Missing signals, blocked scripts and declined storage consent leave the slot empty. Google determines eligibility and fill. Selecting files removes the placement and cancels pending display. A Google script already loaded on that document can remain until a full navigation. Direct tool pages have no ad loader.
+
+Run qa/banner.py and qa/growth.py against the local build. They mock or block ad requests. Verify account settings and consent separately in AdSense.

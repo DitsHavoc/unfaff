@@ -106,7 +106,7 @@ ${counters}<title>${esc(fullTitle)}</title>
       .replace("<body","</head><body")
       .replace(/<meta name="description"[^>]*>|<link rel="canonical"[^>]*>/g,"")
       .replace(/<title>.*?<\/title>/,()=>head);
-    fs.writeFileSync(filename, endpoint ? html.replace("use analytics or advertising cookies.", "use cookies for analytics or advertising. Tool numbers and open or download events are sent to "+esc(new URL(endpoint).hostname)+". This service receives network information such as your IP address.") : html);
+    fs.writeFileSync(filename, endpoint ? html.replaceAll("We don’t use visitor analytics.", "Tool numbers and open or download events are sent to "+esc(new URL(endpoint).hostname)+". This service receives network information such as your IP address.") : html);
   }
   const icons = [180,192,512].map(n=>{
     const src = "/app-"+n+".png";

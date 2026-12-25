@@ -184,6 +184,7 @@ function receive(batch, append = false) {
     return;
   }
   if (i === -1) {
+    window.dispatchEvent(new Event("filesselected"));
     const panel = $("#suggest");
     jobs.reset();
     let choices = [];
