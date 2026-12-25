@@ -1094,3 +1094,25 @@ button:disabled { opacity: .5; cursor: default; transform: none; }
 .jobResult a { max-width:100%; }
 .jobResult:empty,.jobOrder:empty { display:none; }
 @media(max-width:540px){.jobBar strong { width:100%; } .jobBar button { flex:1 1 120px; }}
+
+.infoPage { max-width:740px; line-height:1.65; overflow-wrap:anywhere; }
+.infoPage h1 { line-height:1.1; }
+.infoPage h2 { margin:28px 0 8px; }
+.infoPage a:not(.brand),footer a { color:inherit; text-underline-offset:3px; }
+footer { flex-wrap:wrap; gap:12px; }
+.sponsor:not([hidden]) { padding:12px 0; border-top:1px solid #aaa; text-align:center; gap:8px; }
+.sponsor small { font:700 13px Nun,sans-serif; }
+@media(max-width:740px) {
+  #hero { min-height:0; padding:15px 12px; }
+  #hero > svg { width:112px; max-height:80px; }
+  #hero h1 { font-size:clamp(26px,7vw,34px); }
+  #jobs { margin:10px 0; }
+  #jobs summary,.quickTasks summary { min-height:44px; }
+  #suggest button, .shortcuts a, nav button, footer a, footer button { min-height:44px; }
+  footer a { display:inline-flex; align-items:center; }
+  #suggest { padding:13px; }
+  .dropFixes,.jobBar { gap:8px; }
+  .dropFixes button,.jobBar button { overflow-wrap:anywhere; }
+  .jobOrder button { min-width:44px; }
+  #work input:not([type=range]), #work select, .bar input { font-size:16px; }
+}

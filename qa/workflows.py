@@ -29,7 +29,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
     errors=[]
     p.on("pageerror",lambda e:errors.append(str(e)))
     p.on("request",lambda r: errors.append(r.method) if r.method!="GET" else None)
+    direct=os.getenv("DIRECT")
     def start(key,files):
+        if direct:
+            slug={"email":"compress-photos-for-email","ebay":"resize-photos-for-ebay","pages":"photos-to-a4-pdf","job":"combine-cv-and-cover-letter","whatsapp":"compress-video-for-whatsapp","redact":"redact-screenshot"}[key]
+            p.goto(root+slug+"/")
+            p.set_input_files("#file",files)
+            return
         p.goto(root)
         p.click("#jobs summary")
         with p.expect_file_chooser() as chosen:
@@ -50,8 +56,10 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
         assert result.stat().st_size<=5000000 and len(z.namelist())==2
         for f in z.namelist(): assert max(Image.open(BytesIO(z.read(f))).size)<=2048
     print("Email passed",flush=True)
-    p.click("text=Other fixes")
-    p.click(".jobBar button:text-is('Prepare eBay photos')")
+    if direct: start("ebay",[a,b])
+    else:
+        p.click("text=Other fixes")
+        p.click(".jobBar button:text-is('Prepare eBay photos')")
     with zipfile.ZipFile(download()) as z:
         pic=Image.open(BytesIO(z.read("ebay-02.jpg")))
         assert pic.size==(1600,1600) and min(pic.getpixel((0,0)))>248 and pic.getpixel((800,800))[1]<5

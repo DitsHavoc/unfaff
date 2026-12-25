@@ -92,7 +92,7 @@ export function workflows(api) {
     cancel();
     if(url) URL.revokeObjectURL(url);
     url=null;
-    menu.open=false;
+    if(menu) menu.open=false;
   }
   function start(task,batch) {
     reset();
@@ -109,7 +109,7 @@ export function workflows(api) {
     order.className="jobOrder";
     const result=add(panel,"div","");
     result.className="jobResult";
-    add(panel,"button","Other fixes",()=>receive(files));
+    if(menu) add(panel,"button","Other fixes",()=>receive(files));
     add(panel,"button","Clear",()=>{
       reset();
       panel.hidden=true;
@@ -196,7 +196,7 @@ export function workflows(api) {
     }
     make();
   }
-  for(const task of tasks) {
+  if(menu) for(const task of tasks) {
     const btn=add(menu.querySelector(".jobGrid"),"button","");
     add(btn,"strong",task[1]);
     add(btn,"small",task[2]);
@@ -217,5 +217,7 @@ export function workflows(api) {
     add(bar,"strong","Just fix it");
     for(const task of available) add(bar,"button",task[1],()=>start(task,batch)).title=task[2];
   }
-  return {suggest,reset};
+  const direct=tasks.find(t=>"flow:"+t[0]===document.body.dataset.task);
+  if(direct) document.querySelector("#file").accept=direct[3];
+  return {suggest,reset,run:files=>start(direct,files)};
 }

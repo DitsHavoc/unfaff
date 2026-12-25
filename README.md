@@ -125,3 +125,11 @@ Open Just fix it on the homepage or drop files for matching workflows. Processin
 - Hide screenshot details requires manual selection and a solid cover before export. Inspect the final PNG for missed details.
 
 Run python qa/workflows.py alongside the other 13 suites to verify outputs and batch edits.
+
+## v0.8c (0.8.2) — Discovery and mobile layout
+
+The sitemap contains 102 URLs including six dedicated workflow pages and the About and Privacy pages. Each new workflow page accepts files directly. Search terms are based on the tasks people can perform here, not measured search volume. Inspect the property in Search Console for actual impressions, clicks, queries and indexing. The Google HTML verification file is still published at the root.
+
+The homepage and five step-by-step guides have one hidden, labelled placement below the page content. File tools, workflow pages and download panels have no placement. No ad provider, client ID, ad script, cookies, consent system or ads.txt entry has been added. Before enabling ads, review the live provider terms, configure consent for the intended markets, update the privacy disclosures with the actual operator and contact information, and check the filled placement on phones. Keep the placement away from tool controls. Review the site and apply separately. This release does not signify AdSense approval.
+
+Run python qa/growth.py for mobile width checks, search destinations and mock placement checks. Run python qa/workflows.py normally and with DIRECT=1 for the dedicated pages, plus the existing suites.

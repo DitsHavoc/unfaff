@@ -108,7 +108,8 @@ window.ondrop = (e) => {
 };
 window.onpopstate = () => location.reload();
 let opening = 0;
-const jobs = i===-1 ? workflows({add,size,encode,openTool,receive,check,cancel:()=>opening++}) : null;
+const directJob=document.body.dataset.task?.startsWith("flow:");
+const jobs = i===-1 || directJob ? workflows({add,size,encode,openTool,receive,check,cancel:()=>opening++}) : null;
 if (i === -2) {
   $("#random").onclick = () =>
     (location.href = "/" + tools[52 + Math.floor(Math.random() * 8)][0] + "/");
@@ -116,7 +117,7 @@ if (i === -2) {
   const input = $("input[type=search]"),
     tabs = all("nav button");
   search(input, tabs, tools, all(".card"), historyList);
-} else setup();
+} else if(!directJob) setup();
 async function openTool(n, batch, slug = tools[n][0], preset) {
   const request = ++opening;
   const link = "/" + slug + "/";
@@ -156,8 +157,7 @@ async function openTool(n, batch, slug = tools[n][0], preset) {
       $("header p").textContent=preset==="redact"
         ?"Cover each private area, then check the whole image before saving."
         :"Create a compact MP4 with sound, up to 854 px on its longest side. Check the final size before sending.";
-      if(preset==="whatsapp") $("#quality").value="0";
-      $("#go").click();
+
     }
   } catch {
     if (request !== opening) return;
@@ -168,7 +168,15 @@ async function openTool(n, batch, slug = tools[n][0], preset) {
 }
 function receive(batch, append = false) {
   if (!batch.length || busy) return;
-  if (i >= 64) return creator.receive(batch);
+  if(directJob) return jobs.run(batch);
+  if (i >= 64) {
+    creator.receive(batch);
+    if(i===64 && document.body.dataset.task==="whatsapp" && !$("#controls").hidden) {
+      $("#quality").value="0";
+      $("#go").click();
+    }
+    return;
+  }
   if (i >= 52 && i < 60) {
     if (creator) creator.receive(batch);
     else queued = batch;
@@ -258,6 +266,7 @@ function receive(batch, append = false) {
   if (batchImage() && next.length > 50) return reject("Choose up to 50 images at a time.");
   files = next;
   renderList();
+  if(i===46 && document.body.dataset.task==="redact") $("#go").click();
 }
 // The source lives as long as the selection, independently of generated downloads.
 let sourceURL;
