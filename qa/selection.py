@@ -75,6 +75,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
         assert original() == source and not p.locator(".download").count()
     p.goto(root + "compress-image/")
     p.set_input_files("#file", photo)
+    assert p.input_value("#val") == "0.2"
+    p.get_by_role("button", name="Reset settings", exact=True).click()
+    assert p.input_value("#val") == "2"
     export()
     p.get_by_role("button", name="Resize Image", exact=True).click()
     p.wait_for_url(root + "resize-image/")

@@ -62,4 +62,7 @@ const near = new IntersectionObserver(entries => {
   script.onerror = stop;
   document.head.append(script);
 }, {rootMargin:"300px 0px"});
+// A filtered catalogue can bring the footer into view while the user is still choosing a tool.
+document.querySelector("nav")?.addEventListener("click",stop,{once:true});
+document.querySelector("input[type=search]")?.addEventListener("input",stop,{once:true});
 near.observe(footer);

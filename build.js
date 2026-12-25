@@ -1,3 +1,4 @@
+import {extraPages,guidesV1,offlineIds} from "./launch.js";
 import { convertRdn } from "./upscale-model.js";
 import { targets } from "./targets.js";
 import { publish } from "./discovery.js";
@@ -226,8 +227,8 @@ fs.writeFileSync("dist/icon.svg", logo);
 const icon = (name) =>
   fs.readFileSync("node_modules/lucide-static/icons/" + name + ".svg", "utf8");
 for (const [path, name] of Object.entries({
-  "pdfjs-dist/build/pdf.min.mjs": "reader.mjs",
-  "pdfjs-dist/build/pdf.worker.min.mjs": "pdf.worker.mjs",
+  "pdfjs-dist/legacy/build/pdf.min.mjs": "reader.mjs",
+  "pdfjs-dist/legacy/build/pdf.worker.min.mjs": "pdf.worker.mjs",
   "qrcode-generator/dist/qrcode.mjs": "qr.mjs",
   "heic-to/dist/heic-to.min.js": "heic.mjs",
   "tesseract.js/dist/tesseract.min.js": "ocr.js",
@@ -249,6 +250,10 @@ fs.cpSync("node_modules/pdfjs-dist/standard_fonts", "dist/fonts", {
 fs.cpSync("node_modules/pdfjs-dist/cmaps", "dist/cmaps", { recursive: true });
 fs.cpSync("node_modules/pdfjs-dist/wasm", "dist/wasm", { recursive: true });
 fs.writeFileSync("dist/sample.bin", randomBytes(4 * 1024 * 1024));
+const extras=extraPages(tools);
+const standardLinks='<a href="/guides/">Guides</a><a href="/offline/">Install &amp; offline</a><a href="/contact/">Feedback &amp; bugs</a>';
+const share='<button type="button" data-share>Share link</button>';
+copy("return.js","return.js");
 const base = "https://unfaff.onrender.com";
 const publisher = "pub-6365085416864117";
 fs.writeFileSync("dist/ads.txt", "google.com, "+publisher+", DIRECT, f08c47fec0942fa0\n");
@@ -257,7 +262,7 @@ const banner = `<section class="sponsor" data-placement="after-content" aria-lab
 fs.writeFileSync(
   "dist/sitemap.xml",
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    ["", "creative/", "about/", "privacy/", ...routes.map((r) => r[0] + "/")]
+    ["", "creative/", "about/", "privacy/", ...extras.map(([slug])=>slug+"/"), ...routes.map((r) => r[0] + "/")]
       .map((path) => "<url><loc>" + base + "/" + path + "</loc></url>")
       .join("") +
     "</urlset>",
@@ -301,7 +306,7 @@ const cards = tools.map(
     `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
 );
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
-const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll check it on your device and suggest a fix.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><details id="jobs"><summary>Just fix it · 6 ready-made workflows</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll check it on your device and suggest a fix.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><details id="jobs"><summary>Just fix it · 6 ready-made workflows</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; offline ↓</a></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const task = targets[route-tools.length-presets.length];
   const i = task ? task[0] : route >= tools.length ? 0 : route;
@@ -318,6 +323,7 @@ for (let route = -1; route < routes.length; route++) {
             ).join("")}
       </div>`
     : "";
+  const reading=guidesV1.filter(row=>row[3].includes(i)).map(([slug,name])=>[slug,name]);
   const guide = guides[i]
     ? '<section class="guide">' +
       Object.entries(guides[i])
@@ -346,16 +352,16 @@ for (let route = -1; route < routes.length; route++) {
   const siblings = specific.filter((r,n) => targets[n][0] === i && url !== r[0]);
   if (task) siblings.push(tools[i]);
   const page = task?.[5].startsWith("flow:")
-    ? `<a class="back" href="/">← All tools</a><article class="c${i%8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work"><div id="drop">${picker}<p id="hint">Drop up to 50 files · 100 MB total · Processed on this device</p></div><div id="suggest" hidden></div></section><aside><b>How it works</b><br>${help}</aside></article>${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`
+    ? `<div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><article class="c${i%8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work"><div id="drop">${picker}<p id="hint">Drop up to 50 files · 100 MB total · Processed on this device</p></div><div id="suggest" hidden></div></section><aside><b>How it works</b><br>${help}</aside></article>${taskLinks(reading,"Helpful guides")}${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`
     : i < 0
       ? home.replace('<div id="grid">', '<details class="quickTasks"><summary>Quick tasks · File limits, photo sizes and conversions</summary>' +
           taskLinks([presets[0],...specific],"Start with the settings you need") + '</details><div id="grid">')
-      : `<a class="back" href="/">← All tools</a><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 && i !== 60 && i !== 62 && i !== 72 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
+      : `<div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p><small class="localNote">Your files stay on this device</small></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 && i !== 60 && i !== 62 && i !== 72 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(reading,"Helpful guides")}${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
   const dir = "dist/" + url;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? banner : ''}<footer>Unfaff &nbsp; · &nbsp; v0.9.2 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Unfaff &nbsp; · &nbsp; v1.0.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -438,13 +444,15 @@ const info = [
 ];
 const articles = [
   `<p>Unfaff is a collection of free browser tools for everyday jobs. If an upload form rejects a photo or you need to send several pages as one file, start with the file you already have.</p>
+  <h2>Why Unfaff exists</h2><p>A form asks for 500 KB. Your phone gives you a 4 MB photo. You should be able to make it fit without creating an account or sending a copy to a stranger. That’s the idea behind Unfaff.</p>
+  <h2>What stays private</h2><p>The file tools work in your browser. You choose what to download and the original stays where it was. Some tools need extra software on first use. The <a href="/privacy/">privacy page</a> explains network requests and advertising. You can also <a href="/offline/">save 12 tools offline</a>.</p>
   <h2>Choose a starting point</h2>
   <p>Drop files on the <a href="/">homepage</a> for suggestions based on their format and size. If a form says “500 KB maximum”, try <a href="/compress-image-to-500kb/">the 500 KB preset</a>. Changing the limit keeps the original in place.</p>
   <p>For a batch, use <a href="/photos-to-a4-pdf/">photos to A4 PDF</a> to put scans in order or <a href="/compress-photos-for-email/">email photos</a> to split a size budget across several pictures.</p>
   <h2>Check your copy</h2><p>Open the download before you send it. Look for small text, the order of pages and any private details. Keep the original. Converting a document can change its layout, and compressing a photo can reduce detail.</p>
   <h2>If a tool stops</h2><p>Large files can use more memory than a phone has available. Close other tabs or try fewer files. Reloading clears the current selection. For a <a href="/redact-screenshot/">screenshot</a>, check every corner before you share it.</p>`,
   `<h2>Files and text</h2><p>Unfaff processes your files and text in the browser. They are not sent to Unfaff for conversion. The site does not keep a library of your work. Downloads stay wherever you save them. Close the tab to end the session.</p>
-  <h2>Preferences on this device</h2><p>Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for unfaff.onrender.com in your browser settings to remove both lists. This does not delete downloads.</p>
+  <h2>Preferences on this device</h2><p>Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for unfaff.onrender.com in your browser settings to remove both lists. This also clears saved image settings and any offline tools. It leaves your downloads alone.</p><p>Image Crusher, Resize Image and Convert Image remember your last size or format in this browser. Use Reset settings in the tool to restore the default. Offline mode saves public pages, fonts and code on request. Feedback links open GitHub, where posted reports are public.</p>
   <h2>Network requests</h2><p>Render hosts the pages, fonts, conversion software and background removal model. Requests can include your IP address, browser information and the page URL. A page address can reveal the tool you used. Find My IP contacts <a href="https://www.ipify.org/">ipify</a> when you request your public address.</p>
   <h2>Permissions and tracking</h2><p>Some device tools need access to your microphone, camera or screen. Choose what to share and revoke access in your browser’s site settings. Unfaff does not use visitor analytics.</p>
   <h2 id="advertising">Advertising and cookies</h2>
@@ -453,9 +461,13 @@ const articles = [
   <p>Read <a href="https://policies.google.com/technologies/partner-sites">how Google uses data on partner sites</a> or manage personalised ads at <a href="https://myadcenter.google.com/">My Ad Centre</a>.</p>
   <h2>Before sharing</h2><p>Photos may contain location tags. A file that already meets a size limit can be returned unchanged. Use <a href="/remove-image-metadata/">Remove Image Metadata</a> for a fresh copy and check any clues visible in the picture itself.</p>`
 ];
+for(const [path,title,description,content] of extras){
+  info.push([path,title,"",description,"",-1,true]);
+  articles.push(content);
+}
 info.forEach(([path,title],n)=>{
   fs.mkdirSync("dist/"+path,{recursive:true});
-  fs.writeFileSync("dist/"+path+"/index.html",`<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><body><main class="infoPage"><div class="bar"><a class="brand" href="/">${logo}Unfaff</a></div><a class="back" href="/">← All tools</a><h1>${title}</h1>${articles[n]}<footer><a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a></footer></main></body></html>`);
+  fs.writeFileSync("dist/"+path+"/index.html",`<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><body><main class="infoPage"><div class="bar"><a class="brand" href="/">${logo}Unfaff</a></div><div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><h1>${title}</h1>${articles[n]}<footer>${standardLinks}<a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a></footer></main><script type="module" src="/return.js"></script></body></html>`);
 });
 publish(base,[
   ...info,
@@ -463,3 +475,12 @@ publish(base,[
   ["creative","Creative Playground","Creative","Create memes, GIFs, collages and social images with eight free tools. Start with a sample or use your own picture.","",-2,true],
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);
+
+const offlinePaths=[
+  "/offline/", ...offlineIds.map(id=>"/"+tools[id][0]+"/"), ...presets.map(row=>"/"+row[0]+"/"),
+  ...("style.css creative.css fredoka.woff2 nunito.woff2 icon.svg site.webmanifest app-192.png app-512.png "+
+    "app.js return.js scan.js workflows.js smart.js photos.js media.js arrange.js search.js targets.js studio.js features.js documents.js zip.js compare.js").split(" ").map(f=>"/"+f)
+];
+const version=createHash("sha256");
+for(const path of offlinePaths) version.update(path).update(fs.readFileSync("dist"+path+(path.endsWith("/")?"index.html":"")));
+fs.writeFileSync("dist/offline-worker.js",`const CACHE="unfaff-kit-${version.digest("hex").slice(0,16)}",PATHS=${JSON.stringify(offlinePaths)};\n`+fs.readFileSync("offline-worker.js","utf8"));

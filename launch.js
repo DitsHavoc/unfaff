@@ -1,0 +1,61 @@
+import {art} from "./art.js";
+// Each guide links directly to existing tools. IDs also put the guide on those tools.
+export const guidesV1 = [
+  ["pdf-under-1mb","How to get a PDF under 1 MB","Reduce a scanned PDF for an upload form and check that small text stays readable.",[25,12,6],
+   "reduce-pdf-size-for-upload","Shrink a PDF",
+   `<h2>Start with the original</h2>
+   <p>If you have the Word document, reduce large pictures there and save a fresh PDF. That keeps text selectable. If you only have a scan, try the steps below. Keep a copy of the original, especially if the document has signatures or form fields.</p>
+   <ol><li>Check which pages the recipient needs. If a scanner added blank backs, use <a href="/remove-pdf-pages/">Remove PDF Pages</a> first.</li>
+   <li>Open <a href="/reduce-pdf-size-for-upload/">Reduce PDF size</a>. The smaller file setting turns each page into a compressed image. This can remove searchable text, links and working form fields.</li>
+   <li>Check the downloaded file’s exact size in its properties. For a strict decimal limit, aim below 1,000,000 bytes. A rounded display of 1 MB can still be too large.</li></ol>
+   <h2>Still too big?</h2><p>A 12-page scan has only about 83 KB per page at that limit. If the form allows separate uploads, <a href="/extract-pdf/">split it into page ranges</a>. If it requires one file, try scanning again with the paper filling the frame. Check dates, reference numbers and small print at full size before submitting.</p>`],
+  ["job-application-photo","Resize a photo for a job application","Match the dimensions, format and file size on an application form without stretching a face.",[4,0,45],
+   "resize-image","Resize a photo",
+   `<h2>Read the three limits separately</h2><p>Imagine a form asks for a JPG, 600 × 800 pixels, under 500 KB. JPG describes the format, pixels describe the shape and dimensions, and KB measures how much space the file takes up.</p>
+   <ol><li>Start with the clearest original. For this example, <a href="/crop-image/">crop the photo</a> to a portrait rectangle three units wide and four tall. A 1,200 × 1,600 crop works well.</li>
+   <li>Set <a href="/resize-image/">Resize Image</a> to 600 pixels wide. Check that the output height is 800. If it differs, adjust the crop first.</li>
+   <li>If necessary, <a href="/convert-image/">convert to JPG</a>. Check the file size and use <a href="/compress-image-to-500kb/">the 500 KB preset</a> only if needed.</li></ol>
+   <h2>Check the final copy</h2><p>Compression can change the dimensions. Recheck the downloaded image against the actual form. If the form gives only a file size, skip the crop and start with compression. Only include a photo if the application asks for one.</p>`],
+  ["iphone-photo-to-jpg","Turn an iPhone photo into a JPG","Convert a HEIC photo for a website that accepts JPEG images and check your copy before sending.",[39,9,71],
+   "heic-to-jpg","Convert HEIC to JPG",
+   `<h2>Check the file ending</h2><p>A photo called IMG_2048.HEIC needs conversion if the upload form only accepts JPG. Renaming it changes the label and leaves the picture data in the same format. If the file already ends in .jpeg, it is already a JPEG.</p>
+   <ol><li>Open <a href="/heic-to-jpg/">HEIC to JPG</a> and choose the original photo. If the picker offers a converted copy, try selecting the saved original from Files.</li>
+   <li>Convert one photo and download the JPG. Open the downloaded copy and check that it is the right way up and the colours look right.</li>
+   <li>Return to the form and choose the new file from your downloads. Keep the original if you need the motion from a Live Photo. The JPG is a still image.</li></ol>
+   <h2>If the website still refuses it</h2><p>Check the maximum size. A JPEG copy can take up more space than the HEIC original. Use <a href="/compress-image/">Image Crusher</a> for a byte limit or <a href="/resize-image/">Resize Image</a> for a pixel limit.</p>`],
+  ["email-large-files","Send large files by email","Work out a sensible attachment budget for photos, PDFs and videos, or choose a restricted sharing link.",[0,25,64,2],
+   "compress-photos-for-email","Prepare photos for email",
+   `<h2>Allow room for the message</h2><p>Check the attachment limit with your email service and the recipient. If the limit covers the whole encoded message, leave room for encoding. For example, with a 20 MB message limit, aim for about 14 MB of files. For seven photos that gives you roughly 2 MB per picture.</p>
+   <ul><li><b>Photos</b> — <a href="/compress-photos-for-email/">use the 5 MB batch preset</a> and download the batch. Check a detailed photo before sending all of them.</li>
+   <li><b>Documents</b> — <a href="/compress-pdf/">compress a scanned PDF</a> if a flat image copy is acceptable. Keep the original for editable forms.</li>
+   <li><b>Video</b> — <a href="/compress-video/">make a smaller video</a> and check the sound and picture. A ZIP often saves very little on compressed video.</li></ul>
+   <h2>When the originals matter</h2><p>If the recipient needs full quality, use a storage service you trust. Restrict the link to the intended recipients and check their access before emailing it. Unfaff prepares files on your device. It does not host the link or send the email.</p>`]
+];
+
+export const offlineIds = [0,4,8,9,10,11,2,15,5,17,18,47];
+export function extraPages(tools) {
+  const link = ([slug,title,desc,ids])=>`<a href="/${slug}/"><b>${title}</b>${art(ids[0])}<span>${desc}</span></a>`;
+  const cards = guidesV1.map(link).join("");
+  const issues = "https://github.com/DitsHavoc/unfaff/issues";
+  return [
+    ["guides","Step-by-step guides","Practical fixes for upload limits, application photos, iPhone pictures and large attachments.",
+      `<p>Start with the problem you’re trying to solve. Each guide links straight to the tools you need.</p><div class="guideCards">${cards}</div>`],
+    ...guidesV1.map(([slug,title,desc,ids,target,label,body])=>[slug,title,desc,
+      `<p>${desc}</p><a class="launchAction" href="/${target}/">${label} →</a>${body}<p><a href="/guides/">Browse all guides</a></p>`]),
+    ["contact","Contact and feedback","Report a problem, request a tool or share an idea for improving Unfaff through GitHub.",
+     `<p>Found a problem or got an idea? You can reach the Unfaff maintainer through <a href="${issues}">GitHub Issues</a>. You’ll need a GitHub account to post.</p>
+     <p class="notice"><b>Reports are public.</b> Leave out names, contact details, private links, screenshots of personal information and original files.</p>
+     <h2>Report a bug</h2><p>Include the tool name, browser, device and the steps that led to the problem. For example, “In Resize Image on Android Chrome, I chose 800 px and the preview stayed at 1,200 px.”</p>
+     <a class="launchAction" href="${issues}/new?title=Bug%20report%20-%20">Report a bug ↗</a>
+     <h2>Suggest a change</h2><p>What were you trying to do? Tell us which step took too long or which tool you wish you had.</p>
+     <a class="launchAction" href="${issues}/new?title=Suggestion%20-%20">Give feedback ↗</a>
+     <p>GitHub opens a draft for you to review. Unfaff attaches nothing and sends no report automatically.</p>`],
+    ["offline","Install Unfaff","Add Unfaff to your home screen and save twelve everyday tools for use without an internet connection.",
+     `<p>Keep Unfaff handy without signing up. You can install the shortcut and save offline tools independently.</p>
+     <button id="installApp" class="launchAction" hidden>Install Unfaff</button>
+     <p>On iPhone, open this page in Safari and choose Share, then Add to Home Screen. On Android or desktop, look for Install or Add to Home screen in your browser menu.</p>
+     <h2>Keep 12 tools offline</h2><p>Save the pages and software for the tools below. No personal files are included. Open this page in the installed app to save them there. Clearing site data removes offline access.</p>
+     <button class="launchAction" id="saveOffline" disabled>Save offline tools</button> <button id="removeOffline" hidden>Remove offline tools</button>
+     <p id="offlineStatus" role="status"></p><div class="guideCards">${offlineIds.map(i=>link([tools[i][0],tools[i][1],tools[i][3],[i]])).join("")}</div>`]
+  ];
+}

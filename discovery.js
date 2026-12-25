@@ -76,7 +76,7 @@ export function publish(base, pages) {
     const summary = description+(hint && description.length+hint.length<156 ? " "+hint : "");
     social(image,title,id);
     const schema = {
-      "@context":"https://schema.org", "@type":id<0?"CollectionPage":"WebPage",
+      "@context":"https://schema.org", "@type":!path || path==="creative" || path==="guides"?"CollectionPage":path==="contact"?"ContactPage":path==="about"?"AboutPage":"WebPage",
       name, description:summary, url, inLanguage:"en-GB", image:base+"/"+image,
       isPartOf:{"@type":"WebSite",name:"Unfaff",url:base+"/"}
     };

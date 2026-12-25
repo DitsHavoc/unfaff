@@ -165,3 +165,13 @@ One manual Unfaff Banner slot sits below the homepage grid and five help guides.
 The Google script loads as the footer approaches. The manual slot waits for the Google consent API and an applicable TCF decision. Missing signals, blocked scripts and declined storage consent leave the slot empty. Google determines eligibility and fill. Selecting files removes the placement and cancels pending display. A Google script already loaded on that document can remain until a full navigation. Direct tool pages have no ad loader.
 
 Run qa/banner.py and qa/growth.py against the local build. They mock or block ad requests. Verify account settings and consent separately in AdSense.
+
+## v1.0.0
+
+73 utilities, 110 sitemap URLs. Four practical guides live at /guides/ and link to existing tools. /contact/ directs users to public GitHub issues. No file or diagnostic data is attached. Share link sends only the title and page URL without queries or fragments.
+
+Image Crusher, Resize Image and Convert Image save their last valid size or format in local storage. Direct preset URLs take precedence. Reset settings restores the default for the current route.
+
+The /offline/ page offers installation instructions, an install prompt where supported and an optional download for 12 tools. The build hashes the public asset list into a cache name. The offline worker uses the network first and falls back to saved assets, redirecting unsupported offline navigations to the offline catalogue. It never caches visitor files, ad resources or generated outputs. PDF rendering uses the PDF.js compatibility build for browsers without Uint8Array.toHex.
+
+Run qa/launch.py on localhost to exercise offline use, sharing, preferences and cache removal. Run qa/selection.py for reset and handoff, qa/banner.py for consent and qa/discovery.py for sitemap and metadata. Full QA additionally needs ffmpeg, ffprobe, python-docx, openpyxl and pillow-heif.

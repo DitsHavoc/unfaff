@@ -356,6 +356,25 @@ function setupActions(c) {
   const fields = [...c.querySelectorAll("input:not([type=password]),select")];
   const values = () => fields.map(el => el.value);
   const defaults = values();
+  // Never persist free text, file references or passwords. Explicit routes win.
+  if ([0,4,9].includes(i)) {
+    const field=fields[0], key="unfaff-image-setting-"+i;
+    if(location.pathname==="/"+tools[i][0]+"/" && !document.body.dataset.task && !location.search){
+      try {
+        const saved=localStorage.getItem(key);
+        if(saved){
+          field.value=saved;
+          if(!field.value || !field.validity.valid) field.value=defaults[0];
+        }
+      } catch {}
+    }
+    field.addEventListener("input",()=>{
+      try {
+        if(field.value && field.validity.valid) localStorage.setItem(key,field.value);
+      } catch {}
+    });
+    if(batchImage()) quickSizes();
+  }
   let last = defaults, history = [], restoring = false, transaction;
   function restore(state) {
     restoring = true;
@@ -768,7 +787,7 @@ function setup() {
     dimensions.id = "dimensions";
     dimensions.setAttribute("aria-live", "polite");
   }
-  if (i === 0 || i === 4) quickSizes();
+
   if (i === 9) {
     const format = document.body.dataset.task || new URLSearchParams(location.search).get("format");
     $("#mode").selectedIndex = Math.max(0, ["jpg", "png", "webp"].indexOf(format));
