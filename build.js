@@ -1,3 +1,4 @@
+import { convertRdn } from "./upscale-model.js";
 import { targets } from "./targets.js";
 import { publish } from "./discovery.js";
 import { build } from "esbuild";
@@ -158,7 +159,7 @@ tools.push(...additions, ...release3, ...playground,
   ["convert-audio","Audio Converter","Media","Convert audio or extract sound from a video.","Choose MP3 or M4A for smaller files, or WAV or FLAC for lossless encoding. Converting a compressed recording cannot restore missing quality."],
   ["trim-audio","Audio Trimmer","Media","Keep the part of a recording you want.","Preview your selection or type start and end times in seconds. Leave the end blank to keep the rest of the recording. Export a separate copy."],
   ["ai-background-remover","AI Background Remover","Images","Cut out a person or object and save a transparent PNG.","The first cutout loads about 16 MB of software and model data. Your photo stays here in your browser. Check fine edges and hair before saving."],
-  ["upscale-image","Image Upscaler","Images","Enlarge an image to 2×, 3× or 4× its size.","Choose smooth scaling for photos or crisp blocks for pixel art. Enlarging adds pixels but cannot recover missing detail. Save as PNG."],
+  ["upscale-image","AI Image Upscaler","Images","Enlarge a photo 2×, 3× or 4× and compare the detail before saving.","AI estimates fine detail and can change faces or lettering. Use smooth scaling for a quick result or pixel art for hard edges. AI supports outputs up to 8 MP. All modes save PNG files on your device."],
   ["passport-photo","Passport Photo Maker","Images","Check a UK digital photo or make a pair of 35 × 45 mm prints.","Use a recent, unedited original. File checks cannot confirm identity, pose, lighting or acceptance. For digital applications leave the photo uncropped."],
   ["remove-image-metadata","Remove Image Metadata","Images","Strip GPS location, camera data and hidden tags from a photo.","Save a new image from the visible pixels. The original stays intact. PNG keeps transparency. JPEG uses a white background and can lose some detail. Check for visible addresses or other clues before sharing."]
 );
@@ -204,9 +205,10 @@ copy("node_modules/pdf-lib/dist/pdf-lib.min.js", "pdf.js");
 for (const f of ["app.js", "style.css", "arrange.js"]) copy(f, f);
 copy("targets.js","targets.js");
 copy("media.js","media.js");
-for (const f of ["photos.js","ai-worker.js"]) copy(f,f);
+for (const f of ["photos.js","ai-worker.js","upscale-worker.js","upscale.js"]) copy(f,f);
 for (const f of ["ort.wasm.min.mjs","ort-wasm-simd-threaded.mjs","ort-wasm-simd-threaded.wasm"])
   copy("node_modules/onnxruntime-web/dist/"+f,f);
+for(const scale of [2,3,4]) fs.writeFileSync("dist/rdn-"+scale+"x.onnx",convertRdn(scale));
 const modelUrl = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx";
 const model = process.env.UNFAFF_MODEL ? fs.readFileSync(process.env.UNFAFF_MODEL)
   : execFileSync("curl",["-fsSL","--retry","2","--max-time","60",modelUrl],{maxBuffer:6000000});
@@ -347,7 +349,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? '<section class="sponsor" data-placement="after-content" aria-label="Advertisement" hidden><small>Advertisement</small><div></div></section>' : ""}<footer>Unfaff &nbsp; · &nbsp; v0.8.2 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? '<section class="sponsor" data-placement="after-content" aria-label="Advertisement" hidden><small>Advertisement</small><div></div></section>' : ""}<footer>Unfaff &nbsp; · &nbsp; v0.9.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -397,6 +399,9 @@ fs.appendFileSync(
 );
 fs.appendFileSync("dist/licences.txt", `
 
+UpscalerJS · @upscalerjs/esrgan-slim 1.0.0 · RDN 2×, 3× and 4× converted to ONNX
+https://github.com/thekevinscott/upscaler
+${fs.readFileSync("node_modules/@upscalerjs/esrgan-slim/LICENSE","utf8")}
 U-2-Net · Qin et al. · Apache-2.0 · https://github.com/xuebinqin/U-2-Net
 U2NetP ONNX via rembg · ${modelUrl}
 ONNX Runtime Web · Copyright (c) Microsoft Corporation · https://github.com/microsoft/onnxruntime

@@ -133,3 +133,11 @@ The sitemap contains 102 URLs including six dedicated workflow pages and the Abo
 The homepage and five step-by-step guides have one hidden, labelled placement below the page content. File tools, workflow pages and download panels have no placement. No ad provider, client ID, ad script, cookies, consent system or ads.txt entry has been added. Before enabling ads, review the live provider terms, configure consent for the intended markets, update the privacy disclosures with the actual operator and contact information, and check the filled placement on phones. Keep the placement away from tool controls. Review the site and apply separately. This release does not signify AdSense approval.
 
 Run python qa/growth.py for mobile width checks, search destinations and mock placement checks. Run python qa/workflows.py normally and with DIRECT=1 for the dedicated pages, plus the existing suites.
+
+## v0.9a (0.9.0) — AI Image Upscaler
+
+The existing /upscale-image/ route defaults to on-device AI. Each scale (2×, 3× or 4×) uses its own UpscalerJS ESRGAN Slim RDN weights from the pinned MIT-licensed npm package. upscale-model.js translates the model graphs and kernel layouts into ONNX at build time. No external AI service, key or additional build download is needed for upscaling. The browser fetches the selected model and the same local ONNX runtime used for cutouts on demand.
+
+The worker processes 128 px tiles with 12 px of overlap on each side, crops the margins and transfers RGB patches. The main thread preserves a smoothly scaled alpha channel. Cancel stops the worker. Output above 8 megapixels or a model failure gets a clearly labelled smooth copy. The existing 32 MP and 16,384 px per-side export limits still apply. Pixel art keeps nearest-neighbour scaling. The slider, direct dragging and centre view compare the result against the original. AI detail may be inaccurate, particularly for small text and faces.
+
+Run python qa/upscale.py in addition to the other 15 suites. It compares exported PNG pixels against the three package references and checks seams, alpha, cancellation, fallback, retry and mobile interaction.

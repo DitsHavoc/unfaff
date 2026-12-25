@@ -44,6 +44,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
         assert not Image.open(path).getexif() and b"private-tag" not in path.read_bytes()
     print("Metadata passed",flush=True)
     load("upscale-image",fruit)
+    p.select_option("#style","smooth")
     for n in [2,3,4]:
         p.select_option("#scale",str(n))
         if n==4: p.select_option("#style","pixel")

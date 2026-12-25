@@ -33,7 +33,7 @@ async function sheet(bitmap,encode) {
 export function photoEditor(tool,{add,clear,save,say,encode,size}) {
   const ai=tool===68, upscale=tool===69, passport=tool===70;
   const controls=$("#controls"), list=$("#list"), picker=$("#file");
-  let bitmap,file,worker,mask,revision=0;
+  let bitmap,file,worker,mask,inference,revision=0;
   $("#work").classList.add("photoWork");
   picker.accept="image/jpeg,image/png,image/webp";
   picker.multiple=false;
@@ -52,10 +52,14 @@ export function photoEditor(tool,{add,clear,save,say,encode,size}) {
     : upscale ? select("Enlarge by","scale",[[2,"2×"],[3,"3×"],[4,"4×"]])
     : passport ? select("Photo for","purpose",[["digital","UK digital application"],["print","Two 35 × 45 mm prints"]])
     : select("Clean copy","format",[["png","PNG · lossless"],["jpeg","JPG · smaller"]]);
-  const style=upscale && select("Style","style",[["smooth","Smooth photo"],["pixel","Pixel art"]]);
+  const style=upscale && select("Style","style",[["ai","AI · enhance detail"],["smooth","Smooth photo"],["pixel","Pixel art"]]);
   const info=add(controls,"div","");
   info.className="photoInfo";
   info.setAttribute("aria-live","polite");
+  const meter=add(controls,"progress","");
+  meter.hidden=true;
+  meter.setAttribute("aria-label","AI enlargement progress");
+  const maxAI=8000000;
   const go=add(controls,"button",ai?"Remove background":upscale?"Enlarge image":passport?"Make print PDF":"Remove metadata",run);
   go.id="go";
   const reset=add(controls,"button","Clear image");
@@ -63,6 +67,7 @@ export function photoEditor(tool,{add,clear,save,say,encode,size}) {
   preview.setAttribute("aria-label","Image preview");
   function dispose() {
     revision++;
+    inference?.abort();
     worker?.terminate();
     bitmap?.close();
     file=worker=bitmap=mask=null;
@@ -104,6 +109,10 @@ export function photoEditor(tool,{add,clear,save,say,encode,size}) {
     if (upscale) {
       const x=w*mode.value,y=h*mode.value;
       go.disabled=!fits(x,y);
+      const neural=style.value==="ai";
+      go.textContent=neural && x*y<=maxAI?"Enhance with AI":"Enlarge image";
+      if(neural && !go.disabled) add(info,"span",x*y>maxAI?
+        "Above the 8 MP AI limit. This size will use smooth scaling.":"Runs on your device. First use loads about 12 MB. You can cancel and keep your image.");
       add(info,"b",x+" × "+y+" px"+(go.disabled?" · Exceeds 32 MP or 16,384 px per side. Choose a smaller scale or source.":""));
     } else if (passport && mode.value==="digital") {
       const ok=w>=600 && h>=750, bytes=file.size>=50000 && file.size<=10000000;
@@ -148,10 +157,12 @@ export function photoEditor(tool,{add,clear,save,say,encode,size}) {
   function busy(on) {
     for(const el of row.querySelectorAll("select")) el.disabled=on;
     go.disabled=on;
+    if(!on) meter.hidden=true;
     reset.textContent=on?"Cancel":"Clear image";
   }
   reset.onclick=()=>{
     if(bitmap && go.disabled && reset.textContent==="Cancel"){
+      inference?.abort();
       worker?.terminate();
       worker=null;
       busy(false);
@@ -165,6 +176,7 @@ export function photoEditor(tool,{add,clear,save,say,encode,size}) {
     const id=++revision;
     clear();
     busy(true);
+    let message="Your copy is ready.";
     say("Preparing your copy…");
     try {
       if(ai && !mask) {
@@ -196,11 +208,49 @@ export function photoEditor(tool,{add,clear,save,say,encode,size}) {
         const scale=upscale?Number(mode.value):1;
         const out=canvas(bitmap.width*scale,bitmap.height*scale);
         draw(out,bitmap);
+        let up,method;
+        if(upscale) {
+          up=await import("./upscale.js");
+          if(id!==revision) return;
+          method=style.value;
+          if(method==="ai" && out.width*out.height>maxAI) {
+            method="smooth";
+            message="Smooth copy ready. This size exceeds the 8 MP AI limit.";
+          }
+          if(method==="ai") {
+            inference=new AbortController();
+            meter.removeAttribute("value");
+            meter.hidden=false;
+            say("Loading the "+scale+"× model…");
+            try {
+              await up.enhance(out,bitmap,scale,(n,total)=>{
+                meter.max=total;
+                meter.value=n;
+                say("Enhancing detail · "+Math.round(n*100/total)+"%");
+              },inference.signal);
+              if(id!==revision) return;
+              say("Saving enhanced PNG…");
+            } catch {
+              if(id!==revision) return;
+              draw(out,bitmap);
+              method="smooth";
+              message="AI couldn’t run here. A smooth copy is ready instead. You can retry AI with the same original.";
+            }
+          }
+        }
         const type=mode.value==="jpeg"?"jpeg":"png";
         const blob=await encode(out,type,.95);
-        if(id===revision) save(blob,(ai?"cutout":upscale?"enlarged-"+scale+"x":"clean-photo")+(type==="jpeg"?".jpg":".png"));
+        if(id!==revision) return;
+        if(upscale) {
+          const label={ai:"AI",smooth:"Smooth",pixel:"Pixel art"}[method]+" · "+scale+"×";
+          if(method!==style.value) add($("#result"),"small",message);
+          up.compare($("#result"),bitmap,out,label,add);
+          save(blob,method+"-"+scale+"x.png");
+          out.width=out.height=1;
+          $("#result").scrollIntoView({block:"start"});
+        } else save(blob,(ai?"cutout":"clean-photo")+(type==="jpeg"?".jpg":".png"));
       }
-      if(id===revision) say("Your copy is ready.");
+      if(id===revision) say(message);
     } catch {
       if(id===revision) say("Couldn’t make a copy. Try a smaller image or a different browser.");
     } finally { if(id===revision && !worker) busy(false); }

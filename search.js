@@ -70,7 +70,7 @@ const aliases = [
   "audio converter convert extract sound mp4 video mov webm mp3 wav m4a aac flac ogg opus",
   "trim audio mp3 cutter cut shorten recording split clip wav m4a flac ogg",
   "ai automatic remove background remover transparent cut out person object subject photo image",
-  "image upscaler upscale enlarge picture increase resolution bigger pixel art 2x 3x 4x",
+  "ai image upscaler upscale enhance detail sharpen super resolution enlarge picture increase resolution bigger pixel art 2x 3x 4x",
   "passport photo maker uk digital id print size check",
   "remove location data from photo metadata image gps exif privacy strip hidden camera tags",
 ];
