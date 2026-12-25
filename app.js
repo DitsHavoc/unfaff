@@ -6,7 +6,7 @@ import { arranger } from "./arrange.js";
 import { search } from "./search.js";
 import { interactive, processImage } from "./studio.js";
 import { simple, advanced } from "./features.js";
-import { pdfAction } from "./documents.js";
+import { pdfAction, releaseEditor } from "./documents.js";
 const $ = (s) => document.querySelector(s),
   all = (s) => [...document.querySelectorAll(s)];
 const tools = JSON.parse($("#data").textContent);
@@ -167,7 +167,7 @@ async function openTool(n, batch, slug = tools[n][0], preset) {
   }
 }
 function receive(batch, append = false) {
-  if (!batch.length || busy) return;
+  if (!batch.length || busy || $("#work")?.inert) return;
   if(directJob) return jobs.run(batch);
   if (i >= 64) {
     creator.receive(batch);
@@ -266,6 +266,7 @@ function receive(batch, append = false) {
   if (batchImage() && next.length > 50) return reject("Choose up to 50 images at a time.");
   files = next;
   renderList();
+  if(i===24 || i===26) run();
   if(i===46 && document.body.dataset.task==="redact") $("#go").click();
 }
 // The source lives as long as the selection, independently of generated downloads.
@@ -570,6 +571,7 @@ function say(s) {
   $("#status").textContent = s;
 }
 function clear() {
+  if(i===24 || i===26) releaseEditor();
   urls.forEach((u) => URL.revokeObjectURL(u));
   urls = [];
   $("#result").replaceChildren();

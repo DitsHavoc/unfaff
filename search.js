@@ -25,7 +25,7 @@ const aliases = [
   "blank page microsoft word",
   "record screen browser tab without audio mac windows",
   "convert pdf to word docx text",
-  "edit pdf annotate fill highlight",
+  "edit pdf editor annotate fill highlight draw notes redact redaction black out hide text sensitive details",
   "reduce size shrink scanned pdf",
   "signature pdf",
   "transparent solid background",

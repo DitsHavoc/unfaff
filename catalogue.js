@@ -31,8 +31,8 @@ export const additions = [
     "edit-pdf",
     "Edit a PDF",
     "PDFs",
-    "Add text, highlights and handwritten notes to a PDF.",
-    "Choose a page, then tap to add text or drag to draw. Marks are added over the original. They cannot replace underlying text or securely redact it.",
+    "Add text, sign, highlight, draw, redact and organise pages.",
+    "Add new text over the page or draw a signature. Existing text cannot be rewritten. Use Redact for private details. Redacting makes every page an image, removing selectable text, links and forms. Check the saved copy. Up to 200 pages.",
   ],
   [
     "compress-pdf",

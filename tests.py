@@ -104,7 +104,7 @@ with sync_playwright() as w:
                     39: photo.with_suffix(".heic"),
                 }.get(i, photo)
                 p.set_input_files("#file", source)
-                p.click("#go")
+                if i not in (24,26): p.click("#go")
                 if i == 40:
                     p.wait_for_selector("#result textarea", timeout=25000)
                     assert "HELLO" in p.input_value("#result textarea")

@@ -13,9 +13,11 @@ export async function loadReader(file) {
   });
   return task.promise;
 }
-export async function render(page, max) {
-  const v = page.getViewport({ scale: 1 });
+export async function render(page, max, turn = 0) {
+  const rotation=((page.rotate+turn*90)%360+360)%360;
+  const v = page.getViewport({ scale: 1, rotation });
   const viewport = page.getViewport({
+    rotation,
     scale: max / Math.max(v.width, v.height),
   });
   const canvas = document.createElement("canvas");
@@ -107,185 +109,14 @@ async function compress(doc, file, mode, { save, say, check, encode }) {
       "% · flattened copy",
   );
 }
-async function editor(doc, file, sign, { save, say, add, encode }) {
-  const res = $("#result");
-  const ui = add(res, "div", "");
-  ui.className = "edit";
-  const top = add(ui, "div", "");
-  top.className = "tools";
-  const prev = add(top, "button", "←", () => show(n - 1));
-  prev.ariaLabel = "Previous page";
-  const number = add(top, "b", "");
-  const next = add(top, "button", "→", () => show(n + 1));
-  next.ariaLabel = "Next page";
-  const select = add(top, "select", "");
-  select.ariaLabel = "Mark type";
-  for (const t of sign ? ["Pen"] : ["Text", "Pen", "Highlight"])
-    add(select, "option", t);
-  const colour = add(top, "input", "");
-  colour.type = "color";
-  colour.value = "#153071";
-  colour.ariaLabel = "Ink colour";
-  const undo = add(top, "button", "Undo", () => {
-    history.pop();
-    paint();
-    invalidate();
-  });
-  const text = add(ui, "input", "");
-  text.placeholder = "Type here, then tap the page";
-  text.ariaLabel = "Text to place";
-  text.maxLength = 180;
-  select.onchange = () => {
-    text.hidden = select.value !== "Text";
-    colour.hidden = select.value === "Highlight";
-  };
-  select.onchange();
-  const stage = add(ui, "div", "");
-  stage.className = "stage";
-  const layer = add(stage, "canvas", "");
-  add(ui, "button", sign ? "Save signed PDF" : "Save edited PDF", async () => {
-    invalidate();
-    if (!marks.size || ![...marks.values()].some((arr) => arr.length))
-      return say("Add a mark to the page before saving.");
-    ui.inert = true;
-    try {
-      const dest = await PDFLib.PDFDocument.load(await file.arrayBuffer());
-      for (const [index, actions] of marks) {
-        if (!actions.length) continue;
-        const page = dest.getPage(index - 1),
-          { x, y, width: w, height: h } = page.getCropBox();
-        const deg = ((page.getRotation().angle % 360) + 360) % 360;
-        const overlay = document.createElement("canvas");
-        overlay.width = actions[0].width;
-        overlay.height = actions[0].height;
-        for (const a of actions) draw(overlay, a);
-        const image = await dest.embedPng(
-          await (await encode(overlay, "png")).arrayBuffer(),
-        );
-        page.drawImage(image, {
-          x: x + ([90, 180].includes(deg) ? w : 0),
-          y: y + ([180, 270].includes(deg) ? h : 0),
-          width: deg % 180 ? h : w,
-          height: deg % 180 ? w : h,
-          rotate: PDFLib.degrees(deg),
-        });
-      }
-      save(
-        new Blob([await dest.save()], { type: "application/pdf" }),
-        sign ? "signed.pdf" : "edited.pdf",
-      );
-      say("Ready. Check your copy before sharing.");
-    } catch {
-      say("Unable to save this document. Try an unlocked PDF.");
-    } finally {
-      ui.inert = false;
-    }
-  });
-  let n = 1,
-    history = [],
-    active = null;
-  const marks = new Map();
-  function invalidate() {
-    res.querySelector(".download")?.remove();
-  }
-  function draw(target, a) {
-    const ctx = target.getContext("2d");
-    ctx.save();
-    ctx.fillStyle = ctx.strokeStyle = a.colour;
-    if (a.type === "Text") {
-      ctx.font = "32px sans-serif";
-      ctx.fillText(a.text, ...a.points[0]);
-    } else {
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.lineWidth = 4;
-      if (a.type === "Highlight") {
-        ctx.globalAlpha = 0.4;
-        ctx.strokeStyle = "#ffde00";
-        ctx.lineWidth = 36;
-      }
-      ctx.beginPath();
-      ctx.moveTo(...a.points[0]);
-      for (const pt of a.points) ctx.lineTo(...pt);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-  function paint() {
-    layer.getContext("2d").clearRect(0, 0, layer.width, layer.height);
-    for (const a of history) draw(layer, a);
-    undo.disabled = !history.length;
-  }
-  async function show(index) {
-    ui.inert = true;
-    ui.style.visibility = "hidden";
-    try {
-      const page = await doc.getPage(index);
-      const { canvas } = await render(page, 1600);
-      page.cleanup();
-      n = index;
-      number.textContent = n + " / " + doc.numPages;
-      prev.disabled = n === 1;
-      next.disabled = n === doc.numPages;
-      stage.replaceChildren(canvas, layer);
-      layer.width = canvas.width;
-      layer.height = canvas.height;
-      if (!marks.has(n)) marks.set(n, []);
-      history = marks.get(n);
-      paint();
-      say(
-        sign
-          ? "Draw on the page to sign."
-          : "Choose a tool and tap or drag on the page.",
-      );
-    } catch {
-      say("This page could not be displayed.");
-    } finally {
-      ui.inert = false;
-      ui.style.visibility = "visible";
-    }
-  }
-  const point = (e) => {
-    const r = layer.getBoundingClientRect();
-    return [
-      ((e.clientX - r.left) * layer.width) / r.width,
-      ((e.clientY - r.top) * layer.height) / r.height,
-    ];
-  };
-  layer.onpointerdown = (e) => {
-    if (!e.isPrimary) return;
-    if (select.value === "Text" && !text.value.trim()) {
-      say("Enter the text before tapping the page.");
-      text.focus();
-      return;
-    }
-    invalidate();
-    layer.setPointerCapture(e.pointerId);
-    active = {
-      type: select.value,
-      colour: colour.value,
-      text: text.value,
-      points: [point(e)],
-      width: layer.width,
-      height: layer.height,
-    };
-    history.push(active);
-    paint();
-  };
-  layer.onpointermove = (e) => {
-    if (active && e.isPrimary && active.type !== "Text") {
-      active.points.push(point(e));
-      paint();
-    }
-  };
-  layer.onlostpointercapture = () => (active = null);
-  layer.onpointercancel = () => (active = null);
-  await show(1);
-}
 let previous;
+export function releaseEditor() {
+  const old=previous;
+  previous=null;
+  return old?.destroy();
+}
 export async function pdfAction(i, file, mode, api) {
-  await previous?.destroy();
-  previous = null;
+  await releaseEditor();
   const doc = await loadReader(file);
   let keep = false;
   try {
@@ -293,7 +124,8 @@ export async function pdfAction(i, file, mode, api) {
     if (i === 23) return await word(doc, api);
     if (!window.PDFLib) await script("/pdf.js");
     if (i === 25) return await compress(doc, file, mode, api);
-    await editor(doc, file, i === 26, api);
+    const {editor}=await import("./pdf-editor.js");
+    await editor(doc, file, i === 26, api, render);
     previous = doc;
     keep = true;
   } finally {

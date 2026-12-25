@@ -141,3 +141,13 @@ The existing /upscale-image/ route defaults to on-device AI. Each scale (2×, 3�
 The worker processes 128 px tiles with 12 px of overlap on each side, crops the margins and transfers RGB patches. The main thread preserves a smoothly scaled alpha channel. Cancel stops the worker. Output above 8 megapixels or a model failure gets a clearly labelled smooth copy. The existing 32 MP and 16,384 px per-side export limits still apply. Pixel art keeps nearest-neighbour scaling. The slider, direct dragging and centre view compare the result against the original. AI detail may be inaccurate, particularly for small text and faces.
 
 Run python qa/upscale.py in addition to the other 15 suites. It compares exported PNG pixels against the three package references and checks seams, alpha, cancellation, fallback, retry and mobile interaction.
+
+## v0.9b (0.9.1) — PDF editor
+
+Edit a PDF and Sign a PDF share the same local editor. Selecting an unlocked document opens it automatically. The editor accepts up to 200 pages and 100 MB. Use Text for new lines, Pen for handwriting, Signature to draw once and stamp multiple pages, Highlight for emphasis and Redact for solid rectangles. The signature is a visual mark only. There is no identity certification or editing of existing PDF text.
+
+Use Manage pages to rotate, move or delete the current page. Undo and redo cover page operations and marks. Zoom with Pan to navigate on a phone. A new edit removes the previous download link.
+
+Ordinary exports copy the selected pages and add transparent overlays. Keep the original and check forms, links and digital signatures. If any saved page contains a redaction, the entire export uses a fresh PDF containing only PNG renders, 1600 pixels on the long edge. Black rectangles are drawn last. Searchable text, active fields, links and original metadata are discarded along with the source objects. Review the output visually for missed content and legibility. The user selects every redaction.
+
+Run python qa/editor.py alongside the other 16 suites. It checks marks, zoom, pan, page order, rotation, deletion, undo/redo, download invalidation, and the content and rendered pixels of a redacted PDF.

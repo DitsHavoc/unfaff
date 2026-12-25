@@ -1125,3 +1125,25 @@ footer { flex-wrap:wrap; gap:12px; }
 .upCompare button { padding:8px 14px; font-size:15px; }
 .photoWork #result { scroll-margin-top:16px; }
 .upCompare canvas { cursor:ew-resize; touch-action:pan-y; }
+
+.edit .pdfPane { max-height:75vh; overflow:auto; padding:8px; background:#e6e3dc; border:var(--line); border-radius:14px; }
+#result .edit .stage { max-width:650px; margin:0 auto; background:white; }
+.edit .stage canvas { max-width:none; }
+.edit .tools { gap:8px; margin:12px 0; }
+.edit .tools :is(select,button,input) { min-height:44px; font-size:16px; }
+.edit .tools b { font-variant-numeric:tabular-nums; }
+.edit summary { padding:11px 0; cursor:pointer; font-weight:850; }
+.edit details { border-block:1px solid #201e2044; }
+.edit p { margin:10px 0; font-size:15px; line-height:1.45; }
+.edit .flattenNotice { padding:12px; background:#fff1be; border:2px solid; border-radius:10px; }
+.edit > button { background:var(--sun); width:100%; }
+.signaturePad canvas { display:block; width:100%; max-width:440px; background:white; border:2px dashed; border-radius:10px; touch-action:none; cursor:crosshair; margin:10px 0; }
+.signaturePad button { font-size:15px; padding:8px 12px; }
+@media(max-width:540px){
+  #work:has(.edit) { padding:11px; }
+  .edit .tools :is(select,button) { padding:7px 9px; }
+  .edit .tools button { min-width:42px; }
+  .edit .tools select { flex:1 1 auto; }
+  .edit .pdfPane { padding:3px; }
+}
+.edit .tools button[aria-pressed=true] { background:var(--sun); }
