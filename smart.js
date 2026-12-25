@@ -1,7 +1,6 @@
 // Keep file inspection local and discard late results when the selection changes.
 let pdfLibrary;
-async function pageInfo(file) {
-  if (file.size>15000000) return {};
+export async function loadPDF() {
   if (!window.PDFLib) {
     pdfLibrary ??= new Promise((resolve,reject)=>{
       const script=document.createElement("script");
@@ -12,6 +11,12 @@ async function pageInfo(file) {
     });
     await pdfLibrary;
   }
+  return window.PDFLib;
+}
+
+async function pageInfo(file) {
+  if (file.size>15000000) return {};
+  await loadPDF();
   const doc=await window.PDFLib.PDFDocument.load(await file.arrayBuffer(),{ignoreEncryption:true,updateMetadata:false});
   return doc.isEncrypted ? {locked:true} : {pages:doc.getPageCount()};
 }
@@ -27,7 +32,7 @@ async function imageInfo(file) {
   } finally { URL.revokeObjectURL(url); }
 }
 
-export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,cancel}) {
+export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,jobs,cancel}) {
   panel.hidden=false;
   panel.replaceChildren();
   const file=batch[0], count=batch.length, single=count===1;
@@ -139,6 +144,7 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,can
       fix(2);fix(16);
     }
   }
+  jobs.suggest(batch,footer);
   for(const n of [...choices,2,16]) if(!used.has(n)) fix(n,null,undefined,undefined,list);
   summary.textContent="More tools ("+list.childElementCount+")";
   more.hidden=!list.childElementCount;

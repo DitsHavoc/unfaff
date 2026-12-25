@@ -112,3 +112,16 @@ The homepage checks files locally and passes the original selection directly to 
 Single PDFs up to 15 MB get a local page count and encryption check when readable. Larger documents keep manual options. Other formats use file type, size and batch rules. Clear or replace the selection to discard pending recommendations. No files are persisted across a reload.
 
 Run python qa/smart.py alongside the 12 existing suites. It covers the 500 KB export, email preset, social canvas pixels, protected and multi-page documents, batches and drag-and-drop.
+
+## v0.8b (0.8.1) — Just fix it
+
+Open Just fix it on the homepage or drop files for matching workflows. Processing stays on the device. Batch workflows accept up to 50 inputs totalling 100 MB. Add, remove or reorder files to regenerate the result from the originals.
+
+- Email photos creates JPGs with a 2048 px maximum edge and a 5 MB combined budget, zipped for multiple files.
+- Prepare eBay photos fits each picture inside a white 1600 px square. Review small sources for softness.
+- Photos to one PDF places each picture on a portrait or landscape A4 sheet.
+- Prepare a job application combines DOCX, unlocked PDF and images into a single PDF with up to 200 pages. Review Word layout and embedded pictures. Keep original signed or interactive documents.
+- Video for WhatsApp starts the small MP4 preset with sound when available. Check output size before sharing.
+- Hide screenshot details requires manual selection and a solid cover before export. Inspect the final PNG for missed details.
+
+Run python qa/workflows.py alongside the other 13 suites to verify outputs and batch edits.

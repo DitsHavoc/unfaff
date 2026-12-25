@@ -1074,3 +1074,23 @@ button:disabled { opacity: .5; cursor: default; transform: none; }
   #suggest .dropFixes button { flex:1 1 120px; }
   .dropFooter details[open] { flex-basis:100%; }
 }
+
+#jobs { margin:18px 0; }
+#jobs summary { font-weight:850; cursor:pointer; padding:8px 0; }
+.jobGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px; margin:12px 4px 18px 0; }
+.jobGrid button { display:grid; align-content:start; gap:5px; text-align:left; padding:15px; }
+.jobGrid button:nth-child(3n+1) { background:#ffe598; }
+.jobGrid button:nth-child(3n+2) { background:#d4f6de; }
+.jobGrid button:nth-child(3n) { background:#ebe3ff; }
+.jobGrid small { font:650 15px Nun,sans-serif; }
+.jobBar,.jobResult { display:flex; align-items:center; width:100%; gap:10px; flex-wrap:wrap; }
+.jobBar { padding-top:12px; border-top:1px solid #201e2044; }
+.jobBar button { background:#fff2be; }
+.jobHelp,.jobOrder,.jobResult,.dropNote { width:100%; overflow-wrap:anywhere; }
+.jobOrder { max-height:205px; overflow:auto; }
+.jobOrder div { display:flex; gap:10px; align-items:center; margin:6px 5px 8px 0; }
+.jobOrder span { flex:1; min-width:0; }
+.jobResult img { max-width:100%; max-height:170px; border-radius:10px; }
+.jobResult a { max-width:100%; }
+.jobResult:empty,.jobOrder:empty { display:none; }
+@media(max-width:540px){.jobBar strong { width:100%; } .jobBar button { flex:1 1 120px; }}

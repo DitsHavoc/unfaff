@@ -220,10 +220,12 @@ function edit(src, i, { add, say, encode }) {
   panel.className = "editPanel";
   const effect = add(panel, "select", "");
   effect.ariaLabel = "Effect";
-  effect.hidden = crop;
+  const redact=!crop && document.body.dataset.task==="redact";
+  effect.hidden = crop || redact;
   if (!crop)
     for (const t of ["Pixelate", "Blur", "Solid cover"])
       add(effect, "option", t);
+  if(redact) effect.value="Solid cover";
   const fields = ["Left", "Top", "Width", "Height"].map((key, j) => {
     const f = add(add(panel, "label", key), "input", "");
     f.type = "number";
@@ -268,6 +270,7 @@ function edit(src, i, { add, say, encode }) {
     outline.hidden = true;
     dirty = false;
     apply.disabled = true;
+    if(redact) save.disabled=false;
     say("Effect applied. Mark another area or save the PNG.");
   });
   apply.hidden = crop;
@@ -287,6 +290,7 @@ function edit(src, i, { add, say, encode }) {
       say("Could not export this selection. Try a smaller image.");
     }
   });
+  if(redact) {save.disabled=true; apply.textContent="Cover selection";}
   function show() {
     const v = fields.map((f) => Math.floor(+f.value));
     const x = Math.max(0, Math.min(w - 1, v[0])),

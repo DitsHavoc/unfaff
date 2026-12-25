@@ -1,3 +1,4 @@
+import { workflows } from "./workflows.js";
 import { smartDrop } from "./smart.js";
 import { photoEditor } from "./photos.js";
 import { mediaEditor, mediaKind } from "./media.js";
@@ -106,6 +107,8 @@ window.ondrop = (e) => {
   if ($("#pick") || i >= 52 && i < 60) receive([...e.dataTransfer.files]);
 };
 window.onpopstate = () => location.reload();
+let opening = 0;
+const jobs = i===-1 ? workflows({add,size,encode,openTool,receive,check,cancel:()=>opening++}) : null;
 if (i === -2) {
   $("#random").onclick = () =>
     (location.href = "/" + tools[52 + Math.floor(Math.random() * 8)][0] + "/");
@@ -114,7 +117,6 @@ if (i === -2) {
     tabs = all("nav button");
   search(input, tabs, tools, all(".card"), historyList);
 } else setup();
-let opening = 0;
 async function openTool(n, batch, slug = tools[n][0], preset) {
   const request = ++opening;
   const link = "/" + slug + "/";
@@ -140,6 +142,7 @@ async function openTool(n, batch, slug = tools[n][0], preset) {
     urls = [];
     document.body.dataset.limit = doc.body.dataset.limit;
     document.body.dataset.task = preset ?? doc.body.dataset.task;
+    if (i===-1) $("#suggest").replaceChildren();
     $("main").replaceWith(doc.querySelector("main"));
     i = n;
     document.body.dataset.i = n;
@@ -148,6 +151,14 @@ async function openTool(n, batch, slug = tools[n][0], preset) {
     setup();
     receive(batch);
     scrollTo(0, 0);
+    if (preset==="redact" || preset==="whatsapp") {
+      $("header h1").textContent=preset==="redact"?"Hide private details":"Prepare a WhatsApp video";
+      $("header p").textContent=preset==="redact"
+        ?"Cover each private area, then check the whole image before saving."
+        :"Create a compact MP4 with sound, up to 854 px on its longest side. Check the final size before sending.";
+      if(preset==="whatsapp") $("#quality").value="0";
+      $("#go").click();
+    }
   } catch {
     if (request !== opening) return;
     const failure = $("#suggest .dropNote");
@@ -165,7 +176,7 @@ function receive(batch, append = false) {
   }
   if (i === -1) {
     const panel = $("#suggest");
-    opening++;
+    jobs.reset();
     let choices = [];
     if (batch.every(isPhoto))
       choices =
@@ -206,7 +217,7 @@ function receive(batch, append = false) {
     if (batch.length === 1 && isWord(batch[0])) choices = [60];
     if (batch.length === 1 && isHeic(batch[0])) choices = [39];
     if (batch.length === 1 && isZip(batch[0])) choices = [15];
-    smartDrop(panel, batch, choices, {add, tools, size, openTool, cancel:()=>opening++});
+    smartDrop(panel, batch, choices, {add, tools, size, openTool, jobs, cancel:()=>opening++});
     return;
   }
   clear();
