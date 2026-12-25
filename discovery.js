@@ -80,7 +80,8 @@ export function publish(base, pages) {
       name, description:summary, url, inLanguage:"en-GB", image:base+"/"+image,
       isPartOf:{"@type":"WebSite",name:"Unfaff",url:base+"/"}
     };
-    const head = `${counters}<title>${esc(fullTitle)}</title>
+    const head = `${!path ? [...owners].map(value => '<meta name="google-site-verification" content="'+value+'" />').join("\n") : ""}
+${counters}<title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(summary)}">
 <link rel="canonical" href="${url}">
 <link rel="manifest" href="/site.webmanifest">
@@ -99,9 +100,10 @@ export function publish(base, pages) {
 <meta name="twitter:title" content="${esc(fullTitle)}">
 <meta name="twitter:description" content="${esc(summary)}">
 <meta name="twitter:image" content="${base}/${image}">
-${!path ? [...owners].map(value => '<meta name="google-site-verification" content="'+value+'" />').join("\n") : ""}
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<","\\u003c")}</script>`;
     const html = fs.readFileSync(filename,"utf8")
+      .replace('<meta charset="utf-8">','<head><meta charset="utf-8">')
+      .replace("<body","</head><body")
       .replace(/<meta name="description"[^>]*>|<link rel="canonical"[^>]*>/g,"")
       .replace(/<title>.*?<\/title>/,()=>head);
     fs.writeFileSync(filename, endpoint ? html.replace("use analytics or advertising cookies.", "use cookies for analytics or advertising. Tool numbers and open or download events are sent to "+esc(new URL(endpoint).hostname)+". This service receives network information such as your IP address.") : html);
