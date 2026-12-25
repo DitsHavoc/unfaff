@@ -1,3 +1,4 @@
+import { photoEditor } from "./photos.js";
 import { mediaEditor, mediaKind } from "./media.js";
 import { arranger } from "./arrange.js";
 import { search } from "./search.js";
@@ -172,7 +173,7 @@ function receive(batch, append = false) {
       choices =
         batch.length === 1
           ? [
-              ...imageTools,
+              ...imageTools, 68, 69, 70, 71,
               14,
               52,
               57,
@@ -587,13 +588,17 @@ function save(blob, name, label = name) {
     const next = add($("#result"), "div", "");
     next.className = "continueTools";
     add(next, "b", "Use this image in");
-    for (const n of [0, 4, 52, 57, 58, 59, 45].filter((n) => n !== i))
+    for (const n of [0, 4, 52, 57, 58, 59, 45, 68, 69, 71].filter((n) => n !== i))
       add(next, "button", tools[n][1], () =>
         openTool(n, [new File([blob], name, { type: blob.type })]),
       );
   }
 }
 function setup() {
+  if (i >= 68) {
+    creator = photoEditor(i,{add,clear,save,say,encode,size});
+    return;
+  }
   if (i >= 64) {
     creator = mediaEditor(i,{add,clear,save,say,openTool,size});
     return;

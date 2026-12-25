@@ -93,3 +93,14 @@ Video compression outputs H.264 MP4 with optional AAC sound. GIF to MP4 plays on
 The four new tools accept one local file up to 100 MB. On export a short-lived worker downloads the single-threaded FFmpeg WebAssembly core from four same-origin binary parts, approximately 31 MiB total. Cancel terminates the worker. No media is sent to a server. Long recordings and high-resolution clips may exceed mobile memory. WAV export is limited to 15 minutes. Keep the original if the exported file is larger.
 
 Use python qa/media.py with FFmpeg and FFprobe installed. The fixtures use a test pattern and digital silence. Run the other ten suites too. The 200 search cases expect 102 first-place matches, 15 partial and 83 missing.
+
+## v0.7c (0.7.2)
+
+72 tools and 94 sitemap pages. The four new image tools accept one still JPG, PNG or WebP up to 32 megapixels and 16,384 pixels per side. Changing options keeps the original in memory.
+
+- AI Background Remover runs U2NetP via ONNX Runtime Web in a disposable worker. Model and runtime load from the site on first use. Review edges before saving. For solid backgrounds the manual tool remains available.
+- Image Upscaler uses smooth or nearest-neighbour scaling at 2×, 3× or 4× within the same output limits.
+- Passport Photo Maker checks UK digital file size and dimensions without editing. Print mode places two pre-framed images at 35 × 45 mm on a 6 × 4 inch PDF. Print at 100%. Follow https://www.gov.uk/photos-for-passports for application rules.
+- Remove Image Metadata re-encodes the visible pixels as a newly named PNG or JPEG. Check for visible sensitive information.
+
+The build uses curl to fetch the pinned model and verifies its SHA-256. For an offline build set UNFAFF_MODEL to the path of the matching u2netp.onnx. Run python qa/photos.py with a local server on port 8077 alongside the existing eleven suites. The search fixture now has 105 first-place matches, 14 partial and 81 missing.

@@ -31,4 +31,4 @@ with sync_playwright() as w:
 print(len(rows), collections.Counter(r[1] for r in rows))
 print(collections.Counter(r[2] for r in rows))
 print([r[0] for r in rows if r[2] == "Hidden"])
-assert len(rows) == 200 and sum(r[2] == "Found" for r in rows) == 102
+assert len(rows) == 200 and sum(r[2] == "Found" for r in rows) == 105

@@ -28,7 +28,7 @@ const aliases = [
   "edit pdf annotate fill highlight",
   "reduce size shrink scanned pdf",
   "signature pdf",
-  "transparent solid background remover",
+  "transparent solid background",
   "jpeg png converter",
   "png jpeg converter",
   "qr code generator make link",
@@ -69,6 +69,10 @@ const aliases = [
   "gif mp4 movie video converter convert animated",
   "audio converter convert extract sound mp4 video mov webm mp3 wav m4a aac flac ogg opus",
   "trim audio mp3 cutter cut shorten recording split clip wav m4a flac ogg",
+  "ai automatic remove background remover transparent cut out person object subject photo image",
+  "image upscaler upscale enlarge picture increase resolution bigger pixel art 2x 3x 4x",
+  "passport photo maker uk digital id print size check",
+  "remove location data from photo metadata image gps exif privacy strip hidden camera tags",
 ];
 function words(s) {
   return s
@@ -212,6 +216,7 @@ export function search(input, tabs, tools, cards, history) {
           score += v;
           return v > 0;
         });
+      if (n===68 && query.includes("background") && query.includes("remove") && !query.includes("solid")) score+=5;
       el.hidden = !match;
       el.style.order = -score;
       const label = direct?.[0] === n ? direct[2] : originals[n];

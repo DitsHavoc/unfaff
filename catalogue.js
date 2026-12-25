@@ -50,7 +50,7 @@ export const additions = [
   ],
   [
     "remove-background",
-    "Remove Background",
+    "Remove Solid Background",
     "Images",
     "Make a solid background transparent.",
     "Tap a background colour to remove similar pixels connected to that point. Adjust tolerance for shadows. Best for logos and plain backgrounds.",

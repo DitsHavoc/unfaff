@@ -123,7 +123,7 @@
 39 heic to jpg
 39 heic to jpeg
 39 how to convert heic to jpg
-27? background remover
+68 background remover
 27 remove solid background
 8 rotate image
 10 flip image
@@ -131,10 +131,10 @@
 45 crop image
 46 blur faces in photo
 46 pixelate part of a screenshot
-- image upscaler
+69 image upscaler
 44 colour palette from image
 43 color picker from image
-- remove location data from photo
+71 remove location data from photo
 59 add watermark to image
 55 combine images side by side
 4 resize multiple images at once

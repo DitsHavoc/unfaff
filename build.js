@@ -2,7 +2,8 @@ import { targets } from "./targets.js";
 import { publish } from "./discovery.js";
 import { build } from "esbuild";
 import { additions, guides, release3, playground } from "./catalogue.js";
-import { randomBytes } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
 import { art, hero, logo } from "./art.js";
 const tools = [
@@ -155,7 +156,11 @@ tools.push(...additions, ...release3, ...playground,
   ["compress-video","Video Compressor","Media","Shrink a video to MP4 and choose whether to keep its sound.","Choose a quality level. The video keeps its proportions and won’t be enlarged. Some clips are already efficiently compressed. Check the size before replacing your original."],
   ["gif-to-mp4","GIF to MP4","Media","Turn an animated GIF into a silent video.","Select how many times the animation plays. MP4 has no transparency. For best results, start with a GIF that has a solid background."],
   ["convert-audio","Audio Converter","Media","Convert audio or extract sound from a video.","Choose MP3 or M4A for smaller files, or WAV or FLAC for lossless encoding. Converting a compressed recording cannot restore missing quality."],
-  ["trim-audio","Audio Trimmer","Media","Keep the part of a recording you want.","Preview your selection or type start and end times in seconds. Leave the end blank to keep the rest of the recording. Export a separate copy."]
+  ["trim-audio","Audio Trimmer","Media","Keep the part of a recording you want.","Preview your selection or type start and end times in seconds. Leave the end blank to keep the rest of the recording. Export a separate copy."],
+  ["ai-background-remover","AI Background Remover","Images","Cut out a person or object and save a transparent PNG.","The first cutout loads about 16 MB of software and model data. Your photo stays here in your browser. Check fine edges and hair before saving."],
+  ["upscale-image","Image Upscaler","Images","Enlarge an image to 2×, 3× or 4× its size.","Choose smooth scaling for photos or crisp blocks for pixel art. Enlarging adds pixels but cannot recover missing detail. Save as PNG."],
+  ["passport-photo","Passport Photo Maker","Images","Check a UK digital photo or make a pair of 35 × 45 mm prints.","Use a recent, unedited original. File checks cannot confirm identity, pose, lighting or acceptance. For digital applications leave the photo uncropped."],
+  ["remove-image-metadata","Remove Image Metadata","Images","Strip GPS location, camera data and hidden tags from a photo.","Save a new image from the visible pixels. The original stays intact. PNG keeps transparency. JPEG uses a white background and can lose some detail. Check for visible addresses or other clues before sharing."]
 );
 const limits = ["50KB", "100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
 const limitMB = v => parseInt(v) / (v.endsWith("KB") ? 1000 : 1);
@@ -173,9 +178,10 @@ const taskLinks = (entries,heading) => entries.length
   ? `<section class="shortcuts"><h2>${heading}</h2><div>${entries.map(([slug,name]) =>
       `<a href="/${slug}/">${name}</a>`).join("")}</div></section>` : "";
 const next = {
+  68:[27,4,9,71],69:[4,0,68,71],70:[4,0,9,71],71:[46,0,4,68],27:[68,9,4,45],
   64:[54,66,65,67],65:[54,53,64,56],66:[67,64,31,50],67:[66,31,50,64],54:[65,64,53,66],
   60:[23,61,1,26],61:[62,26,1,25],62:[61,24,23,63],63:[23,40,6,41],
-  0:[4,9,45,58],1:[6,12,13,25],4:[0,45,58,9],6:[1,12,13,41],9:[0,4,28,29],
+  0:[4,9,45,58],1:[6,12,13,25],4:[69,45,58,9],6:[1,12,13,41],9:[0,4,28,29],
   12:[1,6,13,25],14:[1,25,13,26],23:[60,63,40,24],24:[26,1,25,12],25:[6,1,14,41],
   26:[24,25,1,6],28:[9,0,4,29],29:[9,0,4,28],30:[48,49,58,57],39:[0,4,14,9],
   41:[42,14,6,1],42:[41,0,14,6],45:[4,0,46,58],48:[30,49,40,43],
@@ -198,6 +204,15 @@ copy("node_modules/pdf-lib/dist/pdf-lib.min.js", "pdf.js");
 for (const f of ["app.js", "style.css", "arrange.js"]) copy(f, f);
 copy("targets.js","targets.js");
 copy("media.js","media.js");
+for (const f of ["photos.js","ai-worker.js"]) copy(f,f);
+for (const f of ["ort.wasm.min.mjs","ort-wasm-simd-threaded.mjs","ort-wasm-simd-threaded.wasm"])
+  copy("node_modules/onnxruntime-web/dist/"+f,f);
+const modelUrl = "https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx";
+const model = process.env.UNFAFF_MODEL ? fs.readFileSync(process.env.UNFAFF_MODEL)
+  : execFileSync("curl",["-fsSL","--retry","2","--max-time","60",modelUrl],{maxBuffer:6000000});
+if (createHash("sha256").update(model).digest("hex") !== "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8")
+  throw Error("Unexpected U2NetP model");
+fs.writeFileSync("dist/u2netp.onnx",model);
 copy("media-worker.js","media-worker.js");
 copy("node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js","ffmpeg-core.js");
 const ffmpeg = fs.readFileSync("node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.wasm");
@@ -331,7 +346,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<div class="sponsor" aria-label="Advertisement" hidden></div><footer>Unfaff &nbsp; · &nbsp; v0.7.1 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}<div class="sponsor" aria-label="Advertisement" hidden></div><footer>Unfaff &nbsp; · &nbsp; v0.7.2 <a href="/licences.txt">Credits</a><button id="privacy">Privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them or use analytics or advertising cookies. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. Only tool IDs are saved. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -379,6 +394,13 @@ fs.appendFileSync(
   "\n\nHEIC decoder source · https://github.com/hoppergee/heic-to (1.6.7)\n\nQR Code Generator for JavaScript · Copyright (c) 2009 Kazuhiko Arase\n@tesseract.js-data/eng · Balearica and contributors\nMIT License\nPermission is hereby" +
     mit,
 );
+fs.appendFileSync("dist/licences.txt", `
+
+U-2-Net · Qin et al. · Apache-2.0 · https://github.com/xuebinqin/U-2-Net
+U2NetP ONNX via rembg · ${modelUrl}
+ONNX Runtime Web · Copyright (c) Microsoft Corporation · https://github.com/microsoft/onnxruntime
+MIT License
+Permission is hereby${mit}`);
 fs.appendFileSync("dist/licences.txt", "\n\nFFmpeg.wasm · @ffmpeg/core 0.12.10 · GPL-2.0-or-later\nBuild sources and linked library versions: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10\nFFmpeg sources: https://ffmpeg.org/download.html\n"+fs.readFileSync("COPYING-FFmpeg","utf8"));
 const landing = fs.readFileSync("dist/index.html", "utf8");
 const creative =
@@ -399,7 +421,7 @@ fs.writeFileSync("dist/creative/index.html", creative);
 
 
 publish(base,[
-  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 68 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
+  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 72 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
   ["creative","Creative Playground","Creative","Create memes, GIFs, collages and social images with eight free tools. Start with a sample or use your own picture.","",-2,true],
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);

@@ -1050,3 +1050,13 @@ button:disabled { opacity: .5; cursor: default; transform: none; }
   .mediaWork #drop { padding: 14px; }
   .mediaWork .mediaFields label { font-size: 14px; }
 }
+
+.photoWork #list:not(:empty) { display:grid; gap:6px; justify-items:center; margin-top:14px; overflow-wrap:anywhere; }
+.photoWork canvas { max-width:100%; max-height:300px; border-radius:10px; background:repeating-conic-gradient(#e4e4e4 0 25%, white 0 50%) 0/20px 20px; }
+.photoWork #controls:has(#go) { position:static; }
+.photoWork .photoFields { display:flex; flex-wrap:wrap; gap:12px; width:100%; }
+.photoWork #controls label { display:grid; flex:1 1 150px; min-width:0; gap:5px; }
+.photoWork #controls select { width:100%; margin:0; min-width:0; }
+.photoWork .photoInfo { width:100%; display:grid; gap:8px; font-size:16px; }
+.photoInfo p { margin:0; }
+.photoInfo:empty { display:none; }

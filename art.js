@@ -162,7 +162,8 @@ const images = [
   monitor,
 ];
 export function art(i) {
-  if (i >= 64) {
+  if (i >= 68) images[i] = photo + g("translate(35 30) scale(.62)",tag(["AI","4x","ID","GPS"][i-68],yellow));
+  if (i >= 64 && i < 68) {
     const film = box(-56,-39,112,78,lilac,10) + box(-45,-28,90,56,paper,6)
       + p("M-10 -17L19 0L-10 17Z",red);
     const sound = box(-55,-39,110,78,mint,12) +
