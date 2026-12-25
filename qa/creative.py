@@ -122,6 +122,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
     p.click("text=Recent")
     assert p.locator(".card:visible").count() >= 8
     p.set_input_files("#file", folder / "red.png")
+    p.click("#suggest summary")
     p.click('#suggest button:text-is("Meme Factory")')
     p.wait_for_function("document.querySelector('.output')?.width===400")
     print(errors, flush=True)

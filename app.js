@@ -1,3 +1,4 @@
+import { smartDrop } from "./smart.js";
 import { photoEditor } from "./photos.js";
 import { mediaEditor, mediaKind } from "./media.js";
 import { arranger } from "./arrange.js";
@@ -113,12 +114,15 @@ if (i === -2) {
     tabs = all("nav button");
   search(input, tabs, tools, all(".card"), historyList);
 } else setup();
-async function openTool(n, batch) {
-  const link = "/" + tools[n][0] + "/";
+let opening = 0;
+async function openTool(n, batch, slug = tools[n][0], preset) {
+  const request = ++opening;
+  const link = "/" + slug + "/";
   try {
     const res = await fetch(link);
     if (!res.ok) throw Error();
     const doc = new DOMParser().parseFromString(await res.text(), "text/html");
+    if (request !== opening) return;
     history.pushState({}, "", link);
     document.title = doc.title;
     const metadata = 'link[rel=canonical],meta[name=description],meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"]';
@@ -135,7 +139,7 @@ async function openTool(n, batch) {
     urls.forEach((u) => URL.revokeObjectURL(u));
     urls = [];
     document.body.dataset.limit = doc.body.dataset.limit;
-    document.body.dataset.task = doc.body.dataset.task;
+    document.body.dataset.task = preset ?? doc.body.dataset.task;
     $("main").replaceWith(doc.querySelector("main"));
     i = n;
     document.body.dataset.i = n;
@@ -145,7 +149,10 @@ async function openTool(n, batch) {
     receive(batch);
     scrollTo(0, 0);
   } catch {
-    location.href = link;
+    if (request !== opening) return;
+    const failure = $("#suggest .dropNote");
+    if (failure) failure.textContent = "Couldn’t open that fix. Your file is still here. Try again.";
+    else location.href = link;
   }
 }
 function receive(batch, append = false) {
@@ -158,16 +165,7 @@ function receive(batch, append = false) {
   }
   if (i === -1) {
     const panel = $("#suggest");
-    panel.hidden = false;
-    panel.replaceChildren();
-    add(
-      panel,
-      "b",
-      (batch.length === 1 ? batch[0].name : batch.length + " files") +
-        " · " +
-        size(batch.reduce((a, b) => a + b.size, 0)) +
-        " — Choose a fix",
-    );
+    opening++;
     let choices = [];
     if (batch.every(isPhoto))
       choices =
@@ -208,13 +206,7 @@ function receive(batch, append = false) {
     if (batch.length === 1 && isWord(batch[0])) choices = [60];
     if (batch.length === 1 && isHeic(batch[0])) choices = [39];
     if (batch.length === 1 && isZip(batch[0])) choices = [15];
-    for (const n of [...choices, 2, 16])
-      add(panel, "button", tools[n][1], () => openTool(n, batch));
-    add(panel, "button", "Clear", () => {
-      panel.replaceChildren();
-      panel.hidden = true;
-    });
-    panel.scrollIntoView({ block: "nearest" });
+    smartDrop(panel, batch, choices, {add, tools, size, openTool, cancel:()=>opening++});
     return;
   }
   clear();

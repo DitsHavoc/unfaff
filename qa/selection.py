@@ -30,7 +30,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
 
     p.goto(root)
     p.set_input_files("#file", photo)
-    p.click("#suggest button")
+    p.click("#suggest .dropFixes button")
     source = original()
     for value in ["0.1", "0.2", "0.5", "1", "2", "5"]:
         choice = p.locator(f'.limits [data-value="{value}"]')

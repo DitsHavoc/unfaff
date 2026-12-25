@@ -1060,3 +1060,17 @@ button:disabled { opacity: .5; cursor: default; transform: none; }
 .photoWork .photoInfo { width:100%; display:grid; gap:8px; font-size:16px; }
 .photoInfo p { margin:0; }
 .photoInfo:empty { display:none; }
+
+#suggest .dropNote { font-size:16px; }
+.dropFixes,.dropFooter,.dropFooter details[open] div { display:flex; flex-wrap:wrap; gap:10px; width:100%; }
+.dropFixes button:first-child { background:var(--sun); }
+.dropFooter { border-top:1px solid #201e2044; padding-top:10px; align-items:baseline; }
+.dropFooter details { flex:1; min-width:0; }
+.dropFooter summary { cursor:pointer; font-weight:850; padding:8px 0; }
+.dropFooter .dropClear { margin-left:auto; padding:7px 15px; }
+#suggest button { font-size:16px; padding:9px 13px; }
+@media(max-width:540px){
+  #suggest button { font-size:14px; padding:9px; }
+  #suggest .dropFixes button { flex:1 1 120px; }
+  .dropFooter details[open] { flex-basis:100%; }
+}

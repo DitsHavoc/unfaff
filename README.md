@@ -104,3 +104,11 @@ Use python qa/media.py with FFmpeg and FFprobe installed. The fixtures use a tes
 - Remove Image Metadata re-encodes the visible pixels as a newly named PNG or JPEG. Check for visible sensitive information.
 
 The build uses curl to fetch the pinned model and verifies its SHA-256. For an offline build set UNFAFF_MODEL to the path of the matching u2netp.onnx. Run python qa/photos.py with a local server on port 8077 alongside the existing eleven suites. The search fixture now has 105 first-place matches, 14 partial and 81 missing.
+
+## v0.8a (0.8.0) — Smart Drop
+
+The homepage checks files locally and passes the original selection directly to the chosen tool. Image suggestions depend on dimensions, orientation, byte size and batch count. The optional metadata hint only checks common markers in the first 128 KiB. Absence of the hint does not mean a file is free of metadata.
+
+Single PDFs up to 15 MB get a local page count and encryption check when readable. Larger documents keep manual options. Other formats use file type, size and batch rules. Clear or replace the selection to discard pending recommendations. No files are persisted across a reload.
+
+Run python qa/smart.py alongside the 12 existing suites. It covers the 500 KB export, email preset, social canvas pixels, protected and multi-page documents, batches and drag-and-drop.

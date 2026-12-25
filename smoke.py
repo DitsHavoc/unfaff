@@ -34,7 +34,7 @@ with sync_playwright() as w:
         print(i, flush=True)
         if not i:
             p.set_input_files("#file", photo)
-            p.click("#suggest button")
+            p.click("#suggest .dropFixes button")
             p.wait_for_selector("#go")
         else:
             p.goto(url)
