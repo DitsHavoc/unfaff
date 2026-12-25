@@ -56,6 +56,7 @@ const names = {
 };
 export function publish(base, pages) {
   const token = process.env.GOOGLE_SITE_VERIFICATION?.trim();
+  const owners = new Set(["ewlpsl-_fiXYwtuGDz4oTTSWJ4Mirgb9E0YgeO6P4u0", token].filter(Boolean));
   const endpoint = process.env.UNFAFF_COUNTS_URL;
   let counters = "";
   if (endpoint) {
@@ -98,7 +99,7 @@ export function publish(base, pages) {
 <meta name="twitter:title" content="${esc(fullTitle)}">
 <meta name="twitter:description" content="${esc(summary)}">
 <meta name="twitter:image" content="${base}/${image}">
-${!path && token ? '<meta name="google-site-verification" content="'+token+'">' : ""}
+${!path ? [...owners].map(value => '<meta name="google-site-verification" content="'+value+'" />').join("\n") : ""}
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<","\\u003c")}</script>`;
     const html = fs.readFileSync(filename,"utf8")
       .replace(/<meta name="description"[^>]*>|<link rel="canonical"[^>]*>/g,"")
