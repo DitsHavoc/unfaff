@@ -75,18 +75,18 @@
 #Excel
 - how to find mean in excel
 - how to freeze top row in excel
-- how to remove duplicates in excel
+73 how to remove duplicates in excel
 - how to wrap text in excel
-- how to combine two columns in excel
-- how to split a column in excel
-- how to stop excel removing leading zeros
-- how to open a csv in excel
+75 how to combine two columns in excel
+76 how to split a column in excel
+80? how to stop excel removing leading zeros
+80 how to open a csv in excel
 - how to print excel on one page
-- how to calculate a percentage in excel
+82? how to calculate a percentage in excel
 - vlookup formula
 - xlookup
 - strip characters excel
-- how to find duplicates in excel
+74 how to find duplicates in excel
 - how to make a drop down list in excel
 #Email & accounts
 - how to unsend email outlook
@@ -100,7 +100,7 @@
 - how to recover a deleted email
 - how to block an email address
 - how to attach a file to an email
-- how to email a large video
+64? how to email a large video
 - how to share a folder in onedrive
 - how to free up gmail storage
 - forgot password

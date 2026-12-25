@@ -1,6 +1,6 @@
 # Unfaff
 
-73 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
+83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
 ## Development
 
@@ -175,3 +175,11 @@ Image Crusher, Resize Image and Convert Image save their last valid size or form
 The /offline/ page offers installation instructions, an install prompt where supported and an optional download for 12 tools. The build hashes the public asset list into a cache name. The offline worker uses the network first and falls back to saved assets, redirecting unsupported offline navigations to the offline catalogue. It never caches visitor files, ad resources or generated outputs. PDF rendering uses the PDF.js compatibility build for browsers without Uint8Array.toHex.
 
 Run qa/launch.py on localhost to exercise offline use, sharing, preferences and cache removal. Run qa/selection.py for reset and handoff, qa/banner.py for consent and qa/discovery.py for sitemap and metadata. Full QA additionally needs ffmpeg, ffprobe, python-docx, openpyxl and pillow-heif.
+
+## v1.1 search and v1.2 spreadsheets
+
+83 tools and 120 sitemap URLs. The homepage recognises requests for application photos, attachments, PDF limits, image conversion and device troubleshooting. Relevant guide links appear above tool matches. Enter opens the highlighted guide when present. The original 200-request audit now has 110 full, 17 partial and 73 missing. qa/intents.py separately checks the 100 requests in qa/phrases.txt with three phrasings each, plus Enter navigation. They test routing and do not measure demand.
+
+Spreadsheets use tool IDs 73–82. Drop a CSV or an XLSX on the homepage to choose a fix, or two files to compare. A dedicated worker loads local copies of ExcelJS and Papa Parse on demand. It creates a new XLSX from the selected sheet’s values, including hidden rows and columns. The source is unchanged. CSV imports use UTF-8 text fields. Keep the original for other sheets, formatting, formulas, charts and workbook features. Formulas need saved results. The comparison is positional and compares displayed text, not formatting. Blank keys are ignored when looking for duplicates. The percentage tool accepts decimal numbers and percentages and leaves invalid calculations blank.
+
+Limits per file are 10 MB, 30,000 rows, 256 columns and 150,000 cells per selected sheet. Spreadsheet tools require an internet connection to load the software. qa/tables.py verifies all ten exported workbooks with openpyxl, switching sheets and tools, preserved leading zeroes and literal formula-like CSV strings.

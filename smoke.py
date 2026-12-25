@@ -15,11 +15,11 @@ with sync_playwright() as w:
     p.set_default_timeout(4000)
     p.goto(root)
     urls = p.locator(".card").evaluate_all("(a)=>a.map(x=>x.href)")
-    assert len(urls) == 73
+    assert len(urls) == 83
     p.click("nav button:nth-child(2)")
     assert p.locator(".card:visible").count() == 21
     p.fill("input[type=search]", "merge")
-    assert p.locator(".card:visible").count() == 1
+    assert p.locator(".card:visible").evaluate_all("els=>els.map(el=>el.pathname)") == ["/merge-pdf/","/combine-columns/"]
     photo = tmp.name + "/test.png"
     pdf = tmp.name + "/test.pdf"
     z = tmp.name + "/test.zip"

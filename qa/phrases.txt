@@ -1,0 +1,100 @@
+73 remove repeated rows
+73 remove duplicate rows in excel
+73 delete duplicate entries from a spreadsheet
+73 clean up duplicates in an xlsx
+73 dedupe a csv
+73 remove duplicate emails in a column
+74 highlight duplicates in Excel
+74 find duplicated values in a spreadsheet
+74 find duplicate rows
+74 find repeated names in a column
+74 mark duplicates in a csv
+74 highlight repeated rows
+75 combine first and last names
+75 join columns
+75 merge two columns in excel
+75 concatenate excel columns
+75 join names in a spreadsheet
+75 combine columns in a csv
+76 split full names
+76 split first and last names
+76 separate names in excel
+76 split a text column
+76 split an Excel column into two
+76 text to columns in Excel
+77 remove blank rows
+77 remove empty rows from an excel sheet
+77 delete all blank rows in excel
+77 delete empty rows in csv
+77 get rid of empty rows
+77 remove blank spreadsheet rows
+78 fix dates in excel
+78 standardize dates
+78 standardise mixed dates
+78 format dates in a spreadsheet
+78 convert inconsistent dates in a column
+78 fix date format in csv
+79 clean extra spaces in excel
+79 remove spaces in a spreadsheet
+79 trim text in a column
+79 trim Excel cells
+79 clean up spaces in CSV
+79 trim column values
+80 convert CSV to XLSX
+80 turn a csv into an Excel file
+80 open CSV
+80 keep leading zeroes in Excel
+80 save csv as Excel
+80 change CSV to Excel
+81 compare two workbooks
+81 find differences between spreadsheets
+81 compare two excel files
+81 compare xlsx files
+81 see changes in a spreadsheet
+81 compare csv files
+82 calculate percentage change
+82 calculate percent increase in excel
+82 find percentage decrease between columns
+82 calculate percentage difference
+82 percentage increase
+82 calculate percentage change in a spreadsheet
+64 how to email a large video
+2 email large files
+4 photo for job application
+25 make pdf under 1mb
+31 why is my microphone not working
+14 how to convert a picture to a pdf
+14 combine pictures into a PDF
+14 turn my photo into a PDF
+14 make a PDF from an image
+14 convert images to a PDF
+42 PDF to picture
+42 convert PDF to an image
+39 convert iphone photos to jpeg
+39 change an iPhone picture to JPG
+4 resize image for job application
+4 make my photo fit an application form
+2 attach large files to email
+64 video too big to email
+64 shrink video for email
+2 send a huge email attachment
+25 PDF too big to upload
+25 shrink PDF below 1 MB
+25 compress pdf to 500kb
+25 reduce PDF to 2 MB
+32 why is my webcam not working
+32 my camera is not detected
+33 my mouse is not working
+33 check if my mouse is broken
+3 test my keyboard
+3 why are my keys not working
+31 check microphone sound
+31 my mic is silent
+0 compress photo to 100 KB
+0 make jpg smaller
+4 resize an image
+9 convert webp to png
+72 scan a document
+72 document scanner
+68 remove background
+1 combine two pdfs

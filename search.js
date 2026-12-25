@@ -74,6 +74,16 @@ const aliases = [
   "passport photo maker uk digital id print size check",
   "remove location data from photo metadata image gps exif privacy strip hidden camera tags",
   "scan scanner document documents phone mobile camera paper paperwork receipt scan to pdf photos straighten perspective shadows",
+  "delete remove duplicates dedupe repeated entries rows excel spreadsheet csv xlsx",
+  "find duplicate cells highlight repeated values excel spreadsheet csv xlsx",
+  "join concatenate merge combine columns excel spreadsheet csv xlsx",
+  "split column names text columns separate excel spreadsheet csv xlsx",
+  "remove delete empty blank rows excel spreadsheet csv xlsx",
+  "fix standardize standardise format inconsistent dates excel spreadsheet csv xlsx",
+  "trim extra spaces clean whitespace excel spreadsheet csv xlsx",
+  "convert csv to xlsx excel open spreadsheet leading zeros zeroes",
+  "compare spreadsheets workbooks sheets excel files changes differences csv xlsx",
+  "calculate percentage change difference increase decrease excel spreadsheet csv xlsx",
 ];
 function words(s) {
   return s
@@ -131,6 +141,42 @@ function close(a, b) {
       a.slice(n + 2) === b.slice(n + 2))
   );
 }
+// Match a requested outcome before scoring individual words.
+function problem(text){
+  const q=text.toLowerCase().replace(/[^a-z0-9%]+/g," ").trim();
+  const has=re=>re.test(q);
+  const email=has(/e ?mail|attachment/);
+  const photo=has(/\b(photo|image|picture|pic|jpg|jpeg|png)s?\b/);
+  const pdf=has(/\bpdfs?\b/);
+  if(photo && has(/job|application|cv photo/) && !pdf) return [4,"job-application-photo","Resize a job application photo"];
+  if(email && has(/video|movie|mp4/) && !has(/whatsapp|whats app/)) return [64,"email-large-files","Send large files by email"];
+  if(email && has(/large|big|huge|limit|smaller|shrink|reduce|compress/) && !photo && !pdf)
+    return [2,"email-large-files","Send large files by email"];
+  if(pdf && !photo && !has(/merge|combine|split/) && has(/\d+\s*(kb|mb)\b|too (big|large)|size limit/))
+    return has(/\b1\s*mb\b/)?[25,"pdf-under-1mb","Get a PDF under 1 MB"]:[25];
+  if(photo && pdf && !has(/a4/)) {
+    if(has(/pdf (into|to|as) (a |an )?(pic|photo|image)|(?:photo|image|picture) from (a )?pdf/))return [42];
+    if(has(/(into|to|as|one|a) pdf|pdf from|create pdf|photos pdf|picture pdf/))return [14];
+  }
+  if(photo && has(/iphone/) && has(/jpe?g/)) return [39,"iphone-photo-to-jpg","Turn an iPhone photo into JPG"];
+  if(has(/working|detect|broken|check|test|hear|see|recognis|recogniz|silent|sound/)){
+    if(has(/\bmic\b|microphone/)) return [31];
+    if(has(/webcam|camera/)) return [32];
+    if(has(/keyboard|keys/)) return [3];
+    if(has(/mouse/)) return [33];
+  }
+  if(!pdf && has(/excel|xlsx|csv|sheet|column|\brows?\b|duplicates?|dedupe|names|dates|percent|%|workbooks?/)){
+    if(has(/duplicat|dedup|repeated/)&&!has(/files|photos|lines/)) return [has(/remove|delete|dedup|clean|drop/)?73:74];
+    if(has(/join|combine|concatenat|merge/)&&has(/column|name/)) return [75];
+    if(has(/split|separate|text to columns/)&&has(/column|names?|text/)) return [76];
+    if(has(/blank|empty/)&&has(/row|line/)) return [77];
+    if(has(/dates?\b/)&&has(/fix|inconsistent|change|convert|format|standard|mixed/)) return [78];
+    if(has(/space|trim/)) return [79];
+    if(has(/compare|diff|changes/) && !has(/percent/) && has(/excel|xlsx|csv|sheet|workbook/)) return [81];
+    if(has(/percent|%/)) return [82];
+    if(has(/leading zero|csv/) && !has(/excel to csv|xlsx to csv|csv to (json|xml|tsv)|merge|split|join|json|xml/)) return [80];
+  }
+}
 export function search(input, tabs, tools, cards, history) {
   const index = tools.map(([url, name, cat, desc, help], n) => [
     words(name + " " + url),
@@ -167,19 +213,30 @@ export function search(input, tabs, tools, cards, history) {
     if (conversion && videos.includes(source) && target === "gif") preferred = 54;
     if (conversion && [...audio,...videos].includes(source) &&
         ["mp3","wav","m4a","flac"].includes(target)) preferred = 66;
+    const suggestion=(!conversion || ["heic-jpg","heif-jpg","excel-excel","xlsx-xlsx"].includes(conversion)) && problem(input.value);
+    if(suggestion) preferred=suggestion[0];
+    const guide=document.querySelector("#guideMatch");
+    guide.replaceChildren();
+    guide.hidden=!suggestion?.[1];
+    if(!guide.hidden){
+      const a=document.createElement("a");
+      a.href="/"+suggestion[1]+"/";
+      a.textContent="Guide · "+suggestion[2]+" →";
+      guide.append(a);
+    }
     const unsupported = conversion && preferred === undefined && source !== target;
-    const direct = unsupported ? null :
+    const direct = unsupported || suggestion ? null :
       conversion ? targets.find(([, slug]) => slug === source+"-to-"+target)
         : intent(input.value);
     const limit = query.find(w => /^(50kb|100kb|200kb|500kb|[125]mb)$/.test(w));
     const sized = limit && !query.some(q=>["pdf",...audio,...videos].includes(q)) && /image|photo|picture|jpg|jpeg|png|compress|reduce|shrink/i.test(input.value);
     if (direct) preferred = direct[0];
-    else if (sized && !conversion) preferred = 0;
+    else if (sized && !conversion && !suggestion) preferred = 0;
     const passwordTask = !conversion && query.includes("pdf") &&
       query.some(t=>["lock","unlock","protect","encrypt","decrypt","password"].includes(t)) &&
       !query.some(t=>["forgot","forgotten","recover","lost","without","crack"].includes(t));
     if (passwordTask) preferred = query.some(t=>["unlock","remove","decrypt"].includes(t)) ? 62 : 61;
-    const terms = passwordTask || direct || (sized && preferred === 0) ? [] : preferred === undefined ? query : query.filter(q =>
+    const terms = suggestion || passwordTask || direct || (sized && preferred === 0) ? [] : preferred === undefined ? query : query.filter(q =>
       !["change", "turn", "convert", "save", "as", "file", "files", "export", "converter"].includes(q)
     );
     cards.forEach((el, n) => {
@@ -224,7 +281,7 @@ export function search(input, tabs, tools, cards, history) {
       const heading = el.querySelector("strong");
       if (heading.textContent !== label) heading.textContent = label;
       const detail = el.querySelector("small");
-      const description = direct?.[0] === n ? direct[3] : tools[n][3];
+      const description = suggestion?.[1]==="email-large-files" && n===2 ? "Bundle several files into a ZIP. For large attachments, start with the guide above." : direct?.[0] === n ? direct[3] : tools[n][3];
       if (detail.textContent !== description) detail.textContent = description;
       el.href = "/" + tools[n][0] + "/";
       if (n === 9)
@@ -264,6 +321,10 @@ export function search(input, tabs, tools, cards, history) {
     filter();
   };
   input.onkeydown = (e) => {
+    if(e.key==="Enter" && document.querySelector("#guideMatch a")){
+      document.querySelector("#guideMatch a").click();
+      return;
+    }
     if (e.key === "Enter" && input.value.trim())
       cards
         .filter((el) => !el.hidden)

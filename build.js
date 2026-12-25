@@ -165,6 +165,20 @@ tools.push(...additions, ...release3, ...playground,
   ["remove-image-metadata","Remove Image Metadata","Images","Strip GPS location, camera data and hidden tags from a photo.","Save a new image from the visible pixels. The original stays intact. PNG keeps transparency. JPEG uses a white background and can lose some detail. Check for visible addresses or other clues before sharing."],
   ["scan-document","Document Scanner","PDFs","Photograph paperwork, straighten the pages and save one PDF.","Place each sheet on a darker surface. Check the four corners and preview the result before saving. Clean reduces shadows. Use Original for photos and stamps. Scans are images without searchable text."],
 );
+const spreadsheetTools = [
+  ["remove-duplicate-rows","Remove duplicate rows","Keep the first match in a column or across the whole row.","Empty keys are ignored. Check the count before saving."],
+  ["highlight-duplicates","Highlight duplicates","Mark every matching row in an Excel or CSV file.","Choose a column or match whole rows. All occurrences are highlighted in yellow."],
+  ["combine-columns","Combine columns","Join two columns with a space, comma or your own separator.","A new column holds the result. The originals stay alongside it."],
+  ["split-column","Split a column","Split names or separate a list into columns.","For names, split at the first space and check multi-part names. The original column stays in place."],
+  ["remove-blank-rows","Remove blank rows","Delete empty rows without losing zeroes or partially filled rows.","Rows containing just spaces also count as blank."],
+  ["standardise-dates","Standardise dates","Turn mixed dates into consistent Excel dates.","Choose day or month first for ambiguous dates. Four-digit years only. Unrecognised dates are left unchanged."],
+  ["clean-spaces","Clean extra spaces","Trim cell edges and tidy repeated spaces.","Choose one column or all text cells. Numbers are left alone."],
+  ["csv-to-excel","CSV to Excel","Open a CSV in Excel with leading zeroes intact.","CSV fields are stored as text to protect codes, long IDs and dates. Choose a delimiter if needed."],
+  ["compare-spreadsheets","Compare spreadsheets","Find differences between two sheets, cell by cell.","The report compares the same cell addresses, including headings. Line up rows first."],
+  ["percentage-change","Percentage change","Calculate the increase or decrease between two columns.","The new column uses (new − old) divided by old. Blank, invalid or zero starting amounts leave an empty result."],
+];
+for(const [slug,title,desc,tip] of spreadsheetTools)
+  tools.push([slug,title,"Spreadsheets",desc,tip+" Saves a new XLSX with values from the selected sheet only. Formatting, formulas, macros and other sheets are not copied."]);
 const limits = ["50KB", "100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
 const limitMB = v => parseInt(v) / (v.endsWith("KB") ? 1000 : 1);
 const presets = limits.map((v) => [
@@ -250,6 +264,10 @@ fs.cpSync("node_modules/pdfjs-dist/standard_fonts", "dist/fonts", {
 fs.cpSync("node_modules/pdfjs-dist/cmaps", "dist/cmaps", { recursive: true });
 fs.cpSync("node_modules/pdfjs-dist/wasm", "dist/wasm", { recursive: true });
 fs.writeFileSync("dist/sample.bin", randomBytes(4 * 1024 * 1024));
+copy("tables.js","tables.js");
+copy("table-worker.js","table-worker.js");
+copy("node_modules/exceljs/dist/exceljs.min.js","exceljs.min.js");
+copy("node_modules/papaparse/papaparse.min.js","papaparse.min.js");
 const extras=extraPages(tools);
 const standardLinks='<a href="/guides/">Guides</a><a href="/offline/">Install &amp; offline</a><a href="/contact/">Feedback &amp; bugs</a>';
 const share='<button type="button" data-share>Share link</button>';
@@ -306,7 +324,7 @@ const cards = tools.map(
     `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
 );
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
-const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll check it on your device and suggest a fix.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><details id="jobs"><summary>Just fix it · 6 ready-made workflows</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; offline ↓</a></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll check it on your device and suggest a fix.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><details id="jobs"><summary>Just fix it · 6 ready-made workflows</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; offline ↓</a></div><div id="guideMatch" hidden></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const task = targets[route-tools.length-presets.length];
   const i = task ? task[0] : route >= tools.length ? 0 : route;
@@ -347,6 +365,7 @@ for (let route = -1; route < routes.length; route++) {
     "",
     "Drop a file to find free tools for images, PDFs, ZIPs and more. Files stay on your device.",
   ];
+  if(i>=73) next[i]=[73,74,75,76,77,78,79,80,81,82].filter(j=>j!==i).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,4);
   const related = (next[i] || tools.map((_,j)=>j)
     .filter(j=>i!==j && tools[j][2]===cat).slice(0,4)).map(j=>cards[j]);
   const siblings = specific.filter((r,n) => targets[n][0] === i && url !== r[0]);
@@ -361,7 +380,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Unfaff &nbsp; · &nbsp; v1.0.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Unfaff &nbsp; · &nbsp; v1.2.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -420,6 +439,8 @@ ONNX Runtime Web · Copyright (c) Microsoft Corporation · https://github.com/mi
 MIT License
 Permission is hereby${mit}`);
 fs.appendFileSync("dist/licences.txt", "\n\nFFmpeg.wasm · @ffmpeg/core 0.12.10 · GPL-2.0-or-later\nBuild sources and linked library versions: https://github.com/ffmpegwasm/ffmpeg.wasm/tree/v0.12.10\nFFmpeg sources: https://ffmpeg.org/download.html\n"+fs.readFileSync("COPYING-FFmpeg","utf8"));
+for(const name of ["exceljs","papaparse"])
+  fs.appendFileSync("dist/licences.txt","\n"+name+"\n"+fs.readFileSync("node_modules/"+name+"/LICENSE","utf8"));
 const landing = fs.readFileSync("dist/index.html", "utf8");
 const creative =
   landing
@@ -471,7 +492,7 @@ info.forEach(([path,title],n)=>{
 });
 publish(base,[
   ...info,
-  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 73 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
+  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 83 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
   ["creative","Creative Playground","Creative","Create memes, GIFs, collages and social images with eight free tools. Start with a sample or use your own picture.","",-2,true],
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);
@@ -479,7 +500,7 @@ publish(base,[
 const offlinePaths=[
   "/offline/", ...offlineIds.map(id=>"/"+tools[id][0]+"/"), ...presets.map(row=>"/"+row[0]+"/"),
   ...("style.css creative.css fredoka.woff2 nunito.woff2 icon.svg site.webmanifest app-192.png app-512.png "+
-    "app.js return.js scan.js workflows.js smart.js photos.js media.js arrange.js search.js targets.js studio.js features.js documents.js zip.js compare.js").split(" ").map(f=>"/"+f)
+    "app.js return.js tables.js scan.js workflows.js smart.js photos.js media.js arrange.js search.js targets.js studio.js features.js documents.js zip.js compare.js").split(" ").map(f=>"/"+f)
 ];
 const version=createHash("sha256");
 for(const path of offlinePaths) version.update(path).update(fs.readFileSync("dist"+path+(path.endsWith("/")?"index.html":"")));

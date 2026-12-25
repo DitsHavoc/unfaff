@@ -1195,3 +1195,25 @@ footer { flex-wrap:wrap; gap:12px; }
 .guideCards a svg { width:100%; height:auto; }
 .guideCards span { grid-column:1/-1; }
 .guideCards b { text-wrap:balance; margin:0; }
+#guideMatch a { display:block; padding:14px 16px; background:#cbf3df; border:var(--line); border-radius:14px; font-weight:850; margin:12px 0; }
+.tableTool #list { margin-top:14px; }
+.tableOptions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; width:100%; }
+.tableOptions > * { flex:1 1 190px; min-width:0; overflow-wrap:anywhere; }
+.tableOptions :is(select,input:not([type=checkbox])) { display:block; width:100%; margin:5px 0 0!important; }
+.tableOptions input[type=checkbox] { width:18px; height:18px; vertical-align:middle; margin:0 8px 0 0!important; }
+.tableTool #controls { position:static; }
+.tableOutput { min-width:0; width:100%; }
+.tableOutput p { margin:10px 0; font-size:15px; }
+.tableScroll { overflow:auto; border:var(--line); border-radius:12px; }
+.tableScroll table { width:100%; border-collapse:collapse; font-size:15px; }
+.tableScroll :is(td,th) { padding:8px 12px; white-space:pre; text-align:left; border:1px solid #ddded7; }
+.tableScroll th { background:#96efbc; }
+.duplicate { background:var(--sun); }
+.tableOutput details { margin-top:18px; }
+.tableOutput details button,.separators button { margin:4px; font-size:15px; padding:8px; }
+.tableTool .makeTable { background:var(--ink); color:white; }
+.tableOptions > div > strong { display:block; margin-bottom:6px; }
+.tableOptions > div > label { font-size:15px; }
+.tableTool #drop.loaded { display:block; }
+.tableTool #drop.loaded .localNote { display:none; }
+.tableTool #controls > .tableOptions { flex:1 1 100%; }

@@ -1,3 +1,4 @@
+import { tableTool } from "./tables.js";
 import { scanner } from "./scan.js";
 import { workflows } from "./workflows.js";
 import { smartDrop } from "./smart.js";
@@ -227,6 +228,8 @@ function receive(batch, append = false) {
     if (batch.length === 1 && isWord(batch[0])) choices = [60];
     if (batch.length === 1 && isHeic(batch[0])) choices = [39];
     if (batch.length === 1 && isZip(batch[0])) choices = [15];
+    if(batch.every(f=>/\.(xlsx|csv)$/i.test(f.name)) && batch.length<=2)
+      choices=batch.length===2?[81]:[...(/\.csv$/i.test(batch[0].name)?[80]:[]),73,74,75,76,77,78,79,81,82];
     smartDrop(panel, batch, choices, {add, tools, size, openTool, jobs, cancel:()=>opening++});
     return;
   }
@@ -630,6 +633,10 @@ function save(blob, name, label = name) {
   }
 }
 function setup() {
+  if(i>=73){
+    creator=tableTool(i,{add,say,clear,save,openTool,tools});
+    return;
+  }
   if (i === 72) {
     creator = scanner({add,clear,save,say,encode,openTool});
     return;
