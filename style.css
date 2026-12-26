@@ -886,7 +886,7 @@ button:disabled { opacity: .5; cursor: default; transform: none; }
   background: #eae8df;
   --cut: 50%;
 }
-.splitView img, .splitView input {
+.splitPane, .splitView input {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -894,7 +894,13 @@ button:disabled { opacity: .5; cursor: default; transform: none; }
   margin: 0;
   padding: 0;
 }
-.splitView img + img { clip-path: inset(0 0 0 var(--cut)); }
+.splitPane:first-child { clip-path: inset(0 calc(100% - var(--cut)) 0 0); }
+.splitPane + .splitPane { clip-path: inset(0 0 0 var(--cut)); }
+.splitPane img { width:100%; height:100%; display:block; object-fit:contain; background:white; }
+.closer .splitPane img { transform:scale(2); }
+.splitView.squareFit { aspect-ratio:1;max-width:350px; }
+.splitView { aspect-ratio:4/3; max-height:350px; min-height:125px; }
+.splitView input { touch-action:pan-y; }
 .splitView:after {
   content: "";
   position: absolute;
@@ -1279,13 +1285,35 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 .quickPhoto form{margin-top:20px;align-items:end}
 .quickPhoto label{display:grid;gap:6px;min-width:0}
 .quickPhoto input{width:100%;min-width:0;font-size:1.1rem}
-.quickResult img{max-width:100%;width:200px;max-height:210px;object-fit:contain;background:white;border:2px solid;border-radius:14px}
+.quickResult>img{max-width:100%;width:200px;max-height:210px;object-fit:contain;background:white;border:2px solid;border-radius:14px}
 .quickResult>div{display:grid;gap:12px;flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
 .quickResult .download{display:block;text-align:center;padding:14px;font-size:1.25rem}
 @media(max-width:810px){.quickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){
   .quickGrid{grid-template-columns:1fr;gap:10px}
   #suggest .quickGrid button{padding:9px 12px;gap:2px}
-  .quickResult img{width:100%;max-height:145px}
+  .quickResult>img{width:100%;max-height:145px}
 }
 #suggest .dropNote:empty{display:none}
+
+/* Original and actual output share a frame, including at 2× magnification. */
+.photoCheck,.quickResult>.photoCheck{min-width:0;display:block;flex:2 1 420px;text-align:center}
+.photoCheck small{display:block;max-width:none;margin:0;line-height:1.35;font-size:1rem}
+.splitButtons{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:0 auto 8px}
+#suggest .splitButtons button,#compare .splitButtons button{font-size:1rem;min-height:44px;padding:6px 10px;border-radius:12px}
+.splitButtons [aria-pressed=true]{color:white;background:var(--ink)}
+.photoDetail:not(:empty){display:grid;gap:4px;background:#fffdf5;padding:10px;border:1px solid;border-radius:13px;margin:10px 0}
+.resolution{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.resolution span{width:80px;height:12px;border:2px solid;border-radius:8px;background:linear-gradient(to right,#419964 var(--retained),#eee9db var(--retained))}
+.quickPhoto>button{display:inline-flex;margin-right:6px}
+.quickPhoto>button[hidden]{display:none}
+@media(max-width:540px){
+  .splitView{max-height:230px}
+  .splitView.squareFit{max-width:230px}
+  .splitButtons{display:grid;grid-template-columns:1fr 1fr}
+  #compare{padding:9px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .miniButton.cheer .wink{transform-box:fill-box;transform-origin:center;animation:happyBlink .52s ease-out}
+  @keyframes happyBlink{40%,64%{transform:scaleY(.08)}}
+}

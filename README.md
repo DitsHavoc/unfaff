@@ -195,3 +195,9 @@ Run `python qa/guide.py` against the local build on port 8077. The test covers k
 Choose one supported photo on the homepage to see six actions. Just fix it uses a 2 MB target, email uses 1 MB and forms accept common limits or a custom limit in KB. Files already within the chosen limit stay byte-for-byte unchanged, including any metadata. Make it smaller targets half the input size and leaves tiny files under 2 KB alone. Re-encoded copies are JPGs with white behind transparent areas. Social posts fit a 1080 px square and printing produces a one-page A4 PDF.
 
 Use **More tools and manual settings** for the full set of original controls. Run `python qa/quick.py` against the local build to check the six outputs and selection changes.
+
+## v1.5 — See the Difference
+
+The homepage photo flow and the compression, resizing and format tools show the original and actual output in a shared comparison frame. Drag, tap a view, use arrow keys or zoom into the centre. The green bar indicates the retained linear picture scale. It cannot predict perceived quality. For square social posts the comparison accounts for padding. Unchanged files and print PDFs keep their simpler previews.
+
+The homepage remembers the last fix for this selection only. Undo recreates it from the original file. For a batch the manual preview covers the first photo. Run `python qa/compare.py` with the local build on port 8077 to test comparison and undo.

@@ -1,3 +1,4 @@
+import {comparePhotos} from "./photo-compare.js";
 // Single-photo assistant. Keep the source available for every change of mind.
 export function quickPhoto({file,box,add,size,make,reset,preview,hasTags}) {
   const intro=add(box,"div","");
@@ -11,9 +12,16 @@ export function quickPhoto({file,box,add,size,make,reset,preview,hasTags}) {
   note.setAttribute("role","status");
   const content=add(box,"div","");
   const back=add(box,"button","Choose another fix",()=>menu(true));
-  let version=0;
+  let version=0, last, previous;
+  const undo=add(box,"button","Undo last fix",()=>{
+    const restore=previous;
+    previous=null;
+    run(restore.key,restore.limit,true);
+  });
   function screen(title,message,focus=true) {
     version++;
+    undo.hidden=true;
+    mascot.classList.remove("cheer");
     reset();
     heading.textContent=title;
     note.textContent=message;
@@ -27,6 +35,7 @@ export function quickPhoto({file,box,add,size,make,reset,preview,hasTags}) {
   function menu(focus=false) {
     screen("What are you trying to do?","I’ll make a copy on this device. Your original stays safe.",focus);
     back.hidden=true;
+    if(last) add(content,"button","Return to my last copy",()=>run(last.key,last.limit,true));
     const grid=add(content,"div","");
     grid.className="quickGrid";
     for(const [key,label,hint] of [
@@ -55,21 +64,25 @@ export function quickPhoto({file,box,add,size,make,reset,preview,hasTags}) {
     add(custom,"button","Use this limit");
     custom.onsubmit=e=>{e.preventDefault();run("form",input.valueAsNumber*1000);};
   }
-  async function run(key,limit) {
+  async function run(key,limit,restore=false) {
     screen("Just a moment…","Preparing your copy on this device.");
     const id=version;
     try {
       const {blob,name,detail}=await make(key,limit);
       if(!box.isConnected || id!==version) return;
-      const url=preview(blob);
+      if(!restore) previous=last;
+      last={key,limit};
+      const {url,original}=preview(blob,file);
       const unchanged=blob===file;
       const saving=Math.floor(100*(1-blob.size/file.size));
       const pdf=key==="print";
       heading.textContent=unchanged?"Already small enough!":saving>0&&!pdf?"All done! "+saving+"% smaller.":"All done!";
-      note.textContent=detail+" Your original is safe.";
+      note.textContent=detail+" Your original is untouched.";
       const result=add(content,"div","");
       result.className="quickResult";
-      if(!pdf) {
+      if(!pdf && !unchanged) {
+        comparePhotos(result,{original,copy:url,type:blob.type,add,square:key==="social"});
+      } else if(unchanged) {
         const img=add(result,"img","");
         img.src=url;
         img.alt="Your finished photo";
@@ -84,8 +97,8 @@ export function quickPhoto({file,box,add,size,make,reset,preview,hasTags}) {
       const save=add(info,"a",pdf?"Save my PDF":"Save my photo");
       Object.assign(save,{href:url,download:name,className:"download"});
       if(key==="form") add(info,"button","Change size limit",form);
-      mascot.classList.remove("cheer");
-      requestAnimationFrame(()=>mascot.classList.add("cheer"));
+      undo.hidden=!previous;
+      requestAnimationFrame(()=>{ if(id===version) mascot.classList.add("cheer"); });
     } catch {
       if(id!==version || !box.isConnected) return;
       heading.textContent="Let’s try another way";

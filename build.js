@@ -289,7 +289,7 @@ fs.writeFileSync(
   "dist/robots.txt",
   "User-agent: *\nAllow: /\nSitemap: " + base + "/sitemap.xml",
 );
-for (const f of ["search.js", "studio.js", "smart.js", "quick.js", "workflows.js", "scan.js", "scan-worker.js"]) copy(f, f);
+for (const f of ["search.js", "studio.js", "smart.js", "quick.js", "photo-compare.js", "workflows.js", "scan.js", "scan-worker.js"]) copy(f, f);
 fs.writeFileSync(
   "dist/knock.mp3",
   Buffer.from(fs.readFileSync("knock.b64", "utf8"), "base64"),
@@ -422,7 +422,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v1.4.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v1.5.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -553,7 +553,7 @@ fs.writeFileSync("dist/button-preview/index.html", `<!doctype html><html lang="e
 const offlinePaths=[
   "/offline/", ...offlineIds.map(id=>"/"+tools[id][0]+"/"), ...presets.map(row=>"/"+row[0]+"/"),
   ...("style.css creative.css fredoka.woff2 nunito.woff2 icon.svg site.webmanifest app-192.png app-512.png "+
-    "app.js assist.js return.js tables.js scan.js workflows.js smart.js quick.js photos.js media.js arrange.js search.js targets.js studio.js features.js documents.js zip.js compare.js").split(" ").map(f=>"/"+f)
+    "app.js assist.js return.js tables.js scan.js workflows.js smart.js quick.js photo-compare.js photos.js media.js arrange.js search.js targets.js studio.js features.js documents.js zip.js compare.js").split(" ").map(f=>"/"+f)
 ];
 const version=createHash("sha256");
 for(const path of offlinePaths) version.update(path).update(fs.readFileSync("dist"+path+(path.endsWith("/")?"index.html":"")));

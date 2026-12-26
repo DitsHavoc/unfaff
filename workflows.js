@@ -88,12 +88,13 @@ async function prepare(key,files,{encode,check},report) {
 export function workflows(api) {
   const {add,size,openTool,receive,cancel}=api;
   const menu=document.querySelector("#jobs"), panel=document.querySelector("#suggest");
-  let revision=0, url;
+  let revision=0, url, original;
   function reset(cancelNavigation=true) {
     revision++;
     if(cancelNavigation) cancel();
     if(url) URL.revokeObjectURL(url);
-    url=null;
+    if(original) URL.revokeObjectURL(original);
+    url=original=null;
     if(menu) menu.open=false;
   }
   function start(task,batch) {
@@ -228,7 +229,11 @@ export function workflows(api) {
         "Your JPG fits within "+size(target)+". Transparent areas become white.";
       return {blob,name,detail};
     }
-    quickPhoto({file,box,add,size,make,reset,hasTags,preview:blob=>url=URL.createObjectURL(blob)});
+    quickPhoto({file,box,add,size,make,reset,hasTags,preview:(blob,source)=>{
+      url=URL.createObjectURL(blob);
+      if(blob!==source && blob.type!=="application/pdf") original=URL.createObjectURL(source);
+      return {url,original};
+    }});
   }
   function suggest(batch,footer) {
     const available=tasks.filter(task=>matches(task,batch));

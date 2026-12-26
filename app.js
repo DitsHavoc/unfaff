@@ -1,3 +1,4 @@
+import {comparePhotos} from "./photo-compare.js";
 import { mountHelp } from "./assist.js";
 import { tableTool } from "./tables.js";
 import { scanner } from "./scan.js";
@@ -382,7 +383,7 @@ function setupActions(c) {
     });
     if(batchImage()) quickSizes();
   }
-  let last = defaults, history = [], restoring = false, transaction;
+  let last = values(), history = [], restoring = false, transaction;
   function restore(state) {
     restoring = true;
     fields.forEach((el,n) => el.value = state[n]);
@@ -425,7 +426,7 @@ function setupActions(c) {
   const stage = document.createElement("section");
   stage.id = "compare";
   stage.hidden = true;
-  $("#result").after(stage);
+  $("#result").before(stage);
   function refresh() {
     bar.hidden = !files.length;
     summary.hidden = !batchImage() || files.length < 2;
@@ -487,22 +488,13 @@ function compare(out) {
   const first = files.length > 1 ? "First image · " : "";
   add(stage,"strong",first + out.width + " × " + out.height + " px · " + out.ext.toUpperCase());
   add(stage,"p",out.blob === files[0] ? "Already within the limit. The original will be kept." : stats(files[0].size,out.blob.size));
-  if (out.blob === files[0]) return;
-  stage.outputURL = URL.createObjectURL(out.blob);
-  const box = add(stage,"div","");
-  box.className = "splitView";
-  box.style.aspectRatio = out.width + "/" + out.height;
-  box.style.maxWidth = Math.max(1, 360*out.width/out.height) + "px";
-  for (const [label, src] of [["Original",sourceURL], ["Result",stage.outputURL]]) {
-    const image = add(box,"img","");
-    image.alt = label;
-    image.src = src;
+  if (out.blob === files[0]) {
+    add(stage,"small","No change to picture quality. Your original is untouched.");
+    return;
   }
-  const slider = add(box,"input","");
-  slider.type = "range";
-  slider.ariaLabel = "Compare original on left and result on right";
-  slider.oninput = () => box.style.setProperty("--cut", slider.value + "%");
-  add(stage,"small","Original ← Slide to compare → Result");
+  stage.outputURL = URL.createObjectURL(out.blob);
+  comparePhotos(stage,{original:sourceURL,copy:stage.outputURL,type:out.blob.type,add});
+  add(stage,"small","Your original is untouched.");
 }
 function schedulePreview() {
   stopPreview();
@@ -540,7 +532,15 @@ async function picture(val,mode) {
     say(out.blob === files[0] ? "Already within your limit. Original kept." :
       "Ready · " + stats(files[0].size,out.blob.size));
     save(out.blob,out.blob === files[0] ? files[0].name : "big-yellow-button." + out.ext);
-    if (!batchImage() && i !== 9 && $("#compare").hidden) preview(out.blob);
+    if (batchImage() || i === 9) {
+      const retry=add($("#result"),"button","Try another setting",()=>{
+        clear();
+        const field=$("#val") || $("#mode");
+        field.focus({preventScroll:true});
+        field.scrollIntoView({block:"center"});
+      });
+      $(".download").after(retry);
+    } else if ($("#compare").hidden) preview(out.blob);
     return;
   }
   const {zipSync} = await import("/zip.js");
