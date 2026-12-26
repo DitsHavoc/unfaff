@@ -138,7 +138,7 @@
 #hero .hairline { transform:translateY(-23%) scale(1.18); }
 @container (max-width:810px) {
   #hero .hairline { transform:translateY(-31%) scale(1.18); }
-  #hero h1 { padding-top:16px; }
+  #hero .pressArea { padding-top:16px; }
 }
 /* The frames replace the eye outlines, keeping the moving pupils visible. */
 .button-face:is([data-accessory="Specs"],[data-accessory="Pilot"]) .eye > ellipse { stroke:none; }
@@ -160,3 +160,54 @@
 @container(max-width:660px) {
   #hero .pin { transform:translate(49px,-66px); }
 }
+
+/* Put the job first. The full directory stays below the shortcuts. */
+.homeIntro { text-align:center; margin:8px auto 40px; }
+.homeIntro h1 { font:600 clamp(32px,4.1vw,53px)/1.06 Fred,sans-serif; letter-spacing:-.035em; text-wrap:balance; }
+.homeIntro h1 span { white-space:nowrap; }
+.homeIntro p { font-size:clamp(17px,1.7vw,21px); line-height:1.35; margin:12px auto 0; text-wrap:balance; }
+#hero .hint { max-width:27ch; text-wrap:balance; }
+#local-files { margin:26px auto; gap:8px 22px; font-size:15px; }
+#local-files span { display:flex; align-items:center; gap:5px; }
+#finder { max-width:930px; margin:28px auto; }
+#finder h2,.browseHeading h2,#suggest h2 { margin:0; font-size:clamp(23px,2.5vw,31px); line-height:1.12; }
+#finder h2 { text-align:center; }
+#tool-search { display:flex; align-items:center; max-width:620px; background:white; border:var(--line); border-radius:18px; padding:5px 5px 5px 16px; gap:10px; margin:16px auto 0; box-shadow:var(--shadow); }
+#tool-search:focus-within { outline:3px solid #7846de; outline-offset:3px; }
+#tool-search input { flex:1; padding:6px 0; font-size:18px; border:none; outline:none; min-width:0; }
+#tool-search input::placeholder { color:#646069; }
+#tool-search button { min-width:46px; min-height:44px; background:var(--sun); padding:0; }
+#matches:not(:empty) { margin-top:18px; text-align:center; }
+#popular { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:22px; }
+#popular a { display:flex; align-items:center; gap:10px; border:2px solid; border-radius:16px; background:white; padding:10px; line-height:1.15; font-weight:850; }
+#popular span { display:grid; place-items:center; flex:none; border-radius:11px; width:38px; height:38px; }
+#popular a:is(:hover,:focus-visible) { box-shadow:var(--shadow); transform:translateY(-2px); }
+.browseHeading { display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:2px dashed #201e2033; padding:24px 0 4px; margin-top:34px; }
+.browseHeading button { font-size:15px; padding:9px 14px; }
+#finder.searching #popular,#finder.searching ~ :is(.browseHeading,#jobs,.launchLinks) { display:none; }
+#suggest h2 { width:100%; font-size:22px; }
+@media(max-width:810px) {
+  .homeIntro { margin:5px auto 19px; }
+  .homeIntro h1 span { display:block; }
+  #finder { margin:20px auto; }
+  #popular { grid-template-columns:repeat(2,1fr); }
+}
+@media(max-width:600px) {
+  .homeIntro h1 { font-size:clamp(23px,6.8vw,32px); }
+  .homeIntro p { font-size:16px; margin-top:7px; }
+  #hero .hint { max-width:19ch; font-size:16px; }
+  #local-files { font-size:clamp(12px,3.5vw,15px); gap:10px; margin:24px auto 0; }
+  #tool-search { padding-left:10px; gap:6px; margin-top:12px; }
+  #tool-search input { font-size:16px; }
+  #popular { gap:9px; margin-top:16px; }
+  #popular a { padding:8px 6px; gap:7px; font-size:clamp(14px,3.7vw,16px); min-height:58px; }
+  #popular span { width:31px; height:33px; }
+  #popular svg { width:18px; }
+  .browseHeading h2 { font-size:20px; }
+  .browseHeading button { font-size:14px; padding:9px; }
+}
+@media(max-width:365px) {
+  #tool-search > svg,.browseHeading svg {display:none;}
+  #hero .hint {font-size:14px;}
+}
+#hero .pressArea { width:100%; }

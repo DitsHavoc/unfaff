@@ -148,6 +148,11 @@ function problem(text){
   const email=has(/e ?mail|attachment/);
   const photo=has(/\b(photo|image|picture|pic|jpg|jpeg|png)s?\b/);
   const pdf=has(/\bpdfs?\b/);
+  if(photo && !pdf && !email && !has(/\d+\s*(kb|mb)|pixels?|width|height|instagram|passport|job|application/) &&
+    has(/too (big|large|heavy)|won t upload|can t upload|too many mb|smaller file|make .*smaller/)) return [0];
+  if(pdf && !photo && !has(/\b(two|2)\b|cv|cover letter|application|split|reorder/) && has(/merge|combine|join|put .*together/)) return [1];
+  if(!pdf && photo && has(/change .*format|different .*format/) && !has(/jpg|jpeg|webp|png|heic/)) return [9];
+  if(has(/background/) && has(/remove|get rid of|cut out|delete/) && !has(/solid|colour|color/)) return [68];
   if(photo && has(/job|application|cv photo/) && !pdf) return [4,"job-application-photo","Resize a job application photo"];
   if(email && has(/video|movie|mp4/) && !has(/whatsapp|whats app/)) return [64,"email-large-files","Send large files by email"];
   if(email && has(/large|big|huge|limit|smaller|shrink|reduce|compress/) && !photo && !pdf)
@@ -184,6 +189,8 @@ export function search(input, tabs, tools, cards, history) {
     words(cat + " " + desc + " " + help),
   ]);
   const originals = cards.map(card => card.querySelector("strong").textContent);
+  const categories = tabs[0].parentElement;
+  const jobs = document.querySelector("#jobs");
   function filter(cat) {
     let count = 0;
     const query = words(input.value)
@@ -294,6 +301,16 @@ export function search(input, tabs, tools, cards, history) {
       if (direct?.[0] === n) el.href = "/" + direct[1] + "/";
       if (match) count++;
     });
+    const searching = Boolean(input.value.trim());
+    const finder = document.querySelector("#finder");
+    if (searching !== finder.classList.contains("searching")) {
+      finder.classList.toggle("searching",searching);
+      // Keep results beside the question and retain access to category filters.
+      if (searching) document.querySelector("#empty").after(categories);
+      else jobs.after(categories);
+    }
+    document.querySelector("#matches").textContent = searching && count
+      ? count + (count === 1 ? " matching tool" : " matching tools") : "";
     const empty = document.querySelector("#empty");
     empty.hidden = !!count;
     empty.textContent =
@@ -311,22 +328,25 @@ export function search(input, tabs, tools, cards, history) {
   tabs.forEach(
     (b, n) =>
       (b.onclick = () => {
+        const wasSearching = !!input.value.trim();
         input.value = "";
         tabs.forEach((t) => t.setAttribute("aria-pressed", t === b));
         filter(n ? b.textContent.trim() : "");
+        if (wasSearching) categories.scrollIntoView({block:"start"});
       }),
   );
   input.oninput = () => {
     tabs.forEach((t, n) => t.setAttribute("aria-pressed", !n));
     filter();
   };
-  input.onkeydown = (e) => {
-    if(e.key==="Enter" && document.querySelector("#guideMatch a")){
+  input.form.onsubmit = e => {
+    e.preventDefault();
+    if (!input.value.trim()) { input.focus(); return; }
+    if(document.querySelector("#guideMatch a")){
       document.querySelector("#guideMatch a").click();
       return;
     }
-    if (e.key === "Enter" && input.value.trim())
-      cards
+    cards
         .filter((el) => !el.hidden)
         .sort((a, b) => a.style.order - b.style.order)[0]
         ?.click();

@@ -35,7 +35,7 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
         p.locator('.card[data-i="0"]').get_attribute("href")
         == "/compress-image-to-2mb/"
     )
-    p.click("text=Creative")
+    p.get_by_role("button",name="Creative",exact=True).click()
     assert p.locator(".card:visible").count() == 8
 
     def get(target):

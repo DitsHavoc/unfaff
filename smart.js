@@ -41,6 +41,7 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,job
   const note=add(panel,"div","Checking on this device…");
   note.className="dropNote";
   note.setAttribute("role","status");
+  const prompt=add(panel,"h2",single?"What would you like to do with this file?":"What would you like to do with these files?");
   const fixes=add(panel,"div","");
   fixes.className="dropFixes";
   const footer=add(panel,"div","");
@@ -59,6 +60,7 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,job
   clear.className="dropClear";
   panel.scrollIntoView({block:"nearest"});
   if (total>100000000 || count>200 || batch.some(f=>!f.size)) {
+    prompt.remove();
     note.textContent="Choose up to 200 non-empty files totalling 100 MB or less.";
     return;
   }
@@ -80,6 +82,10 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,job
     if(!/\.(png|jpe?g|webp)$/i.test(file.name) || w*h>32000000 || Math.max(w,h)>16384)
       choices=choices.filter(n=>n<68);
     choices=choices.filter(n=>count<=({0:50,4:50,53:16,55:12}[n]||200));
+    if(single) {
+      fix(0,"Make the file smaller");
+      fix(4,"Resize the photo");
+    }
     const max=Math.max(...batch.map(f=>f.size));
     const limits=[[2e6,"2 MB"],[1e6,"1 MB"],[5e5,"500 KB"],[2e5,"200 KB"],[1e5,"100 KB"],[5e4,"50 KB"]]
       .filter(([bytes])=>max>bytes).slice(0,3);

@@ -324,22 +324,45 @@ const cards = tools.map(
     `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
 );
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
-const homePicker = `<section id="hero">
+const styleButton = `<button hidden id="style-me" type="button" aria-haspopup="dialog">${icon("palette")} Style me</button>`;
+const randomButton = `<button id="random">${icon("dices")}Surprise me</button>`;
+const commonTasks = [
+  ["compress-image","image-down","Make a photo smaller","#ffdf68"],
+  ["merge-pdf","files","Combine PDFs","#ffb9a8"],
+  ["convert-image","repeat","Change image format","#bce6ff"],
+  ["ai-background-remover","scissors","Remove a background","#d6c5ff"],
+  ["compress-photos-for-email","mail","Shrink photos for email","#aff0cc"],
+  ["webcam-test","camera","Test my webcam","#ffcfdf"]
+];
+const finder = `<section id="finder" aria-labelledby="find-title">
+  <h2 id="find-title">What do you need to do?</h2>
+  <form role="search" id="tool-search">
+    ${icon("search")}<input type="search" aria-label="Search tools" placeholder="My photo is too big" autocomplete="off">
+    <button type="submit" aria-label="Open best match">${icon("arrow-right")}</button>
+  </form>
+  <div id="matches" role="status"></div>
+  <div id="popular">${commonTasks.map(([slug,symbol,label,colour])=>
+    `<a href="/${slug}/"><span style="background:${colour}">${icon(symbol)}</span>${label}</a>`).join("")}</div>
+</section>`;
+const homePicker = `<div class="homeIntro">
+  <h1>Small computer problems. <span>One big yellow button.</span></h1>
+  <p>Resize photos, combine PDFs and convert files for free.</p>
+</div>
+<section id="hero">
   <input id="file" hidden type="file" multiple>
-  <h1><button id="pick" type="button" aria-label="Choose files or drop them here" aria-describedby="local-files">
+  <div class="pressArea"><button id="pick" type="button" aria-label="Choose files or drop them here" aria-describedby="local-files">
     <span class="cap">
       ${fs.readFileSync("button-face.svg", "utf8")}
       <span class="words">
         <span class="choose">Choose files</span><span class="release">Let go!</span>
-        <span class="hint">or drop them here for a quick fix</span>
+        <span class="hint">or drop them here to see your options</span>
       </span>
     </span>
-  </button></h1>
+  </button></div>
 </section>
-<div class="button-tools"><span id="local-files">${icon("lock-keyhole")} Files stay on your device</span>
-<button hidden id="style-me" type="button" aria-haspopup="dialog">${icon("palette")} Style me</button></div>
+<div class="button-tools" id="local-files"><span>${icon("lock-keyhole")} Files stay on your device</span><span>${icon("check")} No sign-up</span></div>
 <div id="style-note" role="status"></div>`;
-const home = `${homePicker}<div id="suggest" hidden></div><details id="jobs"><summary>Just fix it · 6 ready-made workflows</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; offline ↓</a></div><div id="guideMatch" hidden></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `${homePicker}<div id="suggest" hidden></div>${finder}<div class="browseHeading"><h2>Explore all ${tools.length} tools</h2>${randomButton}</div><details id="jobs"><summary>Quick fixes for email, job applications and more</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; offline ↓</a></div><div id="guideMatch" hidden></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const task = targets[route-tools.length-presets.length];
   const i = task ? task[0] : route >= tools.length ? 0 : route;
@@ -395,7 +418,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v1.2.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v1.2.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -460,7 +483,7 @@ const landing = fs.readFileSync("dist/index.html", "utf8");
 fs.writeFileSync("dist/index.html",landing.replace("<body", '<link rel="stylesheet" href="/button.css"><script defer src="/button-eyes.js"></script><script defer src="/button-style.js"></script><body'));
 const creative =
   landing
-    .slice(0, landing.indexOf('<section id="hero">'))
+    .slice(0, landing.indexOf('<div class="homeIntro">'))
     .replace("Free online tools |", "Creative Playground |")
     .replace('href="' + base + '/"', 'href="' + base + '/creative/"')
     .replace(
@@ -468,7 +491,7 @@ const creative =
       "Make a meme, animated GIF, collage or social post with eight free creative tools.",
     )
     .replace('data-i="-1"', 'data-i="-2"')
-    .replace(/<label>.*?<\/label>/s, "") +
+    .replace(styleButton,randomButton) +
   `<a href="/" class="back">← All tools</a><section class="playBanner"><div><h1>Creative Playground</h1><p>Make a meme, animate a message or give a screenshot a little polish. Try the samples or bring your own.</p></div>${art(53)}</section><div id="grid">${cards.slice(52,60).join("")}</div>` +
   landing.slice(landing.indexOf("<footer>"));
 fs.mkdirSync("dist/creative", { recursive: true });

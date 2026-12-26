@@ -50,7 +50,8 @@ with sync_playwright() as w:
     payload=p.evaluate_handle("""()=>{const d=new DataTransfer();
         for(const name of ['one.csv','two.csv']) d.items.add(new File(['A,B'],name,{type:'text/csv'}));
         return d}""")
-    p.mouse.move(640,220)
+    box=button.bounding_box()
+    p.mouse.move(box["x"]+box["width"]/2,box["y"]+box["height"]/2)
     p.mouse.down()
     assert p.locator("#pick .squint").is_visible()
     p.mouse.move(2,2)
