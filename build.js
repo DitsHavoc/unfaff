@@ -497,7 +497,7 @@ publish(base,[
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);
 
-const homePicker = `<input id="file" hidden type="file" multiple><button id="pick" type="button"><span class="cap">${icon("folder-open")}<span class="choose">Choose files</span><span class="release" aria-hidden="true">Drop here!</span></span></button>`;
+const homePicker = `<input id="file" hidden type="file" multiple><button id="pick" type="button"><span class="cap"><span class="choose">Choose<br>files</span><span class="release" aria-hidden="true">Drop<br>here!</span></span></button>`;
 // Keep the experiment off the public homepage and out of the sitemap.
 const buttonPreview = fs.readFileSync("dist/index.html", "utf8")
   .replace("</head>", '<meta name="robots" content="noindex"><style>' + fs.readFileSync("button-preview.css", "utf8") + '</style></head>')
