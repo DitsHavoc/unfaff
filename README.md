@@ -183,3 +183,9 @@ Run qa/launch.py on localhost to exercise offline use, sharing, preferences and 
 Spreadsheets use tool IDs 73–82. Drop a CSV or an XLSX on the homepage to choose a fix, or two files to compare. A dedicated worker loads local copies of ExcelJS and Papa Parse on demand. It creates a new XLSX from the selected sheet’s values, including hidden rows and columns. The source is unchanged. CSV imports use UTF-8 text fields. Keep the original for other sheets, formatting, formulas, charts and workbook features. Formulas need saved results. The comparison is positional and compares displayed text, not formatting. Blank keys are ignored when looking for duplicates. The percentage tool accepts decimal numbers and percentages and leaves invalid calculations blank.
 
 Limits per file are 10 MB, 30,000 rows, 256 columns and 150,000 cells per selected sheet. Spreadsheet tools require an internet connection to load the software. qa/tables.py verifies all ten exported workbooks with openpyxl, switching sheets and tools, preserved leading zeroes and literal formula-like CSV strings.
+
+## v1.3 — Anyone Can Do It
+
+Open **Help me through it** on the home page or a tool. The guide follows file selection, settings and downloads. Tools without a file picker use their own getting-started instructions. The guide stays open when the page carries a file into another tool. Download help opens in a new tab so the result stays available.
+
+Run `python qa/guide.py` against the local build on port 8077. The test covers keyboard opening, a 320px screen, preserving a photo after an invalid replacement, downloading the result and checking the suggested width.

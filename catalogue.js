@@ -36,7 +36,7 @@ export const additions = [
   ],
   [
     "compress-pdf",
-    "Compress PDF",
+    "Make a PDF smaller",
     "PDFs",
     "Make a scan or photo PDF smaller.",
     "Creates a flat image of each page. Searchable text, form fields, links and signatures will be lost. Keep your original. Up to 50 pages.",

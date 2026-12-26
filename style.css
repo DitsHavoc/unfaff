@@ -1233,3 +1233,31 @@ footer { flex-wrap:wrap; gap:12px; }
 @media(max-width:365px) {
   .bar #random svg { display:none; }
 }
+
+/* Optional guidance sits alongside the same controls used by returning visitors. */
+.coach,.saveHelp{color:#221f22;background:#f2eeff;border:2px solid currentColor;border-radius:18px;line-height:1.5;font-size:1.075rem;overflow-wrap:anywhere;text-align:left}
+.coach{max-width:42rem;margin:1rem auto}
+article .coach{margin:1rem 5% 0;max-width:none}
+.coach summary{display:flex;align-items:center;gap:.6rem;padding:.55rem .9rem;cursor:pointer;font-weight:900;list-style:none}
+.coach summary::-webkit-details-marker{display:none}
+.coach summary::after{content:'+';margin-left:auto;font-size:1.5rem;line-height:1}
+.coach[open] summary::after{content:'−'}
+.lesson{background:#fff;padding:1rem;border-radius:0 0 16px 16px;border-top:2px solid}
+.lesson .stepLabel{font-size:1rem;font-weight:900;color:#523997}
+.lesson h2{font-size:1.45rem;margin:.25rem 0}
+.lesson p{margin:.35rem 0 1rem;font-size:inherit;line-height:inherit}
+.stepActions{display:flex;flex-wrap:wrap;gap:.6rem}
+.stepActions button:first-child{background:#ffdf42;color:#211e20}
+.saveHelp{flex-basis:100%;width:100%;padding:1rem;margin:.6rem 0}
+.saveHelp a{display:block;color:#412591;text-decoration:underline;padding:.6rem 0}
+#work :is(button,.download),.lesson button,.saveHelp button{min-height:44px}
+#work :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),select,textarea){font-size:max(16px,1rem)}
+#work :is(#status,#hint,.localNote){font-size:1rem;line-height:1.5}
+#work .download{overflow-wrap:anywhere;white-space:normal}
+main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 0 3px white}
+.stepArt{float:right;display:grid;place-items:center;background:#ffdf42;border:2px solid;border-radius:50%;width:44px;height:44px;margin:0 0 .3rem .45rem}
+.stepArt svg{display:none}
+.coach[data-stage=start] .stepArt svg:first-child,
+.coach[data-stage=ready] .stepArt svg:nth-child(3),
+.coach[data-stage=other] .stepArt svg:last-child,
+.coach:is([data-stage=settings],[data-stage=choose],[data-stage=job],[data-stage=recover]) .stepArt svg:nth-child(2){display:block}

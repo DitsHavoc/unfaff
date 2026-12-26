@@ -108,7 +108,7 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,job
       if(tags && choices.includes(71)) {
         message ||= "Choose a fix.";
         message+=" Metadata detected. Remove it before sharing if it’s private.";
-        fix(71,"Remove metadata");
+        fix(71,"Remove hidden details");
       }
       if(w && w<800 && h<800 && choices.includes(69)) fix(69,"Enlarge image");
       if(h>w) fix(58,"Fit Instagram story","instagram-story-size");
@@ -116,7 +116,7 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,job
       fix(58,"Fit Instagram square","resize-image-for-instagram");
       if(w<=h) fix(58,"Fit Facebook post",undefined,"Landscape post");
       if(choices.includes(68)) fix(68,"Remove background");
-      if(choices.includes(71) && !tags) fix(71,"Remove metadata");
+      if(choices.includes(71) && !tags) fix(71,"Remove hidden details");
       if(/\.webp$/i.test(file.name)) fix(9,"Convert to JPG","webp-to-jpg");
       else fix(9,"Change format");
     }

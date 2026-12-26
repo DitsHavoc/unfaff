@@ -1,3 +1,4 @@
+import { mountHelp } from "./assist.js";
 import { tableTool } from "./tables.js";
 import { scanner } from "./scan.js";
 import { workflows } from "./workflows.js";
@@ -54,6 +55,7 @@ function storeIds(key, ids) {
   } catch {}
 }
 function shared() {
+  mountHelp(i);
   if (i >= 0) {
     storeIds(
       "Recent",
@@ -146,7 +148,9 @@ async function openTool(n, batch, slug = tools[n][0], preset) {
     document.body.dataset.limit = doc.body.dataset.limit;
     document.body.dataset.task = preset ?? doc.body.dataset.task;
     if (i===-1) $("#suggest").replaceChildren();
+    const guided = $(".coach")?.open;
     $("main").replaceWith(doc.querySelector("main"));
+    if (guided && $(".coach")) $(".coach").open = true;
     i = n;
     document.body.dataset.i = n;
     window.dispatchEvent(new Event("toolopen"));
@@ -251,13 +255,13 @@ function receive(batch, append = false) {
                   ? isZip
                   : () => true;
   function reject(message) {
-    if (!multi.includes(i) && !append) files = [];
+    // Keep a valid selection available if a replacement is rejected.
     renderList();
     if (files.length) {
       $("#controls").hidden = true;
       add($("#result"), "button", "Keep previous selection", renderList);
     }
-    say(message);
+    say(message + (files.length ? " You can keep the files you chose earlier." : " Try choosing another file."));
   }
   if (!batch.every(valid))
     return reject(
@@ -433,7 +437,7 @@ function setupActions(c) {
       $("#append").hidden = !files.length;
       $("#go").textContent = files.length > 1
         ? (i === 0 ? "Compress " : "Resize ") + files.length + " images"
-        : i === 0 ? "Crush image" : "Resize image";
+        : i === 0 ? "Make smaller" : "Resize image";
     }
     if (i === 1) {
       const pair = document.body.dataset.task === "pair";
@@ -766,7 +770,7 @@ function setup() {
   c.innerHTML =
     {
       0: field(
-        "Maximum MB",
+        "Maximum size (MB)",
         '<input id="val" type="number" min=".01" max="100" step=".01" value="2">',
       ),
       4: field(
@@ -804,7 +808,7 @@ function setup() {
     c,
     "button",
     {
-      0: "Crush image",
+      0: "Make smaller",
       4: "Resize image",
       9: "Convert image",
       1: "Merge PDFs",

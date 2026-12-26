@@ -11,16 +11,16 @@ import { art, logo } from "./art.js";
 const tools = [
   [
     "compress-image",
-    "Image Crusher",
+    "Make a photo smaller",
     "Images",
-    "Shrink one photo or a whole batch to fit a size limit.",
+    "Make photos small enough to email or upload to a form.",
     "Choose up to 50 images. Each image gets the same limit. Batches download as a ZIP. Files that already fit stay unchanged. Otherwise we reduce JPEG quality first, then dimensions if needed. Transparent areas turn white.",
   ],
   [
     "merge-pdf",
-    "Merge PDFs",
+    "Combine PDF files",
     "PDFs",
-    "Merge PDFs or rearrange pages in one file.",
+    "Combine PDF files or rearrange pages in one file.",
     "Choose one or more PDFs. Use Arrange pages to drag thumbnails or move them with the arrows. Changing the file list resets the page order.",
   ],
   [
@@ -41,19 +41,19 @@ const tools = [
     "resize-image",
     "Resize Image",
     "Images",
-    "Resize one image or a batch without stretching.",
+    "Choose how wide your photo should be. We’ll keep its shape.",
     "Choose up to 50 images and enter a width in pixels. Batches download as a ZIP. The height adjusts automatically to avoid stretching.",
   ],
   [
     "change-case",
-    "Fix My Caps",
+    "Change capital letters",
     "Text",
     "Change capital letters without retyping.",
     "Paste your text and choose a case. Check names and abbreviations before copying.",
   ],
   [
     "extract-pdf",
-    "Split a PDF",
+    "Keep selected PDF pages",
     "PDFs",
     "Save selected pages as a new PDF.",
     "Enter page numbers or ranges in the order you want them, such as 3, 1-2.",
@@ -74,7 +74,7 @@ const tools = [
   ],
   [
     "convert-image",
-    "Convert Image",
+    "Change image format",
     "Images",
     "Switch between JPG, PNG and WebP.",
     "Use PNG for transparency or JPG for photos. JPG uses a white background.",
@@ -95,7 +95,7 @@ const tools = [
   ],
   [
     "remove-pdf-pages",
-    "PDF Shredder",
+    "Remove pages from a PDF",
     "PDFs",
     "Delete unwanted pages from a PDF.",
     "Type the pages to discard, such as 2, 4-6. Keep at least one page.",
@@ -123,7 +123,7 @@ const tools = [
   ],
   [
     "rename-files",
-    "Bulk Rename",
+    "Rename several files",
     "Files",
     "Number your files with a shared name.",
     "Set a short name and arrange your files. Download a ZIP with the new names and original extensions.",
@@ -162,7 +162,7 @@ tools.push(...additions, ...release3, ...playground,
   ["ai-background-remover","AI Background Remover","Images","Cut out a person or object and save a transparent PNG.","The first cutout loads about 16 MB of software and model data. Your photo stays here in your browser. Check fine edges and hair before saving."],
   ["upscale-image","AI Image Upscaler","Images","Enlarge a photo 2×, 3× or 4× and compare the detail before saving.","AI estimates fine detail and can change faces or lettering. Use smooth scaling for a quick result or pixel art for hard edges. AI supports outputs up to 8 MP. All modes save PNG files on your device."],
   ["passport-photo","Passport Photo Maker","Images","Check a UK digital photo or make a pair of 35 × 45 mm prints.","Use a recent, unedited original. File checks cannot confirm identity, pose, lighting or acceptance. For digital applications leave the photo uncropped."],
-  ["remove-image-metadata","Remove Image Metadata","Images","Strip GPS location, camera data and hidden tags from a photo.","Save a new image from the visible pixels. The original stays intact. PNG keeps transparency. JPEG uses a white background and can lose some detail. Check for visible addresses or other clues before sharing."],
+  ["remove-image-metadata","Remove hidden photo details","Images","Strip GPS location, camera data and hidden tags from a photo.","Save a new image from the visible pixels. The original stays intact. PNG keeps transparency. JPEG uses a white background and can lose some detail. Check for visible addresses or other clues before sharing."],
   ["scan-document","Document Scanner","PDFs","Photograph paperwork, straighten the pages and save one PDF.","Place each sheet on a darker surface. Check the four corners and preview the result before saving. Clean reduces shadows. Use Original for photos and stamps. Scans are images without searchable text."],
 );
 const spreadsheetTools = [
@@ -219,7 +219,7 @@ for (const f of ["fredoka", "nunito"])
   );
 copy("node_modules/fflate/esm/browser.js", "zip.js");
 copy("node_modules/pdf-lib/dist/pdf-lib.min.js", "pdf.js");
-for (const f of ["app.js", "style.css", "arrange.js"]) copy(f, f);
+for (const f of ["app.js", "assist.js", "style.css", "arrange.js"]) copy(f, f);
 copy("targets.js","targets.js");
 copy("media.js","media.js");
 for (const f of ["photos.js","ai-worker.js","upscale-worker.js","upscale.js"]) copy(f,f);
@@ -344,6 +344,10 @@ const finder = `<section id="finder" aria-labelledby="find-title">
   <div id="popular">${commonTasks.map(([slug,symbol,label,colour])=>
     `<a href="/${slug}/"><span style="background:${colour}">${icon(symbol)}</span>${label}</a>`).join("")}</div>
 </section>`;
+const helpPanel = `<details class="coach">
+  <summary><img src="/icon.svg" alt="" width="32" height="32"><span>Help me through it</span></summary>
+  <div class="lesson"><span class="stepArt" aria-hidden="true">${icon("folder-open")}${icon("sliders-horizontal")}${icon("download")}${icon("lightbulb")}</span><small class="stepLabel"></small><h2 aria-live="polite"></h2><p></p><div class="stepActions"></div></div>
+</details>`;
 const homePicker = `<div class="homeIntro">
   <h1>Small computer problems. <span>One big yellow button.</span></h1>
   <p>Resize photos, combine PDFs and convert files for free.</p>
@@ -362,14 +366,14 @@ const homePicker = `<div class="homeIntro">
 </section>
 <div class="button-tools" id="local-files"><span>${icon("lock-keyhole")} Files stay on your device</span><span>${icon("check")} No sign-up</span></div>
 <div id="style-note" role="status"></div>`;
-const home = `${homePicker}<div id="suggest" hidden></div>${finder}<div class="browseHeading"><h2>Explore all ${tools.length} tools</h2>${randomButton}</div><details id="jobs"><summary>Quick fixes for email, job applications and more</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; offline ↓</a></div><div id="guideMatch" hidden></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `${homePicker}${helpPanel}<div id="suggest" hidden></div>${finder}<div class="browseHeading"><h2>Explore all ${tools.length} tools</h2>${randomButton}</div><details id="jobs"><summary>Quick fixes for email, job applications and more</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; offline ↓</a></div><div id="guideMatch" hidden></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const task = targets[route-tools.length-presets.length];
   const i = task ? task[0] : route >= tools.length ? 0 : route;
   const preset = limits[route - tools.length];
   const options = i === 0 || i === 4
     ? `<div class="limits" role="group" aria-label="Quick sizes">
-        <b>${i === 0 ? "File size limit" : "Image width"}</b>
+        <b>${i === 0 ? "Maximum file size" : "Image width"}</b>
         ${i === 0
           ? presets.map(([path, title, , desc], n) =>
               `<a href="/${path}/" data-value="${limitMB(limits[n])}" data-title="${title}" data-desc="${desc}">${limits[n]}</a>`
@@ -409,16 +413,16 @@ for (let route = -1; route < routes.length; route++) {
   const siblings = specific.filter((r,n) => targets[n][0] === i && url !== r[0]);
   if (task) siblings.push(tools[i]);
   const page = task?.[5].startsWith("flow:")
-    ? `<div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><article class="c${i%8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work"><div id="drop">${picker}<p id="hint">Drop up to 50 files · 100 MB total · Processed on this device</p></div><div id="suggest" hidden></div></section><aside><b>How it works</b><br>${help}</aside></article>${taskLinks(reading,"Helpful guides")}${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`
+    ? `<div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><article class="c${i%8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header>${helpPanel}<section id="work"><div id="drop">${picker}<p id="hint">Drop up to 50 files · 100 MB total · Processed on this device</p></div><div id="suggest" hidden></div></section><aside><b>How it works</b><br>${help}</aside></article>${taskLinks(reading,"Helpful guides")}${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`
     : i < 0
       ? home.replace('<div id="grid">', '<details class="quickTasks"><summary>Quick tasks · File limits, photo sizes and conversions</summary>' +
           taskLinks([presets[0],...specific],"Start with the settings you need") + '</details><div id="grid">')
-      : `<div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header><section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p><small class="localNote">Your files stay on this device</small></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 && i !== 60 && i !== 62 && i !== 72 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(reading,"Helpful guides")}${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
+      : `<div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header>${helpPanel}<section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p><small class="localNote">Your files stay on this device</small></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 && i !== 60 && i !== 62 && i !== 72 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(reading,"Helpful guides")}${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
   const dir = "dist/" + url;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v1.2.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v1.3.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -512,14 +516,14 @@ const articles = [
   <h2>Check your copy</h2><p>Open the download before you send it. Look for small text, the order of pages and any private details. Keep the original. Converting a document can change its layout, and compressing a photo can reduce detail.</p>
   <h2>If a tool stops</h2><p>Large files can use more memory than a phone has available. Close other tabs or try fewer files. Reloading clears the current selection. For a <a href="/redact-screenshot/">screenshot</a>, check every corner before you share it.</p>`,
   `<h2>Files and text</h2><p>Big Yellow Button processes your files and text in the browser. They are not sent to Big Yellow Button for conversion. The site does not keep a library of your work. Downloads stay wherever you save them. Close the tab to end the session.</p>
-  <h2>Preferences on this device</h2><p>Your button design and the number of completed tasks (up to ten) are saved in this browser to unlock styles. Clearing site data resets the design and unlocks. Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for unfaff.onrender.com in your browser settings to remove both lists. This also clears saved image settings and any offline tools. It leaves your downloads alone.</p><p>Image Crusher, Resize Image and Convert Image remember your last size or format in this browser. Use Reset settings in the tool to restore the default. Offline mode saves public pages, fonts and code on request. Feedback links open GitHub, where posted reports are public.</p>
+  <h2>Preferences on this device</h2><p>Your button design and the number of completed tasks (up to ten) are saved in this browser to unlock styles. Clearing site data resets the design and unlocks. Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for unfaff.onrender.com in your browser settings to remove both lists. This also clears saved image settings and any offline tools. It leaves your downloads alone.</p><p>The photo compression, resizing and format tools remember your last size or format in this browser. Use Reset settings in the tool to restore the default. Offline mode saves public pages, fonts and code on request. Feedback links open GitHub, where posted reports are public.</p>
   <h2>Network requests</h2><p>Render hosts the pages, fonts, conversion software and background removal model. Requests can include your IP address, browser information and the page URL. A page address can reveal the tool you used. Find My IP contacts <a href="https://www.ipify.org/">ipify</a> when you request your public address.</p>
   <h2>Permissions and tracking</h2><p>Some device tools need access to your microphone, camera or screen. Choose what to share and revoke access in your browser’s site settings. Big Yellow Button does not use visitor analytics.</p>
   <h2 id="advertising">Advertising and cookies</h2>
   <p>The homepage and five help guides can show one Google AdSense banner below the content. When you approach the banner, Google receives network information such as your IP address, browser and page address to check privacy settings and provide advertising. Big Yellow Button does not send your selected files to Google.</p>
   <p>Google and its partners may use cookies or similar identifiers for ad delivery, personalisation, measurement and fraud prevention, depending on your choices and location. Where European consent rules apply, you can decline and still use every tool. To revisit your choice, scroll to the bottom of the <a href="/">homepage</a> and use “Privacy and cookie settings” when available.</p>
   <p>Read <a href="https://policies.google.com/technologies/partner-sites">how Google uses data on partner sites</a> or manage personalised ads at <a href="https://myadcenter.google.com/">My Ad Centre</a>.</p>
-  <h2>Before sharing</h2><p>Photos may contain location tags. A file that already meets a size limit can be returned unchanged. Use <a href="/remove-image-metadata/">Remove Image Metadata</a> for a fresh copy and check any clues visible in the picture itself.</p>`
+  <h2>Before sharing</h2><p>Photos may contain location tags. A file that already meets a size limit can be returned unchanged. Use <a href="/remove-image-metadata/">Remove hidden photo details</a> for a fresh copy and check any clues visible in the picture itself.</p>`
 ];
 for(const [path,title,description,content] of extras){
   info.push([path,title,"",description,"",-1,true]);
@@ -549,7 +553,7 @@ fs.writeFileSync("dist/button-preview/index.html", `<!doctype html><html lang="e
 const offlinePaths=[
   "/offline/", ...offlineIds.map(id=>"/"+tools[id][0]+"/"), ...presets.map(row=>"/"+row[0]+"/"),
   ...("style.css creative.css fredoka.woff2 nunito.woff2 icon.svg site.webmanifest app-192.png app-512.png "+
-    "app.js return.js tables.js scan.js workflows.js smart.js photos.js media.js arrange.js search.js targets.js studio.js features.js documents.js zip.js compare.js").split(" ").map(f=>"/"+f)
+    "app.js assist.js return.js tables.js scan.js workflows.js smart.js photos.js media.js arrange.js search.js targets.js studio.js features.js documents.js zip.js compare.js").split(" ").map(f=>"/"+f)
 ];
 const version=createHash("sha256");
 for(const path of offlinePaths) version.update(path).update(fs.readFileSync("dist"+path+(path.endsWith("/")?"index.html":"")));
