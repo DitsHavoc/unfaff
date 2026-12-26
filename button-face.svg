@@ -47,7 +47,7 @@
     <path fill="#ff6275" d="M122 216Q131 197 155 209Q174 193 186 215Q154 240 122 216"/>
   </g>
   <g stroke="#201e20" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
-    <g transform="translate(0 -25)">
+    <g class="hairline">
     <path data-hair="Wave" style="display:none" fill="#447de8" d="M78 26Q88 -7 126 -5Q178 -30 218 8Q204 4 190 11Q164 38 134 16Q107 12 78 26Z"/>
     <path data-hair="Fringe" style="display:none" fill="#372f41" d="M67 26Q80 -13 160 -10Q228 -10 234 35L196 12L184 31L149 10L122 25L112 10Z"/>
     <path data-hair="Sprout" style="display:none" fill="#60cf82" d="M145 31Q142 16 120 16Q92 16 90 -17Q139 -18 148 12Q172 -24 208 -9Q206 20 169 17Q155 17 154 31Z"/>

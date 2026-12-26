@@ -128,3 +128,15 @@
   #wardrobe .parts { grid-template-columns:repeat(3,1fr); }
   #wardrobe .looks button { font-size:12px; }
 }
+/* Anchor the hair to the yellow rim in each framing of the face. */
+.button-face .hairline {
+  transform-box:view-box;
+  transform-origin:50% 0;
+  transform:translateY(-34%) scale(1.18);
+}
+#wardrobe .looks .hairline { transform:translateY(-30%) scale(1.18); }
+#hero .hairline { transform:translateY(-23%) scale(1.18); }
+@container (max-width:810px) {
+  #hero .hairline { transform:translateY(-31%) scale(1.18); }
+  #hero h1 { padding-top:16px; }
+}
