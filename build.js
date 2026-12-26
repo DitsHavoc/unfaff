@@ -497,12 +497,28 @@ publish(base,[
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);
 
-const homePicker = `<input id="file" hidden type="file" multiple><button id="pick" type="button"><span class="cap"><span class="choose">Choose<br>files</span><span class="release" aria-hidden="true">Drop<br>here!</span></span></button>`;
+const homePicker = `<section id="hero">
+  <input id="file" hidden type="file" multiple>
+  <h1><button id="pick" type="button" aria-label="Press me! Choose files or drop them here" aria-describedby="local-files">
+    <span class="cap">
+      <span class="words">
+        <span class="eyes" aria-hidden="true"><span class="eye"></span><span class="eye"></span></span>
+        <span class="choose">Press me!</span><span class="release">Let go!</span>
+        <span class="hint">Choose files or drop them here</span>
+      </span>
+      <span class="buddy" aria-hidden="true">
+        <span class="quip"><span class="choose">I double dare you!</span><span class="release">I've got this!</span></span>
+        ${hero}
+      </span>
+    </span>
+  </button></h1>
+</section>
+<span id="local-files">${icon("lock-keyhole")} Files stay on your device</span>`;
 // Keep the experiment off the public homepage and out of the sitemap.
+copy("button-eyes.js", "button-eyes.js");
 const buttonPreview = fs.readFileSync("dist/index.html", "utf8")
-  .replace("</head>", '<meta name="robots" content="noindex"><style>' + fs.readFileSync("button-preview.css", "utf8") + '</style></head>')
-  .replace(picker, homePicker)
-  .replace("We’ll check it on your device and suggest a fix.", "Or press the button. We’ll suggest a fix.");
+  .replace("</head>", '<meta name="robots" content="noindex"><style>' + fs.readFileSync("button-preview.css", "utf8") + '</style><script defer src="/button-eyes.js"></script></head>')
+  .replace(/<section id="hero">.*?<\/section>/s, () => homePicker);
 fs.mkdirSync("dist/button-preview", { recursive: true });
 fs.writeFileSync("dist/button-preview/index.html", buttonPreview);
 

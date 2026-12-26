@@ -13,15 +13,34 @@ with sync_playwright() as w:
         p.set_viewport_size({"width":width,"height":850})
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         assert button.is_visible()
+        box=button.bounding_box()
+        assert box["width"] >= p.locator("#hero").bounding_box()["width"]-1
         if width==390:
+            cdp=p.context.new_cdp_session(p)
+            def finger(kind,x):
+                cdp.send("Input.dispatchTouchEvent",{"type":kind,"touchPoints":[{"x":x,"y":box["y"]+130}] if x else []})
+            def gaze(direction):
+                p.wait_for_function("sign=>[...document.querySelectorAll('.eye')].every(e=>parseFloat(e.style.getPropertyValue('--look').slice(10))*sign>0)", arg=direction)
+            finger("touchStart",45)
+            gaze(-1)
+            finger("touchMove",345)
+            gaze(1)
+            finger("touchCancel",None)
             with p.expect_file_chooser() as touch:
-                button.tap()
+                button.tap(position={"x":32,"y":box["height"]/2})
             assert touch.value.is_multiple()
             touch.value.set_files([])
         if os.getenv("SHOTS"):
             p.locator("#hero").screenshot(path="/tmp/hero"+str(width)+".png")
+    p.mouse.move(10,200)
+    gaze(-1)
+    p.mouse.move(1260,200)
+    gaze(1)
+    p.emulate_media(reduced_motion="reduce")
+    p.wait_for_function("()=>!document.querySelector('.eye').style.getPropertyValue('--look')")
+    p.emulate_media(reduced_motion="no-preference")
     with p.expect_file_chooser() as event:
-        button.click()
+        button.click(position={"x":box["width"]-65,"y":box["height"]/2})
     assert event.value.is_multiple()
     event.value.set_files([])
     button.focus()
@@ -32,8 +51,8 @@ with sync_playwright() as w:
         for(const name of ['one.csv','two.csv']) d.items.add(new File(['A,B'],name,{type:'text/csv'}));
         return d}""")
     button.dispatch_event("dragover",{"dataTransfer":payload})
-    assert p.locator(".release").is_visible()
+    assert p.locator(".words .release").is_visible()
     p.locator("#hero").dispatch_event("drop",{"dataTransfer":payload})
-    assert p.locator(".release").is_hidden()
+    assert p.locator(".words .release").is_hidden()
     p.get_by_role("button",name="Compare spreadsheets",exact=True).wait_for()
     print("Desktop and mobile widths, click, keyboard and multi-file drop passed")
