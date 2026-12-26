@@ -497,6 +497,15 @@ publish(base,[
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);
 
+const homePicker = `<input id="file" hidden type="file" multiple><button id="pick" type="button"><span class="cap">${icon("folder-open")}<span class="choose">Choose files</span><span class="release" aria-hidden="true">Drop here!</span></span></button>`;
+// Keep the experiment off the public homepage and out of the sitemap.
+const buttonPreview = fs.readFileSync("dist/index.html", "utf8")
+  .replace("</head>", '<meta name="robots" content="noindex"><style>' + fs.readFileSync("button-preview.css", "utf8") + '</style></head>')
+  .replace(picker, homePicker)
+  .replace("We’ll check it on your device and suggest a fix.", "Or press the button. We’ll suggest a fix.");
+fs.mkdirSync("dist/button-preview", { recursive: true });
+fs.writeFileSync("dist/button-preview/index.html", buttonPreview);
+
 const offlinePaths=[
   "/offline/", ...offlineIds.map(id=>"/"+tools[id][0]+"/"), ...presets.map(row=>"/"+row[0]+"/"),
   ...("style.css creative.css fredoka.woff2 nunito.woff2 icon.svg site.webmanifest app-192.png app-512.png "+
