@@ -102,7 +102,7 @@ export const additions = [
     "Speed Test",
     "Computer",
     "Estimate download speed to this site.",
-    "Downloads up to 12 MiB from Unfaff. This short test includes connection delays and may underestimate fast lines. It does not measure upload speed.",
+    "Downloads up to 12 MiB from Big Yellow Button. This short test includes connection delays and may underestimate fast lines. It does not measure upload speed.",
   ],
   [
     "my-ip",

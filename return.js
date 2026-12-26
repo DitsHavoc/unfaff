@@ -60,7 +60,7 @@ if(install){
         const reg=await navigator.serviceWorker.getRegistration();
         if(isOurs(reg)) await reg.unregister();
         for(const key of await caches.keys()) if(key.startsWith("unfaff-kit-")) await caches.delete(key);
-        status.textContent="Offline tools removed. Close other Unfaff tabs to finish.";
+        status.textContent="Offline tools removed. Close other Big Yellow Button tabs to finish.";
         save.hidden=false;
         remove.hidden=true;
       } catch { status.textContent="Clear site data in your browser to remove saved tools."; }
@@ -69,7 +69,7 @@ if(install){
   setup().catch(()=>status.textContent="Offline storage is unavailable in this browser.");
 }
 
-// Only devices that have tried the button preview participate. Persist one
+// Count completed results even for visitors who land directly on a tool. Persist one
 // capped counter, never tool names, file details, clipboard contents or URLs.
 const progressKey = "unfaff-button-tasks-v1";
 const credited = new WeakSet();
@@ -77,7 +77,6 @@ function creditResult(source) {
   if (!source || credited.has(source)) return;
   try {
     const previous = localStorage.getItem(progressKey);
-    if (previous === null) return;
     const count = Number(previous);
     if (!Number.isInteger(count) || count<0 || count>=10) return;
     credited.add(source);
@@ -89,7 +88,7 @@ function creditResult(source) {
     document.querySelector("#wardrobe-reward")?.remove();
     const reward = document.createElement("a");
     reward.id = "wardrobe-reward";
-    reward.href = "/button-preview/#style";
+    reward.href = "/#style";
     reward.textContent = "6 new button styles unlocked! See your wardrobe →";
     reward.style.cssText = "display:block;flex-basis:100%;padding:10px;text-align:center;text-decoration:underline;font-weight:bold";
     result.append(reward);

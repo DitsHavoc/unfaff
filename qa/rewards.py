@@ -20,8 +20,9 @@ with sync_playwright() as w:
         p.locator("#pad").press("a")
         p.locator("#pad").press("b")
     keyboard()
-    assert count() is None
-    p.goto(root+"button-preview/#style")
+    assert count()=="1"
+    p.evaluate("localStorage.clear()")
+    p.goto(root+"#style")
     assert p.locator("#wardrobe .looks :disabled").count()==4
     p.goto(root+"resize-image/")
     assert count()=="0"
@@ -51,7 +52,7 @@ with sync_playwright() as w:
     p.click('#wardrobe button[value=hair]')
     p.click('#wardrobe button[value=Royal]')
     p.click('#wardrobe .save')
-    p.goto(root+"button-preview/")
+    p.goto(root)
     assert p.locator("#pick [data-hair=Royal]").is_visible()
     assert not errors,errors
     print("Tool completion, repeat clicks, tiers and saved rewards passed")

@@ -298,7 +298,7 @@ export function search(input, tabs, tools, cards, history) {
     empty.hidden = !!count;
     empty.textContent =
       unsupported
-        ? "Unfaff can’t convert " + source.toUpperCase() + " to " + target.toUpperCase() + " yet."
+        ? "Big Yellow Button can’t convert " + source.toUpperCase() + " to " + target.toUpperCase() + " yet."
         : cat === "Favourites"
         ? "Tap the heart on a tool page to save it here."
         : cat === "Recent"

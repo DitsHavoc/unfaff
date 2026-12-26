@@ -29,7 +29,7 @@ export const guidesV1 = [
    <ul><li><b>Photos</b> — <a href="/compress-photos-for-email/">use the 5 MB batch preset</a> and download the batch. Check a detailed photo before sending all of them.</li>
    <li><b>Documents</b> — <a href="/compress-pdf/">compress a scanned PDF</a> if a flat image copy is acceptable. Keep the original for editable forms.</li>
    <li><b>Video</b> — <a href="/compress-video/">make a smaller video</a> and check the sound and picture. A ZIP often saves very little on compressed video.</li></ul>
-   <h2>When the originals matter</h2><p>If the recipient needs full quality, use a storage service you trust. Restrict the link to the intended recipients and check their access before emailing it. Unfaff prepares files on your device. It does not host the link or send the email.</p>`]
+   <h2>When the originals matter</h2><p>If the recipient needs full quality, use a storage service you trust. Restrict the link to the intended recipients and check their access before emailing it. Big Yellow Button prepares files on your device. It does not host the link or send the email.</p>`]
 ];
 
 export const offlineIds = [0,4,8,9,10,11,2,15,5,17,18,47];
@@ -42,17 +42,17 @@ export function extraPages(tools) {
       `<p>Start with the problem you’re trying to solve. Each guide links straight to the tools you need.</p><div class="guideCards">${cards}</div>`],
     ...guidesV1.map(([slug,title,desc,ids,target,label,body])=>[slug,title,desc,
       `<p>${desc}</p><a class="launchAction" href="/${target}/">${label} →</a>${body}<p><a href="/guides/">Browse all guides</a></p>`]),
-    ["contact","Contact and feedback","Report a problem, request a tool or share an idea for improving Unfaff through GitHub.",
-     `<p>Found a problem or got an idea? You can reach the Unfaff maintainer through <a href="${issues}">GitHub Issues</a>. You’ll need a GitHub account to post.</p>
+    ["contact","Contact and feedback","Report a problem, request a tool or share an idea for improving Big Yellow Button through GitHub.",
+     `<p>Found a problem or got an idea? You can reach the Big Yellow Button maintainer through <a href="${issues}">GitHub Issues</a>. You’ll need a GitHub account to post.</p>
      <p class="notice"><b>Reports are public.</b> Leave out names, contact details, private links, screenshots of personal information and original files.</p>
      <h2>Report a bug</h2><p>Include the tool name, browser, device and the steps that led to the problem. For example, “In Resize Image on Android Chrome, I chose 800 px and the preview stayed at 1,200 px.”</p>
      <a class="launchAction" href="${issues}/new?title=Bug%20report%20-%20">Report a bug ↗</a>
      <h2>Suggest a change</h2><p>What were you trying to do? Tell us which step took too long or which tool you wish you had.</p>
      <a class="launchAction" href="${issues}/new?title=Suggestion%20-%20">Give feedback ↗</a>
-     <p>GitHub opens a draft for you to review. Unfaff attaches nothing and sends no report automatically.</p>`],
-    ["offline","Install Unfaff","Add Unfaff to your home screen and save twelve everyday tools for use without an internet connection.",
-     `<p>Keep Unfaff handy without signing up. You can install the shortcut and save offline tools independently.</p>
-     <button id="installApp" class="launchAction" hidden>Install Unfaff</button>
+     <p>GitHub opens a draft for you to review. Big Yellow Button attaches nothing and sends no report automatically.</p>`],
+    ["offline","Install Big Yellow Button","Add Big Yellow Button to your home screen and save twelve everyday tools for use without an internet connection.",
+     `<p>Keep Big Yellow Button handy without signing up. You can install the shortcut and save offline tools independently.</p>
+     <button id="installApp" class="launchAction" hidden>Install Big Yellow Button</button>
      <p>On iPhone, open this page in Safari and choose Share, then Add to Home Screen. On Android or desktop, look for Install or Add to Home screen in your browser menu.</p>
      <h2>Keep 12 tools offline</h2><p>Save the pages and software for the tools below. No personal files are included. Open this page in the installed app to save them there. Clearing site data removes offline access.</p>
      <button class="launchAction" id="saveOffline" disabled>Save offline tools</button> <button id="removeOffline" hidden>Remove offline tools</button>

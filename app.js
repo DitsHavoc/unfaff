@@ -328,7 +328,7 @@ function quickSizes() {
     const title = selected?.dataset.title || tools[0][1];
     const desc = selected?.dataset.desc || tools[0][3];
     history.replaceState(history.state, "", path);
-    document.title = title + " | Unfaff";
+    document.title = title + " | Big Yellow Button";
     $("header h1").textContent = title;
     $("header p").textContent = desc;
     $("link[rel=canonical]").href = path;
@@ -336,7 +336,7 @@ function quickSizes() {
     const canonical = $("link[rel=canonical]").href;
     const share = new URL("/share/" + path.split("/")[1] + ".png",canonical).href;
     $('meta[property="og:url"]').content = canonical;
-    $('meta[property="og:image:alt"]').content = title + " on Unfaff";
+    $('meta[property="og:image:alt"]').content = title + " on Big Yellow Button";
     for (const [key,value] of Object.entries({title:document.title, image:share, description:$("meta[name=description]").content}))
       for (const el of all('meta[property="og:'+key+'"],meta[name="twitter:'+key+'"]')) el.content = value;
     const schema = $('script[type="application/ld+json"]');
@@ -535,7 +535,7 @@ async function picture(val,mode) {
   if (files.length === 1) {
     say(out.blob === files[0] ? "Already within your limit. Original kept." :
       "Ready · " + stats(files[0].size,out.blob.size));
-    save(out.blob,out.blob === files[0] ? files[0].name : "unfaff." + out.ext);
+    save(out.blob,out.blob === files[0] ? files[0].name : "big-yellow-button." + out.ext);
     if (!batchImage() && i !== 9 && $("#compare").hidden) preview(out.blob);
     return;
   }
@@ -558,7 +558,7 @@ async function picture(val,mode) {
     const name = String(n+1).padStart(2,"0") + "-" + base + "." + ext;
     entries[name] = new Uint8Array(await result.blob.arrayBuffer());
   }
-  save(new Blob([zipSync(entries,{level:0})],{type:"application/zip"}),"unfaff-images.zip");
+  save(new Blob([zipSync(entries,{level:0})],{type:"application/zip"}),"big-yellow-button-images.zip");
   say(files.length + " images ready · " + stats(before,after));
 }
 
@@ -1013,7 +1013,7 @@ async function documents(val, mode) {
   for (const {file,index} of order) dest.addPage(groups[file][index]);
   save(
     new Blob([await dest.save()], { type: "application/pdf" }),
-    "unfaff.pdf",
+    "big-yellow-button.pdf",
   );
   say("Ready · " + dest.getPageCount() + " page(s)");
 }
@@ -1056,7 +1056,7 @@ async function archive(val) {
     }
     save(
       new Blob([zipSync(entries, { level: 4 })], { type: "application/zip" }),
-      "unfaff.zip",
+      "big-yellow-button.zip",
     );
   }
 }

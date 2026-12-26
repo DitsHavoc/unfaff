@@ -6,7 +6,7 @@ with sync_playwright() as w:
     b=w.chromium.launch(executable_path=os.getenv("CHROME"))
     p=b.new_page(has_touch=True)
     p.set_default_timeout(6000)
-    p.goto("http://127.0.0.1:8077/button-preview/")
+    p.goto("http://127.0.0.1:8077/")
     p.evaluate("document.fonts.ready")
     button=p.get_by_role("button",name="Choose files")
     for width in [320,390,740,768,1024,1280]:

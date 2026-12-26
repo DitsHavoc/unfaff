@@ -41,53 +41,25 @@ const photo =
   box(-40, -30, 80, 56, sky, 1) +
   dot(19, -15, 7, yellow) +
   p("M-40 15L-16 -13L6 10L17 1L40 21V26H-40Z", mint);
-export const logo = svg(
-  "-34 -34 68 68",
-  p(
-    "M-9 -24C-7 -37 10 -33 11 -23C22 -31 33 -17 23 -9C38 -6 33 12 23 11C31 25 14 31 9 23C6 37 -11 34 -11 23C-25 31 -31 15 -23 9C-38 5 -33 -12 -23 -11C-31 -24 -15 -31 -9 -24Z",
-    yellow,
-  ) + g("scale(.62)", face),
-);
-export const hero = svg(
-  "0 0 430 262",
-  '<ellipse cx="220" cy="239" rx="133" ry="9" fill="#e9ac23" stroke="none"/>' +
-    g("translate(66 50)", star) +
-    g("translate(350 173) scale(.76)", star) +
-    p(
-      "M104 70L89 59M110 55L104 39M365 130l17 5M367 117l14 -4M45 195l-13 9M52 205l-6 13",
-    ) +
-    '<g class="float">' +
-    g("translate(340 60) rotate(17) scale(.93)", photo) +
-    "</g>" +
-    g(
-      "translate(80 147) rotate(-19)",
-      sheet + g("translate(0 9) scale(.74)", face),
-    ) +
-    g(
-      "translate(214 130) rotate(-6)",
-      p(
-        "M-29 76Q-24 105 -58 96Q-73 91 -83 108H-15L-10 76M34 72Q33 98 61 94Q84 92 83 108H18L14 76",
-        ink,
-      ) +
-        box(-91, -84, 191, 164, lilac, 21) +
-        box(-91, -84, 173, 164, paper, 21) +
-        box(-76, -69, 142, 110, ink, 20) +
-        box(-70, -62, 134, 100, mint, 18) +
-        g("translate(-6 -13) scale(1.6)", face) +
-        p("M-54 -40l7 -7M-50 -29l16 -16") +
-        dot(-61, 60, 6, red) +
-        box(7, 56, 52, 7, ink, 3) +
-        p("M-90 3Q-132 -2 -131 39M98 16Q131 22 129 -17"),
-    ) +
-    g(
-      "translate(82 180) rotate(-30)",
-      box(-21, -16, 42, 32, paper, 14) + p("M-11 -15v12M0 -15v12M11 -15v12"),
-    ) +
-    g(
-      "translate(336 94) rotate(22)",
-      box(-21, -16, 42, 32, paper, 14) + p("M-11 -15v12M0 -15v12M11 -15v12"),
-    ),
-);
+// Keep the default face legible at favicon size, independent of saved outfits.
+export const logo = `<svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="#201e20">
+  <circle cx="64" cy="66" r="61"/>
+  <circle cx="64" cy="62" r="57" fill="#f59915"/>
+  <circle cx="64" cy="59" r="56" fill="#ffdc24" stroke="#201e20" stroke-width="5"/>
+  <path d="M19 42Q31 12 64 11" stroke="#fff6a4" fill="none" stroke-width="5" stroke-linecap="round"/>
+  <g transform="rotate(-6 64 60)">
+    <path d="M31 30Q39 19 50 24M74 27Q84 23 91 31" fill="none" stroke="#201e20" stroke-linecap="round" stroke-width="4"/>
+    <ellipse cx="47" cy="51" rx="19" ry="22" fill="white" stroke="#201e20" stroke-width="4"/>
+    <ellipse cx="81" cy="54" rx="16" ry="18" fill="white" stroke="#201e20" stroke-width="4"/>
+    <ellipse cx="49" cy="52" rx="12" ry="15"/><ellipse cx="80" cy="55" rx="11" ry="13"/>
+    <path fill="white" d="M45 38Q46 45 53 46Q46 47 45 54Q44 47 37 46Q44 45 45 38"/>
+    <circle cx="77" cy="50" r="4" fill="white"/>
+    <ellipse cx="64" cy="70" rx="7" ry="5" fill="#ff9537" stroke="#201e20" stroke-width="3"/>
+    <path d="M38 77Q64 84 89 74C81 110 48 111 38 77Z"/>
+    <path d="M53 94Q58 88 65 92Q71 86 77 92Q66 104 53 94" fill="#ff6982"/>
+    <circle cx="23" cy="68" r="2.5"/><circle cx="30" cy="73" r="2"/><circle cx="104" cy="66" r="2.5"/><circle cx="98" cy="71" r="2"/>
+  </g>
+</svg>`;
 const zip =
   p("M-56 -34H-14L-4 -23H56V39H-56Z", yellow) +
   box(-56, -17, 112, 56, "#ffac32") +

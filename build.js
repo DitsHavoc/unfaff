@@ -7,7 +7,7 @@ import { additions, guides, release3, playground } from "./catalogue.js";
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
 import fs from "node:fs";
-import { art, hero, logo } from "./art.js";
+import { art, logo } from "./art.js";
 const tools = [
   [
     "compress-image",
@@ -152,7 +152,7 @@ const tools = [
 ];
 tools.push(...additions, ...release3, ...playground,
   ["word-to-pdf","Word to PDF","PDFs","Turn a DOCX into a PDF with selectable text.","For simple Word documents with text, pictures and tables. Layout, fonts and page breaks may change. Headers, footers, text boxes and tracked changes are not fully supported. For older DOC files, save a DOCX in Word first."],
-  ["protect-pdf","Password Protect PDF","PDFs","Require a password to open a copy of your PDF.","Use a unique password and keep it somewhere safe. Unfaff cannot recover it. Test the new copy before sharing and send the password separately."],
+  ["protect-pdf","Password Protect PDF","PDFs","Require a password to open a copy of your PDF.","Use a unique password and keep it somewhere safe. Big Yellow Button cannot recover it. Test the new copy before sharing and send the password separately."],
   ["unlock-pdf","Unlock PDF","PDFs","Enter the current opening password to save an unlocked copy.","Use this only for documents you have permission to unlock. You need the existing password. The downloaded copy can be opened by anyone."],
   ["pdf-to-excel","PDF to Excel","PDFs","Extract selectable PDF text into an XLSX workbook.","Best for simple tables with aligned columns. Each page gets a sheet. Check the preview and totals before use. Scanned images need text recognition first."],
   ["compress-video","Video Compressor","Media","Shrink a video to MP4 and choose whether to keep its sound.","Choose a quality level. The video keeps its proportions and won’t be enlarged. Some clips are already efficiently compressed. Check the size before replacing your original."],
@@ -324,7 +324,22 @@ const cards = tools.map(
     `<a href="/${url}/" class="card c${i % 8}" data-cat="${cat}" data-i="${i}"><span class="arrow">${icon("arrow-up-right")}</span>${art(i)}<strong>${title}</strong><small>${desc}</small></a>`,
 );
 const picker = `<input id="file" hidden type="file" multiple><button id="pick">${icon("folder-open")} Choose files</button>`;
-const home = `<section id="hero"><div><h1>Drop a file here</h1><p>We’ll check it on your device and suggest a fix.</p><div class="row">${picker}<span>${icon("lock-keyhole")} Files stay on your device</span></div></div>${hero}</section><div id="suggest" hidden></div><details id="jobs"><summary>Just fix it · 6 ready-made workflows</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; offline ↓</a></div><div id="guideMatch" hidden></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const homePicker = `<section id="hero">
+  <input id="file" hidden type="file" multiple>
+  <h1><button id="pick" type="button" aria-label="Choose files or drop them here" aria-describedby="local-files">
+    <span class="cap">
+      ${fs.readFileSync("button-face.svg", "utf8")}
+      <span class="words">
+        <span class="choose">Choose files</span><span class="release">Let go!</span>
+        <span class="hint">or drop them here for a quick fix</span>
+      </span>
+    </span>
+  </button></h1>
+</section>
+<div class="button-tools"><span id="local-files">${icon("lock-keyhole")} Files stay on your device</span>
+<button hidden id="style-me" type="button" aria-haspopup="dialog">${icon("palette")} Style me</button></div>
+<div id="style-note" role="status"></div>`;
+const home = `${homePicker}<div id="suggest" hidden></div><details id="jobs"><summary>Just fix it · 6 ready-made workflows</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; offline ↓</a></div><div id="guideMatch" hidden></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const task = targets[route-tools.length-presets.length];
   const i = task ? task[0] : route >= tools.length ? 0 : route;
@@ -380,7 +395,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Unfaff</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}Unfaff</a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Unfaff &nbsp; · &nbsp; v1.2.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Unfaff processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i < 0 ? `<label>${icon("search")}<input type="search" placeholder="Search tools" aria-label="Search tools"></label>` : ""}<button id="random">${icon("dices")}Surprise me</button></div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v1.2.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -442,6 +457,7 @@ fs.appendFileSync("dist/licences.txt", "\n\nFFmpeg.wasm · @ffmpeg/core 0.12.10 
 for(const name of ["exceljs","papaparse"])
   fs.appendFileSync("dist/licences.txt","\n"+name+"\n"+fs.readFileSync("node_modules/"+name+"/LICENSE","utf8"));
 const landing = fs.readFileSync("dist/index.html", "utf8");
+fs.writeFileSync("dist/index.html",landing.replace("<body", '<link rel="stylesheet" href="/button.css"><script defer src="/button-eyes.js"></script><script defer src="/button-style.js"></script><body'));
 const creative =
   landing
     .slice(0, landing.indexOf('<section id="hero">'))
@@ -460,24 +476,24 @@ fs.writeFileSync("dist/creative/index.html", creative);
 
 
 const info = [
-  ["about","About Unfaff","","How Unfaff works, what happens to your files and how to check a result before sharing it.","",-1,true],
-  ["privacy","Privacy and local processing","","What Unfaff stores in your browser, when it connects to other services and how to clear your local preferences.","",-1,true]
+  ["about","About Big Yellow Button","","How Big Yellow Button works, what happens to your files and how to check a result before sharing it.","",-1,true],
+  ["privacy","Privacy and local processing","","What Big Yellow Button stores in your browser, when it connects to other services and how to clear your local preferences.","",-1,true]
 ];
 const articles = [
-  `<p>Unfaff is a collection of free browser tools for everyday jobs. If an upload form rejects a photo or you need to send several pages as one file, start with the file you already have.</p>
-  <h2>Why Unfaff exists</h2><p>A form asks for 500 KB. Your phone gives you a 4 MB photo. You should be able to make it fit without creating an account or sending a copy to a stranger. That’s the idea behind Unfaff.</p>
+  `<p>Big Yellow Button is a collection of free browser tools for everyday jobs. If an upload form rejects a photo or you need to send several pages as one file, start with the file you already have.</p>
+  <h2>Why Big Yellow Button exists</h2><p>A form asks for 500 KB. Your phone gives you a 4 MB photo. You should be able to make it fit without creating an account or sending a copy to a stranger. That’s the idea behind Big Yellow Button.</p>
   <h2>What stays private</h2><p>The file tools work in your browser. You choose what to download and the original stays where it was. Some tools need extra software on first use. The <a href="/privacy/">privacy page</a> explains network requests and advertising. You can also <a href="/offline/">save 12 tools offline</a>.</p>
   <h2>Choose a starting point</h2>
   <p>Drop files on the <a href="/">homepage</a> for suggestions based on their format and size. If a form says “500 KB maximum”, try <a href="/compress-image-to-500kb/">the 500 KB preset</a>. Changing the limit keeps the original in place.</p>
   <p>For a batch, use <a href="/photos-to-a4-pdf/">photos to A4 PDF</a> to put scans in order or <a href="/compress-photos-for-email/">email photos</a> to split a size budget across several pictures.</p>
   <h2>Check your copy</h2><p>Open the download before you send it. Look for small text, the order of pages and any private details. Keep the original. Converting a document can change its layout, and compressing a photo can reduce detail.</p>
   <h2>If a tool stops</h2><p>Large files can use more memory than a phone has available. Close other tabs or try fewer files. Reloading clears the current selection. For a <a href="/redact-screenshot/">screenshot</a>, check every corner before you share it.</p>`,
-  `<h2>Files and text</h2><p>Unfaff processes your files and text in the browser. They are not sent to Unfaff for conversion. The site does not keep a library of your work. Downloads stay wherever you save them. Close the tab to end the session.</p>
-  <h2>Preferences on this device</h2><p>Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for unfaff.onrender.com in your browser settings to remove both lists. This also clears saved image settings and any offline tools. It leaves your downloads alone.</p><p>Image Crusher, Resize Image and Convert Image remember your last size or format in this browser. Use Reset settings in the tool to restore the default. Offline mode saves public pages, fonts and code on request. Feedback links open GitHub, where posted reports are public.</p>
+  `<h2>Files and text</h2><p>Big Yellow Button processes your files and text in the browser. They are not sent to Big Yellow Button for conversion. The site does not keep a library of your work. Downloads stay wherever you save them. Close the tab to end the session.</p>
+  <h2>Preferences on this device</h2><p>Your button design and the number of completed tasks (up to ten) are saved in this browser to unlock styles. Clearing site data resets the design and unlocks. Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for unfaff.onrender.com in your browser settings to remove both lists. This also clears saved image settings and any offline tools. It leaves your downloads alone.</p><p>Image Crusher, Resize Image and Convert Image remember your last size or format in this browser. Use Reset settings in the tool to restore the default. Offline mode saves public pages, fonts and code on request. Feedback links open GitHub, where posted reports are public.</p>
   <h2>Network requests</h2><p>Render hosts the pages, fonts, conversion software and background removal model. Requests can include your IP address, browser information and the page URL. A page address can reveal the tool you used. Find My IP contacts <a href="https://www.ipify.org/">ipify</a> when you request your public address.</p>
-  <h2>Permissions and tracking</h2><p>Some device tools need access to your microphone, camera or screen. Choose what to share and revoke access in your browser’s site settings. Unfaff does not use visitor analytics.</p>
+  <h2>Permissions and tracking</h2><p>Some device tools need access to your microphone, camera or screen. Choose what to share and revoke access in your browser’s site settings. Big Yellow Button does not use visitor analytics.</p>
   <h2 id="advertising">Advertising and cookies</h2>
-  <p>The homepage and five help guides can show one Google AdSense banner below the content. When you approach the banner, Google receives network information such as your IP address, browser and page address to check privacy settings and provide advertising. Unfaff does not send your selected files to Google.</p>
+  <p>The homepage and five help guides can show one Google AdSense banner below the content. When you approach the banner, Google receives network information such as your IP address, browser and page address to check privacy settings and provide advertising. Big Yellow Button does not send your selected files to Google.</p>
   <p>Google and its partners may use cookies or similar identifiers for ad delivery, personalisation, measurement and fraud prevention, depending on your choices and location. Where European consent rules apply, you can decline and still use every tool. To revisit your choice, scroll to the bottom of the <a href="/">homepage</a> and use “Privacy and cookie settings” when available.</p>
   <p>Read <a href="https://policies.google.com/technologies/partner-sites">how Google uses data on partner sites</a> or manage personalised ads at <a href="https://myadcenter.google.com/">My Ad Centre</a>.</p>
   <h2>Before sharing</h2><p>Photos may contain location tags. A file that already meets a size limit can be returned unchanged. Use <a href="/remove-image-metadata/">Remove Image Metadata</a> for a fresh copy and check any clues visible in the picture itself.</p>`
@@ -488,7 +504,7 @@ for(const [path,title,description,content] of extras){
 }
 info.forEach(([path,title],n)=>{
   fs.mkdirSync("dist/"+path,{recursive:true});
-  fs.writeFileSync("dist/"+path+"/index.html",`<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><body><main class="infoPage"><div class="bar"><a class="brand" href="/">${logo}Unfaff</a></div><div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><h1>${title}</h1>${articles[n]}<footer>${standardLinks}<a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a></footer></main><script type="module" src="/return.js"></script></body></html>`);
+  fs.writeFileSync("dist/"+path+"/index.html",`<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><body><main class="infoPage"><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a></div><div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><h1>${title}</h1>${articles[n]}<footer>${standardLinks}<a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a></footer></main><script type="module" src="/return.js"></script></body></html>`);
 });
 publish(base,[
   ...info,
@@ -497,29 +513,15 @@ publish(base,[
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);
 
-const homePicker = `<section id="hero">
-  <input id="file" hidden type="file" multiple>
-  <h1><button id="pick" type="button" aria-label="Choose files or drop them here" aria-describedby="local-files">
-    <span class="cap">
-      ${fs.readFileSync("button-face.svg", "utf8")}
-      <span class="words">
-        <span class="choose">Choose files</span><span class="release">Let go!</span>
-        <span class="hint">or drop them here for a quick fix</span>
-      </span>
-    </span>
-  </button></h1>
-</section>
-<div class="button-tools"><span id="local-files">${icon("lock-keyhole")} Files stay on your device</span>
-<button hidden id="style-me" type="button" aria-haspopup="dialog">${icon("palette")} Style me</button></div>
-<div id="style-note" role="status"></div>`;
-// Keep the experiment off the public homepage and out of the sitemap.
 copy("button-eyes.js", "button-eyes.js");
 copy("button-style.js", "button-style.js");
-const buttonPreview = fs.readFileSync("dist/index.html", "utf8")
-  .replace("</head>", '<meta name="robots" content="noindex"><style>' + fs.readFileSync("button-preview.css", "utf8") + '</style><script defer src="/button-eyes.js"></script><script defer src="/button-style.js"></script></head>')
-  .replace(/<section id="hero">.*?<\/section>/s, () => homePicker);
+copy("button-preview.css", "button.css");
+// Old preview bookmarks still open the public homepage or its wardrobe.
 fs.mkdirSync("dist/button-preview", { recursive: true });
-fs.writeFileSync("dist/button-preview/index.html", buttonPreview);
+fs.writeFileSync("dist/button-preview/index.html", `<!doctype html><html lang="en-GB"><head>
+<meta charset="utf-8"><title>Big Yellow Button</title><meta name="robots" content="noindex">
+<link rel="canonical" href="${base}/"><script>location.replace("/"+location.hash)</script>
+<meta http-equiv="refresh" content="0;url=/"></head><body><a href="/">Big Yellow Button</a></body></html>`);
 
 const offlinePaths=[
   "/offline/", ...offlineIds.map(id=>"/"+tools[id][0]+"/"), ...presets.map(row=>"/"+row[0]+"/"),

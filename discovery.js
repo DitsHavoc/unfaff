@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import opentype from "opentype.js";
 import { Resvg } from "@resvg/resvg-js";
-import { art, hero, logo } from "./art.js";
+import { art, logo } from "./art.js";
 
 const font = opentype.loadSync("node_modules/@fontsource/nunito/files/nunito-latin-900-normal.woff");
 const ink = "#201e20";
@@ -35,10 +35,10 @@ function social(path,title,id) {
   png(path,1200,630,`
     <rect width="1200" height="630" fill="#fffcf5"/>
     <circle cx="1030" cy="310" r="358" fill="${accent}" stroke="${ink}" stroke-width="6"/>
-    ${place(logo,56,48,78,78)}${draw("Unfaff",148,108,57,350)}
+    ${place(logo,56,48,78,78)}${draw("Big Yellow Button",148,106,51,490)}
     ${lines.map((line,n)=>draw(line,58,345+(n-(lines.length-1)/2)*85,78,592)).join("")}
     ${draw("Free tools in your browser",62,560,36,610)}
-    ${id === -1 ? place(hero,692,130,490,360) : place(art(id===-2?53:id).replace(">JPG</text>",">"+(path==="webp-to-png"?"PNG":path==="png-to-webp"?"WebP":"JPG")+"</text>"),649,92,566,446)}`);
+    ${id === -1 ? place(logo,728,80,448,448) : place(art(id===-2?53:id).replace(">JPG</text>",">"+(path==="webp-to-png"?"PNG":path==="png-to-webp"?"WebP":"JPG")+"</text>"),649,92,566,446)}`);
 }
 const names = {
   0:"Compress images to a file size limit", 1:"Merge PDFs and rearrange pages",
@@ -71,14 +71,14 @@ export function publish(base, pages) {
     const url = base+"/"+(path?path+"/":"");
     const image = "share/"+(path||"home")+".png";
     const name = custom ? title : names[id] || title;
-    const fullTitle = name+" | Unfaff";
+    const fullTitle = !path ? "Big Yellow Button | Free image, PDF and everyday tools" : name.endsWith("Big Yellow Button") ? name : name+" | Big Yellow Button";
     const hint = (help||"").split(/(?<=\.) /)[0];
     const summary = description+(hint && description.length+hint.length<156 ? " "+hint : "");
     social(image,title,id);
     const schema = {
       "@context":"https://schema.org", "@type":!path || path==="creative" || path==="guides"?"CollectionPage":path==="contact"?"ContactPage":path==="about"?"AboutPage":"WebPage",
       name, description:summary, url, inLanguage:"en-GB", image:base+"/"+image,
-      isPartOf:{"@type":"WebSite",name:"Unfaff",url:base+"/"}
+      isPartOf:{"@type":"WebSite",name:"Big Yellow Button",url:base+"/"}
     };
     const head = `${!path ? [...owners].map(value => '<meta name="google-site-verification" content="'+value+'" />').join("\n") : ""}
 ${counters}<title>${esc(fullTitle)}</title>
@@ -88,14 +88,14 @@ ${counters}<title>${esc(fullTitle)}</title>
 <link rel="apple-touch-icon" href="/app-180.png">
 <meta name="theme-color" content="#ffda59">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Unfaff">
+<meta property="og:site_name" content="Big Yellow Button">
 <meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(summary)}">
 <meta property="og:image" content="${base}/${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(title)} on Unfaff">
+<meta property="og:image:alt" content="${esc(title)} on Big Yellow Button">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(fullTitle)}">
 <meta name="twitter:description" content="${esc(summary)}">
@@ -114,7 +114,7 @@ ${counters}<title>${esc(fullTitle)}</title>
     return {src,sizes:n+"x"+n,type:"image/png"};
   });
   fs.writeFileSync("dist/site.webmanifest",JSON.stringify({
-    name:"Unfaff",short_name:"Unfaff",start_url:"/",display:"standalone",
+    name:"Big Yellow Button",short_name:"Big Yellow Button",start_url:"/",display:"standalone",
     background_color:"#fffcf5",theme_color:"#ffda59",icons
   }));
 }

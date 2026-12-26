@@ -92,13 +92,15 @@ h2 {
   letter-spacing: -0.025em;
 }
 .brand {
-  font-size: 40px;
+  font-size:clamp(25px,3vw,36px);
+  white-space:nowrap;
+  line-height:.96;
   letter-spacing: -0.04em;
   margin-right: auto;
 }
 .brand svg {
   width: 48px;
-  transform: rotate(-13deg);
+  flex:none;
 }
 .brand:hover svg {
   transform: rotate(18deg);
@@ -479,7 +481,7 @@ kbd,
     gap: 12px;
   }
   .brand {
-    font-size: 32px;
+    font-size:clamp(17px,5.4vw,24px);
   }
   .brand svg {
     width: 39px;
@@ -1217,3 +1219,17 @@ footer { flex-wrap:wrap; gap:12px; }
 .tableTool #drop.loaded { display:block; }
 .tableTool #drop.loaded .localNote { display:none; }
 .tableTool #controls > .tableOptions { flex:1 1 100%; }
+
+@media(max-width:980px) {
+  .bar { gap:10px; }
+  .brand { gap:6px; }
+  .brand span span { display:block; }
+}
+@media(max-width:420px) {
+  .bar { gap:6px; }
+  .bar #random { padding:9px 10px; gap:5px; }
+  .bar #heart { padding:5px 8px; }
+}
+@media(max-width:365px) {
+  .bar #random svg { display:none; }
+}
