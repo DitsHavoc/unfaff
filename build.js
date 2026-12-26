@@ -499,21 +499,24 @@ publish(base,[
 
 const homePicker = `<section id="hero">
   <input id="file" hidden type="file" multiple>
-  <h1><button id="pick" type="button" aria-label="Press me! Choose files or drop them here" aria-describedby="local-files">
+  <h1><button id="pick" type="button" aria-label="Choose files or drop them here" aria-describedby="local-files">
     <span class="cap">
       ${fs.readFileSync("button-face.svg", "utf8")}
       <span class="words">
-        <span class="choose">Press me!</span><span class="release">Let go!</span>
-        <span class="hint">Choose files or drop them here</span>
+        <span class="choose">Choose files</span><span class="release">Let go!</span>
+        <span class="hint">or drop them here for a quick fix</span>
       </span>
     </span>
   </button></h1>
 </section>
-<span id="local-files">${icon("lock-keyhole")} Files stay on your device</span>`;
+<div class="button-tools"><span id="local-files">${icon("lock-keyhole")} Files stay on your device</span>
+<button hidden id="style-me" type="button" aria-haspopup="dialog">${icon("palette")} Style me</button></div>
+<div id="style-note" role="status"></div>`;
 // Keep the experiment off the public homepage and out of the sitemap.
 copy("button-eyes.js", "button-eyes.js");
+copy("button-style.js", "button-style.js");
 const buttonPreview = fs.readFileSync("dist/index.html", "utf8")
-  .replace("</head>", '<meta name="robots" content="noindex"><style>' + fs.readFileSync("button-preview.css", "utf8") + '</style><script defer src="/button-eyes.js"></script></head>')
+  .replace("</head>", '<meta name="robots" content="noindex"><style>' + fs.readFileSync("button-preview.css", "utf8") + '</style><script defer src="/button-eyes.js"></script><script defer src="/button-style.js"></script></head>')
   .replace(/<section id="hero">.*?<\/section>/s, () => homePicker);
 fs.mkdirSync("dist/button-preview", { recursive: true });
 fs.writeFileSync("dist/button-preview/index.html", buttonPreview);

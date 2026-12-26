@@ -31,7 +31,7 @@
 }
 #hero .words { display:flex; flex-direction:column; align-items:center; }
 #hero .words { gap:clamp(10px,1.4cqw,16px); }
-#hero .button-face { width:32%; max-height:91%; overflow:visible; transform:rotate(-6deg); transition:transform .22s; }
+#hero .button-face { width:32%; max-height:82%; overflow:visible; transform:rotate(-6deg); transition:transform .22s; }
 #hero .pupil { transform:var(--look,translate(4px,3px)); transition:transform .09s ease-out; }
 #hero .eye,#hero .brow { transform-box:fill-box; transform-origin:center; }
 #hero .brow { transition:transform .18s; }
@@ -50,7 +50,7 @@
   @keyframes wink { 0%,100% { transform:scaleY(1); } 25%,70% { transform:scaleY(.08); } }
 }
 #hero .words > :is(.choose,.release) {
-  font:400 11.7cqw/.87 Bangers,sans-serif;
+  font:400 9.6cqw/.87 Bangers,sans-serif;
   letter-spacing:.01em; transform:rotate(-4deg);
   text-shadow:2px 3px white,4px 6px #ed8711;
 }
@@ -65,12 +65,45 @@
   box-shadow:inset 0 6px #fff793,inset 0 -6px #ffb600,0 2px #ef8610,0 6px var(--ink);
   transition-duration:.065s;
 }
-#local-files { display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; margin-top:23px; }
+#local-files { display:flex; align-items:center; justify-content:center; gap:6px; font-size:14px; }
 #local-files svg { width:16px; }
 @container (max-width:660px) {
   #hero #pick { height:min(100cqw,370px); }
   #hero .cap { inset:0 2% 10%; flex-direction:column; gap:2%; }
-  #hero .button-face { width:min(52cqw,201px); max-height:49%; }
-  #hero .words > :is(.choose,.release) { font-size:min(16cqw,70px); }
+  #hero .button-face { width:min(52cqw,201px); max-height:46%; }
+  #hero .words > :is(.choose,.release) { font-size:min(13cqw,64px); }
   #hero .hint { max-width:17ch; font-size:clamp(15px,4.6cqw,20px); text-wrap:balance; }
+}
+.button-tools { display:flex; justify-content:center; align-items:center; gap:8px 20px; margin:24px auto 10px; flex-wrap:wrap; }
+#style-me { border-radius:30px; padding:9px 15px; background:#e5ddff; font-size:16px; box-shadow:2px 2px; }
+#style-me svg { width:20px; }
+#style-note { text-align:center; font-size:14px; }
+#wardrobe { padding:clamp(10px,3vw,24px); width:min(480px,96vw); max-height:94dvh; background:#fffcf5; }
+#wardrobe header,#wardrobe .actions { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+#wardrobe h2 { margin:0; font:600 clamp(21px,5vw,30px) Fred,sans-serif; }
+#wardrobe button { min-height:42px; margin:0; font:800 clamp(13px,3.5vw,16px) Nun,sans-serif; padding:6px; }
+#wardrobe .cancel { border-radius:50%; width:42px; font-size:22px; }
+#wardrobe .portrait {
+  display:grid; place-items:center; width:min(50vw,27dvh,200px); aspect-ratio:1;
+  margin:8px auto 20px; border:4px solid; border-radius:50%;
+  background:radial-gradient(circle at 40% 24%,#fff680,#ffda14 60%,#ffbf00);
+  box-shadow:inset 0 6px #fff7ac,0 6px #ef8610,0 10px var(--ink);
+}
+#wardrobe .button-face { width:90%; overflow:visible; transform:rotate(-5deg); }
+#wardrobe .gulp,#wardrobe .squint { display:none; }
+#wardrobe .parts,#wardrobe .looks { display:grid; gap:5px; grid-template-columns:repeat(5,1fr); margin:10px 0; }
+#wardrobe .parts button { padding:2px; background:transparent; border-color:transparent; text-transform:capitalize; }
+#wardrobe .parts button[aria-pressed=true] { color:white; background:var(--ink); }
+#wardrobe .looks { grid-template-columns:repeat(4,1fr); margin-bottom:18px; }
+#wardrobe .looks button { flex-direction:column; background:#fff; padding:10px 1px 6px; }
+#wardrobe .looks button[aria-pressed=true] { background:#ffde4e; box-shadow:2px 3px; }
+#wardrobe .looks svg { background:#ffdb26; border-radius:50%; padding:9% 3% 6%; width:85%; aspect-ratio:1; }
+#wardrobe .actions button { flex:auto; }
+#wardrobe .shuffle { background:#e5ddff; }
+#wardrobe .save { background:var(--ink); color:white; }
+#wardrobe small { display:block; text-align:center; margin-top:10px; }
+@media(max-width:420px){
+  #local-files { font-size:12px; gap:3px; }
+  #style-me { font-size:14px; padding:10px; gap:5px; }
+  .button-tools { column-gap:9px; }
 }

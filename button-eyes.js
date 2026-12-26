@@ -16,7 +16,7 @@
       const box = eye.getBoundingClientRect();
       const dx = target.x - box.left - box.width / 2;
       const dy = target.y - box.top - box.height / 2;
-      const scale = 14 / Math.max(35, Math.hypot(dx, dy));
+      const scale = 11 / Math.max(35, Math.hypot(dx, dy));
       eye.style.setProperty("--look", "translate(" + dx*scale + "px," + dy*scale + "px)");
     }
   }
