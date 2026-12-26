@@ -22,6 +22,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
     with p.expect_file_chooser() as choice:
         p.click(".stepActions button:first-child")
     choice.value.set_files(photo)
+    p.wait_for_selector(".dropFixes button",state="attached")
+    if p.locator(".quickPhoto").count(): p.click("#suggest summary")
     p.wait_for_selector(".dropFixes button")
     check("Step 2")
     p.get_by_role("button",name="Make the file smaller",exact=True).click()

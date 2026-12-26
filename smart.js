@@ -69,7 +69,7 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,job
     used.add(n);
     add(parent,"button",label||tools[n][1],()=>openTool(n,batch,slug,preset));
   }
-  let message="";
+  let message="", quick=false, hasTags=false;
   if (choices.includes(0)) {
     let info={};
     if(single) {
@@ -78,6 +78,8 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,job
       if (!note.isConnected) return;
     }
     const {w,h,tags}=info;
+    hasTags=!!tags;
+    quick=single && /\.(jpe?g|png|webp|bmp|avif)$/i.test(file.name) && w && w*h<=32000000 && Math.max(w,h)<=16384;
     if(w) title.textContent+=" · "+w+" × "+h+" px";
     if(!/\.(png|jpe?g|webp)$/i.test(file.name) || w*h>32000000 || Math.max(w,h)>16384)
       choices=choices.filter(n=>n<68);
@@ -156,5 +158,16 @@ export async function smartDrop(panel,batch,choices,{add,tools,size,openTool,job
   summary.textContent="More tools ("+list.childElementCount+")";
   more.hidden=!list.childElementCount;
   note.textContent=message||"Choose a fix. Your original stays on this device.";
-  panel.scrollIntoView({block:"nearest"});
+  if(quick) {
+    const box=add(panel,"div","");
+    box.className="quickPhoto";
+    title.before(box);
+    prompt.remove();
+    more.append(fixes,panel.querySelector(".jobBar"),list);
+    summary.textContent="More tools and manual settings";
+    if(hasTags) note.textContent="Metadata detected. This photo may contain private details.";
+    else note.textContent="";
+    jobs.quick(file,box,hasTags);
+    panel.scrollIntoView({block:"start"});
+  } else panel.scrollIntoView({block:"nearest"});
 }

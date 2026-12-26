@@ -1255,3 +1255,37 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 .coach[data-stage=ready] .stepArt svg:nth-child(3),
 .coach[data-stage=other] .stepArt svg:last-child,
 .coach:is([data-stage=settings],[data-stage=choose],[data-stage=job],[data-stage=recover]) .stepArt svg:nth-child(2){display:block}
+
+/* Quick photo choices */
+.quickPhoto{width:100%;text-align:left;scroll-margin-top:20px}
+.quickIntro{display:flex;align-items:center;gap:16px}
+.quickIntro h2{font-size:clamp(1.4rem,4vw,2rem);margin:0;line-height:1.12}
+.miniButton{flex:none;display:grid;place-items:center;width:clamp(56px,11vw,84px);aspect-ratio:1;background:var(--sun);border:3px solid;border-radius:50%;box-shadow:0 3px #ff9418,0 6px #201e20}
+.miniButton .button-face{width:83%;overflow:visible;transform:translateY(6%) rotate(-6deg)}
+.miniButton :is(.gulp,.squint){display:none}
+@media(prefers-reduced-motion:no-preference){
+  .miniButton.cheer{animation:cheer .45s ease-out}
+  @keyframes cheer{45%{transform:translateY(-9px) rotate(10deg)}}
+}
+.quickPhoto p{margin:.9rem 0;line-height:1.45}
+.quickGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;padding:0 4px 6px 0}
+#suggest .quickPhoto button{font-size:1rem;min-height:46px}
+#suggest .quickGrid button{text-align:left;display:grid;justify-content:stretch;align-content:start;gap:4px;padding:14px;border-radius:18px}
+.quickGrid button:first-child,.quickPhoto .download{background:var(--sun);color:#201e20}
+.quickGrid strong{font-size:1.18rem;line-height:1.12}
+.quickGrid span{font:650 1rem/1.26 Nun,sans-serif}
+.quickPhoto>button,.dropFooter details[open]>div{margin-top:16px}
+.quickSizes,.quickPhoto form,.quickResult{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.quickPhoto form{margin-top:20px;align-items:end}
+.quickPhoto label{display:grid;gap:6px;min-width:0}
+.quickPhoto input{width:100%;min-width:0;font-size:1.1rem}
+.quickResult img{max-width:100%;width:200px;max-height:210px;object-fit:contain;background:white;border:2px solid;border-radius:14px}
+.quickResult>div{display:grid;gap:12px;flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
+.quickResult .download{display:block;text-align:center;padding:14px;font-size:1.25rem}
+@media(max-width:810px){.quickGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){
+  .quickGrid{grid-template-columns:1fr;gap:10px}
+  #suggest .quickGrid button{padding:9px 12px;gap:2px}
+  .quickResult img{width:100%;max-height:145px}
+}
+#suggest .dropNote:empty{display:none}

@@ -147,7 +147,7 @@ async function openTool(n, batch, slug = tools[n][0], preset) {
     urls = [];
     document.body.dataset.limit = doc.body.dataset.limit;
     document.body.dataset.task = preset ?? doc.body.dataset.task;
-    if (i===-1) $("#suggest").replaceChildren();
+    if (i===-1) { jobs.reset(false); $("#suggest").replaceChildren(); }
     const guided = $(".coach")?.open;
     $("main").replaceWith(doc.querySelector("main"));
     if (guided && $(".coach")) $(".coach").open = true;
@@ -234,7 +234,7 @@ function receive(batch, append = false) {
     if (batch.length === 1 && isZip(batch[0])) choices = [15];
     if(batch.every(f=>/\.(xlsx|csv)$/i.test(f.name)) && batch.length<=2)
       choices=batch.length===2?[81]:[...(/\.csv$/i.test(batch[0].name)?[80]:[]),73,74,75,76,77,78,79,81,82];
-    smartDrop(panel, batch, choices, {add, tools, size, openTool, jobs, cancel:()=>opening++});
+    smartDrop(panel, batch, choices, {add, tools, size, openTool, jobs, cancel:()=>jobs.reset()});
     return;
   }
   clear();

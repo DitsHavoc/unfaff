@@ -74,7 +74,7 @@ export function mountHelp(i) {
       if (i === -1) button("Find a tool instead",()=>show(document.querySelector("#finder input") || document.querySelector("#finder")));
     } else if (state === "choose") {
       lesson("Step 2 of 3","Choose what to do","Pick an option below. Your file will come with you.");
-      button("Show my choices",()=>show(work.querySelector(".dropFixes button, .jobOrder")));
+      button("Show my choices",()=>show(work.querySelector(".quickGrid button, .quickPhoto button:not([hidden]), .dropFixes button, .jobOrder")));
     } else if (state === "job") {
       lesson("Step 2 of 3","Check the details",work.querySelector(".jobHelp").textContent);
       button("Show details",()=>show(work.querySelector(".jobHelp")));
@@ -91,7 +91,7 @@ export function mountHelp(i) {
       });
       button("Show settings",()=>show(work.querySelector(".tableOptions, .scanStage, #controls:not([hidden])") || work));
     } else if (state === "ready") {
-      lesson("Step 3 of 3","Save your copy","Press Download below. Your original stays unchanged. You can find the new copy in Downloads or the folder you choose.");
+      lesson("Step 3 of 3","Save your copy","Press Save or Download below. Your original stays unchanged. You can find the new copy in Downloads or the folder you choose.");
       button("Show download",()=>show(work.querySelector("a[download][href]")));
     } else {
       lesson("Getting started","What to do",how);

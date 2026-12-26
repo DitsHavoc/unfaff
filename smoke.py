@@ -34,6 +34,8 @@ with sync_playwright() as w:
         print(i, flush=True)
         if not i:
             p.set_input_files("#file", photo)
+            p.wait_for_selector(".dropFixes button",state="attached")
+            if p.locator(".quickPhoto").count(): p.click("#suggest summary")
             p.click("#suggest .dropFixes button")
             p.wait_for_selector("#go")
         else:

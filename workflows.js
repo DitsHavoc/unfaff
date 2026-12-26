@@ -1,3 +1,4 @@
+import {quickPhoto} from "./quick.js";
 import {loadPDF} from "./smart.js";
 
 const photos=".jpg,.jpeg,.png,.webp,.bmp,.avif";
@@ -21,7 +22,7 @@ async function picture(file,edge,square,encode,limit=Infinity) {
     const ctx=c.getContext("2d");
     const fit=edge/Math.max(img.width,img.height);
     let factor=square?fit:Math.min(1,fit);
-    for(let pass=0;pass<12;pass++) {
+    for(let pass=0;pass<20;pass++) {
       const w=Math.max(1,Math.round(img.width*factor)),h=Math.max(1,Math.round(img.height*factor));
       c.width=square?edge:w;
       c.height=square?edge:h;
@@ -31,6 +32,7 @@ async function picture(file,edge,square,encode,limit=Infinity) {
       ctx.drawImage(img,Math.floor((c.width-w)/2),Math.floor((c.height-h)/2),w,h);
       const blob=await encode(c,"jpeg",[.92,.84,.76][pass]||.72);
       if(blob.size<=limit) return blob;
+      if(w===1 && h===1 && pass>=3) break;
       if(pass>=2) factor*=.78;
     }
     throw Error("Try a smaller batch.");
@@ -87,9 +89,9 @@ export function workflows(api) {
   const {add,size,openTool,receive,cancel}=api;
   const menu=document.querySelector("#jobs"), panel=document.querySelector("#suggest");
   let revision=0, url;
-  function reset() {
+  function reset(cancelNavigation=true) {
     revision++;
-    cancel();
+    if(cancelNavigation) cancel();
     if(url) URL.revokeObjectURL(url);
     url=null;
     if(menu) menu.open=false;
@@ -208,6 +210,26 @@ export function workflows(api) {
       input.value="";
     };
   }
+  function quick(file,box,hasTags) {
+    async function make(key,limit) {
+      if(key==="print") {
+        const output=await prepare("pages",[file],api,()=>{});
+        return {...output,detail:"Your photo fits on one A4 page. Open the PDF to print it."};
+      }
+      const social=key==="social";
+      const target=limit ?? (key==="smaller"?Math.floor(file.size/2):key==="email"?1000000:2000000);
+      const unchanged=()=>({blob:file,name:"copy-"+file.name,detail:"I kept the original format and quality."});
+      if(key==="smaller" && file.size<2000)
+        return {...unchanged(),detail:"This file is already tiny. I kept its quality."};
+      if(!social && file.size<=target) return unchanged();
+      const blob=await picture(file,social?1080:key==="form"?4096:2048,social,api.encode,social?Infinity:target);
+      const name=file.name.replace(/\.[^.]+$/,"")+"-"+key+".jpg";
+      const detail=social?"A 1,080 × 1,080 JPG with white space where needed. Nothing cropped.":
+        "Your JPG fits within "+size(target)+". Transparent areas become white.";
+      return {blob,name,detail};
+    }
+    quickPhoto({file,box,add,size,make,reset,hasTags,preview:blob=>url=URL.createObjectURL(blob)});
+  }
   function suggest(batch,footer) {
     const available=tasks.filter(task=>matches(task,batch));
     if(!available.length) return;
@@ -219,5 +241,5 @@ export function workflows(api) {
   }
   const direct=tasks.find(t=>"flow:"+t[0]===document.body.dataset.task);
   if(direct) document.querySelector("#file").accept=direct[3];
-  return {suggest,reset,run:files=>start(direct,files)};
+  return {suggest,quick,reset,run:files=>start(direct,files)};
 }

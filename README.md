@@ -189,3 +189,9 @@ Limits per file are 10 MB, 30,000 rows, 256 columns and 150,000 cells per select
 Open **Help me through it** on the home page or a tool. The guide follows file selection, settings and downloads. Tools without a file picker use their own getting-started instructions. The guide stays open when the page carries a file into another tool. Download help opens in a new tab so the result stays available.
 
 Run `python qa/guide.py` against the local build on port 8077. The test covers keyboard opening, a 320px screen, preserving a photo after an invalid replacement, downloading the result and checking the suggested width.
+
+## v1.4 — Just Fix It
+
+Choose one supported photo on the homepage to see six actions. Just fix it uses a 2 MB target, email uses 1 MB and forms accept common limits or a custom limit in KB. Files already within the chosen limit stay byte-for-byte unchanged, including any metadata. Make it smaller targets half the input size and leaves tiny files under 2 KB alone. Re-encoded copies are JPGs with white behind transparent areas. Social posts fit a 1080 px square and printing produces a one-page A4 PDF.
+
+Use **More tools and manual settings** for the full set of original controls. Run `python qa/quick.py` against the local build to check the six outputs and selection changes.

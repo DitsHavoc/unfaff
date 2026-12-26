@@ -28,6 +28,8 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
     def load(files):
         p.goto(root)
         p.set_input_files("#file",files)
+        p.wait_for_selector(".dropFixes button",state="attached")
+        if p.locator(".quickPhoto").count(): p.click("#suggest summary")
         p.wait_for_selector(".dropFixes button")
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         return p.inner_text("#suggest")
