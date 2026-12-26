@@ -17,6 +17,7 @@ function copyButton(add, parent, label, value) {
     const b = e.currentTarget;
     try {
       await navigator.clipboard.writeText(value);
+      if (value) b.dispatchEvent(new Event("toolresult",{bubbles:true}));
       b.textContent = "Copied";
       setTimeout(() => (b.textContent = label), 1200);
     } catch {

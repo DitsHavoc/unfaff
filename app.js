@@ -1072,6 +1072,7 @@ function extras(c) {
       const key = e.code || e.key;
       if (!keys.has(key)) add(res, "kbd", key);
       keys.add(key);
+      if (keys.size === 1) pad.dispatchEvent(new Event("toolresult",{bubbles:true}));
       pad.textContent = key + " pressed";
       say(keys.size + " unique keys detected");
     };
@@ -1092,6 +1093,7 @@ function extras(c) {
         (panel.style.background = colours[++n % colours.length]);
       const stop = () => {
         if (document.fullscreenElement) document.exitFullscreen();
+        if (n >= 4) panel.dispatchEvent(new Event("toolresult",{bubbles:true}));
         panel.remove();
         document.removeEventListener("keydown", esc);
       };
@@ -1181,6 +1183,9 @@ function extras(c) {
             " min read",
         );
       };
+      input.addEventListener("change", () => {
+        if (input.value.trim()) input.dispatchEvent(new Event("toolresult",{bubbles:true}));
+      });
       input.oninput();
     } else {
       const output = add(res, "textarea", "");
@@ -1224,6 +1229,7 @@ function extras(c) {
           return say("Enter some text and choose a change first.");
         try {
           await navigator.clipboard.writeText(output.value);
+          output.dispatchEvent(new Event("toolresult",{bubbles:true}));
           say("Copied!");
         } catch {
           output.select();

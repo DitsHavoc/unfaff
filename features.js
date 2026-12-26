@@ -287,6 +287,7 @@ export async function advanced(
       add(res, "button", "Copy text", async () => {
         try {
           await navigator.clipboard.writeText(out.value);
+          if (out.value) out.dispatchEvent(new Event("toolresult",{bubbles:true}));
           say("Copied!");
         } catch {
           out.select();

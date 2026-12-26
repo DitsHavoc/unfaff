@@ -68,3 +68,35 @@ if(install){
   }
   setup().catch(()=>status.textContent="Offline storage is unavailable in this browser.");
 }
+
+// Only devices that have tried the button preview participate. Persist one
+// capped counter, never tool names, file details, clipboard contents or URLs.
+const progressKey = "unfaff-button-tasks-v1";
+const credited = new WeakSet();
+function creditResult(source) {
+  if (!source || credited.has(source)) return;
+  try {
+    const previous = localStorage.getItem(progressKey);
+    if (previous === null) return;
+    const count = Number(previous);
+    if (!Number.isInteger(count) || count<0 || count>=10) return;
+    credited.add(source);
+    localStorage.setItem(progressKey,String(count+1));
+    window.dispatchEvent(new Event("buttonprogress"));
+    if (![1,3,5,10].includes(count+1)) return;
+    const result = document.querySelector("#result") || source.parentElement;
+    if (!result) return;
+    document.querySelector("#wardrobe-reward")?.remove();
+    const reward = document.createElement("a");
+    reward.id = "wardrobe-reward";
+    reward.href = "/button-preview/#style";
+    reward.textContent = "6 new button styles unlocked! See your wardrobe →";
+    reward.style.cssText = "display:block;flex-basis:100%;padding:10px;text-align:center;text-decoration:underline;font-weight:bold";
+    result.append(reward);
+  } catch { /* Tools work without storage. */ }
+}
+document.addEventListener("click", e => {
+  const link = e.target.closest("a[download]");
+  if (e.isTrusted && !e.defaultPrevented && link && /^(blob:|data:)/.test(link.href)) creditResult(link);
+});
+document.addEventListener("toolresult", e => creditResult(e.target));

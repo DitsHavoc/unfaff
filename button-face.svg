@@ -1,10 +1,17 @@
 <svg class="button-face" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 240" fill="#201e20">
-  <g fill="#ff9558">
+  <g data-cheeks="Sunny"><g fill="#ff9558">
     <ellipse cx="47" cy="147" rx="34" ry="16" transform="rotate(9 47 147)"/>
     <ellipse cx="250" cy="138" rx="32" ry="16" transform="rotate(-13 250 138)"/>
   </g>
   <circle cx="34" cy="145" r="4"/><circle cx="49" cy="140" r="3"/><circle cx="48" cy="154" r="3"/>
   <circle cx="252" cy="131" r="3"/><circle cx="264" cy="139" r="4"/><circle cx="248" cy="144" r="3"/>
+  </g>
+  <g data-cheeks="Blush" fill="#f88" style="display:none"><ellipse cx="40" cy="142" rx="24" ry="15"/><ellipse cx="256" cy="139" rx="24" ry="15"/></g>
+  <g data-cheeks="Stripes" stroke="#e96a32" stroke-width="7" stroke-linecap="round" style="display:none"><path d="M20 140l16 5m-17 8 16 5m243-24-16 5m17 8-16 5"/></g>
+  <g data-cheeks="Stars" fill="#fff" stroke="#201e20" stroke-width="3" style="display:none"><path d="M39 117l6 16 17 2-13 11 4 16-14-9-15 9 4-16-13-11 18-2zM257 114l6 16 17 2-13 11 4 16-14-9-15 9 4-16-13-11 18-2z"/></g>
+  <g data-cheeks="Bolts" fill="#51daca" stroke="#201e20" stroke-width="3" style="display:none"><path d="M28 119h23l-15 19h15l-32 29 9-22H16ZM252 119h23l-15 19h15l-32 29 9-22h-12Z"/></g>
+  <g data-cheeks="Hearts" fill="#eb4066" style="display:none"><path d="M38 133C18 110 2 138 38 159C73 138 58 110 38 133M260 133C240 110 224 138 260 159C295 138 280 110 260 133"/></g>
+  <g data-cheeks="Whiskers" stroke="#201e20" stroke-width="5" stroke-linecap="round" style="display:none"><path d="M12 133l47 12m-51 9 50 1m-37 21 39-11m226-32-47 12m51 9-50 1m37 21-39-11"/></g>
   <path class="brow" d="M56 36Q76 6 106 17Q117 23 103 25Q79 23 61 41Z"/>
   <path d="M173 41C184 26 222 27 235 52Q237 58 231 55Q211 39 180 46Q170 48 173 41"/>
   <g class="eye">
@@ -17,6 +24,10 @@
   </g>
   <path class="squint" d="M153 102Q178 65 229 94Q231 100 219 99Q185 93 158 110Z"/>
   <g class="grin">
+    <g data-mouth="Bean" style="display:none"><path d="M113 179C130 162 182 162 188 181C193 227 100 224 113 179"/><ellipse cx="151" cy="202" rx="22" ry="8" fill="#ff7188"/></g>
+    <g data-mouth="Kitty" style="display:none" stroke="#201e20" fill="none" stroke-width="9" stroke-linecap="round"><path d="M104 174Q123 208 150 172Q176 207 197 172"/></g>
+    <g data-mouth="Tongue" style="display:none"><path fill="#ff7188" d="M128 190Q150 265 178 186Z" stroke="#201e20" stroke-width="6"/><path d="M103 164Q150 218 198 164" stroke="#201e20" stroke-width="10" fill="none" stroke-linecap="round"/></g>
+    <g data-mouth="Beaming" style="display:none"><path fill="#fff" stroke="#201e20" stroke-width="7" d="M79 165Q150 183 219 165C193 237 101 239 79 165Z"/><path d="M131 173v17m48-17v17m-30 12v16" stroke="#201e20" stroke-width="4"/></g>
     <g data-mouth="Joy">
       <path d="M88 164Q142 181 210 156C204 235 111 249 88 164Z" stroke="#201e20" stroke-linejoin="round" stroke-width="7"/>
       <path fill="#ff6982" d="M119 203Q134 185 152 197Q168 181 187 197Q158 232 119 203"/>
@@ -36,18 +47,32 @@
     <path fill="#ff6275" d="M122 216Q131 197 155 209Q174 193 186 215Q154 240 122 216"/>
   </g>
   <g stroke="#201e20" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <g transform="translate(0 -25)">
+    <path data-hair="Wave" style="display:none" fill="#447de8" d="M78 26Q88 -7 126 -5Q178 -30 218 8Q204 4 190 11Q164 38 134 16Q107 12 78 26Z"/>
+    <path data-hair="Fringe" style="display:none" fill="#372f41" d="M67 26Q80 -13 160 -10Q228 -10 234 35L196 12L184 31L149 10L122 25L112 10Z"/>
+    <path data-hair="Sprout" style="display:none" fill="#60cf82" d="M145 31Q142 16 120 16Q92 16 90 -17Q139 -18 148 12Q172 -24 208 -9Q206 20 169 17Q155 17 154 31Z"/>
+    <g data-hair="Royal" style="display:none"><path fill="#ffc650" d="M102 24L83 -18L124 5L150 -24L176 5L217 -18L198 24Z"/><path fill="#fc6184" d="M150 -5l11 12-11 11-11-11Z" stroke-width="3"/></g>
     <g data-hair="Quiff" style="display:none" fill="#b65834">
       <path d="M111 32Q108 8 148 6Q179 5 193 -14Q205 3 189 13Q208 7 219 2Q208 37 163 31Q129 26 111 32Z"/>
       <path d="M135 18Q160 18 177 9" stroke="#ffc282" stroke-width="5"/>
     </g>
     <path data-hair="Curls" style="display:none" fill="#594036" d="M84 18C49 5 80 -24 95 -10Q111 -32 132 -15Q153 -34 172 -14Q203 -28 208 -2C237 3 217 40 194 23Q172 42 153 23Q127 42 118 17Q97 31 84 18Z"/>
     <path data-hair="Punk" style="display:none" fill="#f36298" d="M116 27L97 -9L128 2L130 -23L152 0L181 -25L177 4L214 -8L182 25Q151 16 116 27Z"/>
+    </g>
+    <ellipse data-nose="Berry" style="display:none" cx="148" cy="142" rx="17" ry="16" fill="#fa4359"/>
+    <path data-nose="Cat" style="display:none" fill="#fcb9c1" d="M132 135Q148 128 164 135L149 153Z"/>
+    <path data-nose="Beak" style="display:none" fill="#ffa328" d="M126 145Q148 120 171 145L149 161Z"/>
+    <ellipse data-nose="Bean" style="display:none" cx="148" cy="142" rx="23" ry="11" fill="#6ed2ee"/>
     <g data-nose="Button">
       <ellipse cx="148" cy="141" rx="18" ry="13" fill="#ff9c36"/>
       <path d="M140 139L145 137" stroke="white" stroke-width="4"/>
     </g>
     <path data-nose="Dot" style="display:none" d="M140 135Q150 128 158 136Q151 152 140 135"/>
     <path data-nose="Heart" style="display:none" fill="#ff6484" d="M149 136C132 116 115 141 149 157C184 141 166 115 149 136Z"/>
+    <g data-extra="Monocle" style="display:none" fill="none"><circle cx="194" cy="100" r="55"/><path d="M244 126Q288 168 236 207" stroke-dasharray="4 10"/></g>
+    <g data-extra="Shades" style="display:none" fill="#352944"><path d="M33 77H263Q258 151 205 141Q168 140 157 93H142Q127 152 78 139Q39 135 33 77Z"/><path stroke="#aea3fa" d="M91 92l-20 22m35-19-10 11m108-15-18 21m33-15-8 10"/></g>
+    <g data-extra="Flower" style="display:none" fill="#fff"><path d="M252 31C284 -1 299 42 273 48C301 72 266 96 252 67C231 99 199 66 230 49C201 36 227 0 252 31Z"/><circle cx="252" cy="49" r="13" fill="#ffab32"/></g>
+    <g data-extra="Pilot" style="display:none" stroke="#614130" stroke-width="11" fill="#69dbff" fill-opacity=".22"><rect x="34" y="55" width="116" height="90" rx="39"/><rect x="150" y="55" width="115" height="90" rx="39"/><path d="M12 95h22m232 0h22"/></g>
     <g data-extra="Specs" style="display:none" fill="none" stroke="#39336e" stroke-width="9">
       <path d="M22 87L44 92M251 95L275 87"/>
       <rect x="43" y="63" width="106" height="87" rx="36"/><rect x="149" y="63" width="104" height="87" rx="36"/>
