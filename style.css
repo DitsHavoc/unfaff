@@ -1317,3 +1317,8 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
   .miniButton.cheer .wink{transform-box:fill-box;transform-origin:center;animation:happyBlink .52s ease-out}
   @keyframes happyBlink{40%,64%{transform:scaleY(.08)}}
 }
+
+#extension{margin:24px 0;background:#fff5c6;scroll-margin-top:16px;overflow-wrap:anywhere}
+#extension h2{margin-top:0}
+#extension summary{cursor:pointer;font-weight:900;padding:10px 0}
+#extension li{margin:.6em 0}

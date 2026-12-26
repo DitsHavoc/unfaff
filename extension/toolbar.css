@@ -1,0 +1,32 @@
+.toolbar{width:370px;padding:15px;font-size:16px}
+.toolbar h1,.workspace h1{font:690 27px Fred,sans-serif;letter-spacing:-.7px}
+.photoStart{display:flex;gap:14px;align-items:center;justify-content:center;margin:12px 0 17px;padding:13px 10px 17px;border:var(--line);background:#ffe575;border-radius:24px;box-shadow:var(--shadow);font:680 23px Fred,sans-serif;text-decoration:none}
+.photoStart:hover{background:#ffda39}
+.photoStart small{display:block;font:740 15px Nun,sans-serif;margin:3px 0 0}
+.photoStart .miniButton{width:60px;background:linear-gradient(#fff386,#ffce05)}
+.toolbar label,.section strong{font-weight:900}
+.toolbar input{display:block;width:100%;margin:6px 0;padding:10px 12px}
+.section,#tools>div{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.toolbar button{background:transparent;min-width:44px;min-height:44px;padding:4px 7px;border:none}
+.toolbar button:hover{background:#fff2b9}
+.section button{font-size:15px;text-decoration:underline}
+#tools{max-height:218px;overflow:auto;background:white;border:2px solid;border-radius:16px}
+#tools:empty{display:none}
+#tools>div+div{border-top:1px solid #e4dfd6}
+#tools a{display:flex;align-items:center;min-height:46px;flex:1;padding:6px 11px;text-decoration:none}
+#tools a:hover{background:#fff3bf}
+#tools button{font-size:24px}
+#tools button[aria-pressed=true]{background:#ffdf56}
+.toolbar :focus-visible{outline:3px solid #4934b8;outline-offset:-3px}
+.website{display:block;text-align:center;margin-top:12px;font-weight:850}
+.workspace main{max-width:960px;margin:30px auto}
+.workspace h1{font-size:clamp(32px,5vw,48px);margin-bottom:8px}
+.workspace .photoStart{width:100%;margin-top:22px}
+.workspace .photoStart .miniButton{width:84px}
+.workspace #notice,.workspace #saved{overflow-wrap:anywhere}
+.workspace #saved{margin-top:10px}
+#pick.photoStart{background:#ffe575;color:var(--ink);margin:12px 0 17px;padding:13px 10px 17px;font-size:23px}
+#pick.photoStart:hover{background:#ffda39}
+#pick .pupil{transform:var(--look,translate(4px,3px));transition:transform .09s ease-out}
+.toolbar .section strong{font-size:18px;margin-bottom:0}
+.toolbar .section{margin-bottom:4px}

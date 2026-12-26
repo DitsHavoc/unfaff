@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><title>Big Yellow Button</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="toolbar.css"></head>
+<body class="toolbar">
+<h1>Big Yellow Button</h1>
+<a id="pick" href="photo.html" target="_blank" rel="noopener" class="photoStart">
+<span class="miniButton"><!--face--></span>
+<span>Fix a photo <small>6 quick fixes · Works offline</small></span>
+<span aria-hidden="true">→</span></a>
+<form role="search">
+<label for="term">Search {{count}} online tools</label>
+<input id="term" type="search" placeholder="My photo is too big" autocomplete="off" autofocus>
+</form>
+<div class="section"><strong id="status" role="status"></strong><button id="all">Show all</button></div>
+<div id="tools"></div>
+<a class="website" href="{{base}}/" target="_blank" rel="noopener">Open Big Yellow Button ↗</a>
+<script src="button-eyes.js"></script><script type="module" src="popup.js"></script></body></html>

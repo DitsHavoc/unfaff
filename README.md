@@ -201,3 +201,9 @@ Use **More tools and manual settings** for the full set of original controls. Ru
 The homepage photo flow and the compression, resizing and format tools show the original and actual output in a shared comparison frame. Drag, tap a view, use arrow keys or zoom into the centre. The green bar indicates the retained linear picture scale. It cannot predict perceived quality. For square social posts the comparison accounts for padding. Unchanged files and print PDFs keep their simpler previews.
 
 The homepage remembers the last fix for this selection only. Undo recreates it from the original file. For a batch the manual preview covers the first photo. Run `python qa/compare.py` with the local build on port 8077 to test comparison and undo.
+
+## v1.8 — Browser extension (manual test release)
+
+The site build also publishes `/big-yellow-button.zip`. See `/offline/#extension` for desktop Chrome and Edge instructions. The Manifest V3 toolbar popup searches the same 83-tool catalogue locally, remembers starred shortcuts in extension local storage and opens selected online tools in a new tab. The bundled photo page works offline. It has its own file picker and uses the same six photo workflows as the homepage. Stars and mascot rewards on the website stay separate. No host permissions, page scripts injected into other sites, remote scripts or analytics are included.
+
+Run `python qa/extension.py` with a full Playwright Chromium installation or set EXT_CHROME to its executable. Where persistent Chromium profiles are unavailable, `EXT_PAGES_ONLY=1 python qa/extension.py` runs the unpacked popup and photo page against local assets with external requests blocked. This second check does not verify browser installation.

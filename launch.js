@@ -54,6 +54,17 @@ export function extraPages(tools) {
      `<p>Keep Big Yellow Button handy without signing up. You can install the shortcut and save offline tools independently.</p>
      <button id="installApp" class="launchAction" hidden>Install Big Yellow Button</button>
      <p>On iPhone, open this page in Safari and choose Share, then Add to Home Screen. On Android or desktop, look for Install or Add to Home screen in your browser menu.</p>
+     <section id="extension" class="notice">
+     <h2>Put the yellow button on your toolbar</h2>
+     <p>Desktop Chrome and Edge · Manual installation</p>
+     <p>Fix a photo offline or search all 83 online tools. Star your favourites to find them quickly. The extension stores your stars in this browser and has no access to the pages you visit.</p>
+     <a class="launchAction" download href="/big-yellow-button.zip">Download extension (.zip)</a>
+     <details><summary>How to install the extension</summary>
+     <ol><li>Unzip the download into a folder you’ll keep.</li>
+     <li>Type <strong>chrome://extensions</strong> or <strong>edge://extensions</strong> in the address bar and press Enter.</li>
+     <li>Turn on Developer mode. Choose <strong>Load unpacked</strong> and select the folder containing manifest.json.</li>
+     <li>Open the Extensions menu and pin Big Yellow Button to your toolbar.</li></ol>
+     <p>This test version updates manually. Replace the files in that folder and choose Reload on the extensions page. To uninstall, choose Remove. If your device blocks developer mode, use the website shortcut above.</p></details></section>
      <h2>Keep 12 tools offline</h2><p>Save the pages and software for the tools below. No personal files are included. Open this page in the installed app to save them there. Clearing site data removes offline access.</p>
      <button class="launchAction" id="saveOffline" disabled>Save offline tools</button> <button id="removeOffline" hidden>Remove offline tools</button>
      <p id="offlineStatus" role="status"></p><div class="guideCards">${offlineIds.map(i=>link([tools[i][0],tools[i][1],tools[i][3],[i]])).join("")}</div>`]

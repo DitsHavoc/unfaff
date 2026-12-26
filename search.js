@@ -182,18 +182,15 @@ function problem(text){
     if(has(/leading zero|csv/) && !has(/excel to csv|xlsx to csv|csv to (json|xml|tsv)|merge|split|join|json|xml/)) return [80];
   }
 }
-export function search(input, tabs, tools, cards, history) {
+// Reuse the same local search ranking in the toolbar and on the website.
+export function toolMatcher(tools) {
   const index = tools.map(([url, name, cat, desc, help], n) => [
     words(name + " " + url),
     words(aliases[n]),
     words(cat + " " + desc + " " + help),
   ]);
-  const originals = cards.map(card => card.querySelector("strong").textContent);
-  const categories = tabs[0].parentElement;
-  const jobs = document.querySelector("#jobs");
-  function filter(cat) {
-    let count = 0;
-    const query = words(input.value)
+  return (text,cat="",history=()=>[])=>{
+    const query = words(text)
       .map(term => ({pdfs:"pdf", pics:"photos", pic:"photo", photograph:"photo", photographs:"photos", downsize:"shrink"})[term] || term);
     const images = ["jpg", "png", "webp", "bmp", "avif"];
     const videos = ["mp4", "mov", "webm", "video"];
@@ -201,7 +198,7 @@ export function search(input, tabs, tools, cards, history) {
     const formats = query.filter(q =>
       [...images, ...videos, ...audio, "pdf", "heic", "heif", "word", "docx", "gif", "excel", "xlsx", "powerpoint", "pptx"].includes(q)
     );
-    if (/\bfrom\b/i.test(input.value) && !/\b(to|into)\b/i.test(input.value))
+    if (/\bfrom\b/i.test(text) && !/\b(to|into)\b/i.test(text))
       formats.reverse();
     const [source, target] = formats;
     const conversion = formats.length === 2 ? formats.join("-") : "";
@@ -220,23 +217,14 @@ export function search(input, tabs, tools, cards, history) {
     if (conversion && videos.includes(source) && target === "gif") preferred = 54;
     if (conversion && [...audio,...videos].includes(source) &&
         ["mp3","wav","m4a","flac"].includes(target)) preferred = 66;
-    const suggestion=(!conversion || ["heic-jpg","heif-jpg","excel-excel","xlsx-xlsx"].includes(conversion)) && problem(input.value);
+    const suggestion=(!conversion || ["heic-jpg","heif-jpg","excel-excel","xlsx-xlsx"].includes(conversion)) && problem(text);
     if(suggestion) preferred=suggestion[0];
-    const guide=document.querySelector("#guideMatch");
-    guide.replaceChildren();
-    guide.hidden=!suggestion?.[1];
-    if(!guide.hidden){
-      const a=document.createElement("a");
-      a.href="/"+suggestion[1]+"/";
-      a.textContent="Guide · "+suggestion[2]+" →";
-      guide.append(a);
-    }
     const unsupported = conversion && preferred === undefined && source !== target;
     const direct = unsupported || suggestion ? null :
       conversion ? targets.find(([, slug]) => slug === source+"-to-"+target)
-        : intent(input.value);
+        : intent(text);
     const limit = query.find(w => /^(50kb|100kb|200kb|500kb|[125]mb)$/.test(w));
-    const sized = limit && !query.some(q=>["pdf",...audio,...videos].includes(q)) && /image|photo|picture|jpg|jpeg|png|compress|reduce|shrink/i.test(input.value);
+    const sized = limit && !query.some(q=>["pdf",...audio,...videos].includes(q)) && /image|photo|picture|jpg|jpeg|png|compress|reduce|shrink/i.test(text);
     if (direct) preferred = direct[0];
     else if (sized && !conversion && !suggestion) preferred = 0;
     const passwordTask = !conversion && query.includes("pdf") &&
@@ -246,7 +234,7 @@ export function search(input, tabs, tools, cards, history) {
     const terms = suggestion || passwordTask || direct || (sized && preferred === 0) ? [] : preferred === undefined ? query : query.filter(q =>
       !["change", "turn", "convert", "save", "as", "file", "files", "export", "converter"].includes(q)
     );
-    cards.forEach((el, n) => {
+    const rows=tools.map((tool, n) => {
       const [title, tags, more] = index[n];
       let score =
         cat === "Recent"
@@ -262,7 +250,7 @@ export function search(input, tabs, tools, cards, history) {
             ? [19, 20, 21, 22, 23, 24].includes(n)
             : cat === "Favourites" || cat === "Recent"
               ? history(cat).includes(n)
-              : cat === el.dataset.cat || (cat === "Media" && n === 54))) &&
+              : cat === tool[2] || (cat === "Media" && n === 54))) &&
         terms.every((q) => {
           const v =
             limit && limit === q && n === 0
@@ -282,24 +270,48 @@ export function search(input, tabs, tools, cards, history) {
           return v > 0;
         });
       if (n===68 && query.includes("background") && query.includes("remove") && !query.includes("solid")) score+=5;
-      el.hidden = !match;
-      el.style.order = -score;
-      const label = direct?.[0] === n ? direct[2] : originals[n];
-      const heading = el.querySelector("strong");
-      if (heading.textContent !== label) heading.textContent = label;
-      const detail = el.querySelector("small");
+      const label = direct?.[0] === n ? direct[2] : tool[1];
       const description = suggestion?.[1]==="email-large-files" && n===2 ? "Bundle several files into a ZIP. For large attachments, start with the guide above." : direct?.[0] === n ? direct[3] : tools[n][3];
-      if (detail.textContent !== description) detail.textContent = description;
-      el.href = "/" + tools[n][0] + "/";
+      let href = "/" + tools[n][0] + "/";
       if (n === 9)
-        el.href = "/" + tools[n][0] + "/" + (preferred === 9 ? "?format=" + target : "");
+        href = "/" + tools[n][0] + "/" + (preferred === 9 ? "?format=" + target : "");
       if (n === 0)
-        el.href = limit
+        href = limit
           ? "/compress-image-to-" + limit + "/"
           : "/compress-image/";
-      if (n===66 && preferred===66) el.href += "?format="+target;
-      if (direct?.[0] === n) el.href = "/" + direct[1] + "/";
-      if (match) count++;
+      if (n===66 && preferred===66) href += "?format="+target;
+      if (direct?.[0] === n) href = "/" + direct[1] + "/";
+      return {n,match,score,label,description,href};
+    });
+    return {rows,suggestion,unsupported,source,target};
+  };
+}
+export function search(input, tabs, tools, cards, history) {
+  const matchTools=toolMatcher(tools);
+  const categories=tabs[0].parentElement;
+  const jobs=document.querySelector("#jobs");
+  function filter(cat) {
+    const {rows,suggestion,unsupported,source,target}=matchTools(input.value,cat,history);
+    const guide=document.querySelector("#guideMatch");
+    guide.replaceChildren();
+    guide.hidden=!suggestion?.[1];
+    if(!guide.hidden){
+      const a=document.createElement("a");
+      a.href="/"+suggestion[1]+"/";
+      a.textContent="Guide · "+suggestion[2]+" →";
+      guide.append(a);
+    }
+    let count=0;
+    rows.forEach(({n,match,score,label,description,href})=>{
+      const el=cards[n];
+      el.hidden=!match;
+      el.style.order=-score;
+      const heading=el.querySelector("strong");
+      if(heading.textContent!==label) heading.textContent=label;
+      const detail=el.querySelector("small");
+      if(detail.textContent!==description) detail.textContent=description;
+      el.href=href;
+      if(match) count++;
     });
     const searching = Boolean(input.value.trim());
     const finder = document.querySelector("#finder");

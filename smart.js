@@ -21,7 +21,7 @@ async function pageInfo(file) {
   return doc.isEncrypted ? {locked:true} : {pages:doc.getPageCount()};
 }
 
-async function imageInfo(file) {
+export async function imageInfo(file) {
   const url=URL.createObjectURL(file);
   try {
     const img=new Image();

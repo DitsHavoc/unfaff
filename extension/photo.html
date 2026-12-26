@@ -1,0 +1,14 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fix a photo · Big Yellow Button</title>
+<link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="toolbar.css"></head>
+<body class="workspace"><main>
+<h1>Big Yellow Button</h1>
+<p>Resize a photo, fit a form, print it or prepare it for sharing.</p>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp,image/bmp,image/avif" hidden>
+<button id="pick" class="photoStart"><span class="miniButton"><!--face--></span>
+<span><strong>Choose a photo</strong><small>or drop one here</small></span></button>
+<p id="notice" role="status">Works offline · Your photo stays on this device.</p>
+<section id="suggest" hidden></section>
+<p id="saved" role="status"></p>
+</main><script src="button-eyes.js"></script><script type="module" src="photo.js"></script></body></html>
