@@ -140,3 +140,23 @@
   #hero .hairline { transform:translateY(-31%) scale(1.18); }
   #hero h1 { padding-top:16px; }
 }
+/* The frames replace the eye outlines, keeping the moving pupils visible. */
+.button-face:is([data-accessory="Specs"],[data-accessory="Pilot"]) .eye > ellipse { stroke:none; }
+.button-face[data-accessory="Shades"] .eye,
+.button-face[data-accessory="Shades"] .squint { visibility:hidden; }
+.button-face .pin { transform:translate(19px,-68px); }
+#hero .pin { transform:translate(20px,-70px); }
+#hero [data-extra="Phones"] {
+  transform-box:view-box;
+  transform-origin:50% 50%;
+  transform:scale(.84,.87);
+}
+@container(max-width:660px) {
+  #hero [data-extra="Phones"] { transform:scale(1.2,.97); }
+}
+@container(min-width:661px) {
+  #hero .cap:has([data-accessory="Phones"]) { gap:6%; }
+}
+@container(max-width:660px) {
+  #hero .pin { transform:translate(49px,-66px); }
+}

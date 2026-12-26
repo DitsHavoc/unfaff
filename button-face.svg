@@ -47,6 +47,13 @@
     <path fill="#ff6275" d="M122 216Q131 197 155 209Q174 193 186 215Q154 240 122 216"/>
   </g>
   <g stroke="#201e20" stroke-linecap="round" stroke-linejoin="round" stroke-width="6">
+    <g data-extra="Phones" style="display:none" fill="#8f7df8">
+      <path d="M-36 112C-36 -141 336 -141 336 112" fill="none" stroke-width="22"/>
+      <path d="M-36 112C-36 -141 336 -141 336 112" fill="none" stroke="#a18aff" stroke-width="10"/>
+      <rect x="-62" y="79" width="52" height="91" rx="24"/>
+      <rect x="310" y="79" width="52" height="91" rx="24"/>
+      <path d="M-47 117V104Q-46 94 -36 94M325 117V104Q326 94 336 94" stroke="#e7ddff"/>
+    </g>
     <g class="hairline">
     <path data-hair="Wave" style="display:none" fill="#447de8" d="M78 26Q88 -7 126 -5Q178 -30 218 8Q204 4 190 11Q164 38 134 16Q107 12 78 26Z"/>
     <path data-hair="Fringe" style="display:none" fill="#372f41" d="M67 26Q80 -13 160 -10Q228 -10 234 35L196 12L184 31L149 10L122 25L112 10Z"/>
@@ -59,6 +66,36 @@
     <path data-hair="Curls" style="display:none" fill="#594036" d="M84 18C49 5 80 -24 95 -10Q111 -32 132 -15Q153 -34 172 -14Q203 -28 208 -2C237 3 217 40 194 23Q172 42 153 23Q127 42 118 17Q97 31 84 18Z"/>
     <path data-hair="Punk" style="display:none" fill="#f36298" d="M116 27L97 -9L128 2L130 -23L152 0L181 -25L177 4L214 -8L182 25Q151 16 116 27Z"/>
     </g>
+    <g data-extra="Monocle" style="display:none" fill="none">
+      <path d="M236 115Q323 134 274 196Q263 211 248 209" stroke-dasharray="3 10"/>
+      <ellipse cx="193" cy="99" rx="46" ry="49" stroke-width="10"/>
+      <ellipse cx="193" cy="99" rx="46" ry="49" stroke="#f6b93b" stroke-width="4"/>
+    </g>
+    <g data-extra="Shades" style="display:none" fill="#352944">
+      <path d="M15 65L40 82M284 67L255 84M37 47Q80 26 136 45Q148 50 162 47Q213 38 260 58L247 117Q233 153 190 141Q160 135 153 85Q149 76 145 85Q140 153 86 142Q48 137 43 93Z"/>
+      <path stroke="#aea3fa" d="M94 60L64 95M112 66L96 85M211 65L183 98M226 72L214 86"/>
+    </g>
+    <g data-extra="Flower" style="display:none" fill="#fff" class="pin">
+      <path d="M252 31C284 -1 299 42 273 48C301 72 266 96 252 67C231 99 199 66 230 49C201 36 227 0 252 31Z"/>
+      <circle cx="252" cy="49" r="13" fill="#ffab32"/>
+    </g>
+    <g data-extra="Pilot" style="display:none" stroke="#614130" stroke-width="10" fill="#69dbff" fill-opacity=".2">
+      <path d="M12 83L44 90M246 90L283 82" stroke-width="20"/>
+      <ellipse cx="98" cy="90" rx="54" ry="57"/>
+      <ellipse cx="198" cy="98" rx="47" ry="49"/>
+      <path stroke="#edb356" stroke-width="4" d="M52 60Q65 37 92 34M201 49Q228 50 239 74"/>
+    </g>
+    <g data-extra="Specs" style="display:none" fill="none" stroke="#39336e" stroke-width="9">
+      <path d="M8 71L43 85M250 88L288 74"/>
+      <rect x="43" y="36" width="108" height="110" rx="47"/>
+      <rect x="151" y="52" width="98" height="92" rx="40"/>
+    </g>
+    <g data-extra="Bow" style="display:none" class="pin" fill="#fd6280">
+      <g transform="rotate(26 252 49) translate(21 7)">
+        <path d="M231 42Q178 -3 192 59Q196 76 231 42Q288 84 273 19Q268 6 231 42Z"/>
+        <circle cx="231" cy="42" r="13" fill="#ffb4ca"/>
+      </g>
+    </g>
     <ellipse data-nose="Berry" style="display:none" cx="148" cy="142" rx="17" ry="16" fill="#fa4359"/>
     <path data-nose="Cat" style="display:none" fill="#fcb9c1" d="M132 135Q148 128 164 135L149 153Z"/>
     <path data-nose="Beak" style="display:none" fill="#ffa328" d="M126 145Q148 120 171 145L149 161Z"/>
@@ -69,21 +106,5 @@
     </g>
     <path data-nose="Dot" style="display:none" d="M140 135Q150 128 158 136Q151 152 140 135"/>
     <path data-nose="Heart" style="display:none" fill="#ff6484" d="M149 136C132 116 115 141 149 157C184 141 166 115 149 136Z"/>
-    <g data-extra="Monocle" style="display:none" fill="none"><circle cx="194" cy="100" r="55"/><path d="M244 126Q288 168 236 207" stroke-dasharray="4 10"/></g>
-    <g data-extra="Shades" style="display:none" fill="#352944"><path d="M33 77H263Q258 151 205 141Q168 140 157 93H142Q127 152 78 139Q39 135 33 77Z"/><path stroke="#aea3fa" d="M91 92l-20 22m35-19-10 11m108-15-18 21m33-15-8 10"/></g>
-    <g data-extra="Flower" style="display:none" fill="#fff"><path d="M252 31C284 -1 299 42 273 48C301 72 266 96 252 67C231 99 199 66 230 49C201 36 227 0 252 31Z"/><circle cx="252" cy="49" r="13" fill="#ffab32"/></g>
-    <g data-extra="Pilot" style="display:none" stroke="#614130" stroke-width="11" fill="#69dbff" fill-opacity=".22"><rect x="34" y="55" width="116" height="90" rx="39"/><rect x="150" y="55" width="115" height="90" rx="39"/><path d="M12 95h22m232 0h22"/></g>
-    <g data-extra="Specs" style="display:none" fill="none" stroke="#39336e" stroke-width="9">
-      <path d="M22 87L44 92M251 95L275 87"/>
-      <rect x="43" y="63" width="106" height="87" rx="36"/><rect x="149" y="63" width="104" height="87" rx="36"/>
-    </g>
-    <g data-extra="Bow" style="display:none" fill="#fd6280" transform="rotate(19 231 42)">
-      <path d="M231 42Q178 -3 192 59Q196 76 231 42Q288 84 273 19Q268 6 231 42Z"/>
-      <circle cx="231" cy="42" r="13" fill="#ffb4ca"/>
-    </g>
-    <g data-extra="Phones" style="display:none" fill="#8f7df8">
-      <path d="M34 95C36 -47 268 -47 270 94" fill="none" stroke-width="14"/>
-      <rect x="12" y="70" width="36" height="66" rx="17"/><rect x="249" y="70" width="36" height="66" rx="17"/>
-    </g>
   </g>
 </svg>

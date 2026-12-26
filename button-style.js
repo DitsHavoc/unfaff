@@ -41,6 +41,7 @@
   const portrait = face.cloneNode(true);
   find(".portrait").append(portrait);
   function paint(svg, values) {
+    svg.dataset.accessory = values.extra;
     svg.style.setProperty("--iris", colours[values.eyes]);
     for (const [part] of entries) {
       svg.querySelectorAll("[data-"+part+"]").forEach(shape => {
