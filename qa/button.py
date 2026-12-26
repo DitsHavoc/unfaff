@@ -50,9 +50,19 @@ with sync_playwright() as w:
     payload=p.evaluate_handle("""()=>{const d=new DataTransfer();
         for(const name of ['one.csv','two.csv']) d.items.add(new File(['A,B'],name,{type:'text/csv'}));
         return d}""")
+    p.mouse.move(640,220)
+    p.mouse.down()
+    assert p.locator(".squint").is_visible()
+    p.mouse.move(2,2)
+    p.mouse.up()
+    assert p.locator(".squint").is_hidden()
     button.dispatch_event("dragover",{"dataTransfer":payload})
     assert p.locator(".words .release").is_visible()
+    assert p.locator(".gulp").is_visible() and p.locator(".grin").evaluate("e=>getComputedStyle(e).display==='none'")
+    if os.getenv("SHOTS"):
+        p.locator("#hero").screenshot(path="/tmp/drag.png")
     p.locator("#hero").dispatch_event("drop",{"dataTransfer":payload})
     assert p.locator(".words .release").is_hidden()
+    assert p.locator(".grin").is_visible() and p.locator(".gulp").evaluate("e=>getComputedStyle(e).display==='none'")
     p.get_by_role("button",name="Compare spreadsheets",exact=True).wait_for()
     print("Desktop and mobile widths, click, keyboard and multi-file drop passed")

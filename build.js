@@ -501,14 +501,10 @@ const homePicker = `<section id="hero">
   <input id="file" hidden type="file" multiple>
   <h1><button id="pick" type="button" aria-label="Press me! Choose files or drop them here" aria-describedby="local-files">
     <span class="cap">
+      ${fs.readFileSync("button-face.svg", "utf8")}
       <span class="words">
-        <span class="eyes" aria-hidden="true"><span class="eye"></span><span class="eye"></span></span>
         <span class="choose">Press me!</span><span class="release">Let go!</span>
         <span class="hint">Choose files or drop them here</span>
-      </span>
-      <span class="buddy" aria-hidden="true">
-        <span class="quip"><span class="choose">I double dare you!</span><span class="release">I've got this!</span></span>
-        ${hero}
       </span>
     </span>
   </button></h1>

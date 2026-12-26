@@ -2,13 +2,21 @@
   const eyes = [...document.querySelectorAll("#pick .eye")];
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let frame, target;
+  const button = document.querySelector("#pick");
+  button.addEventListener("pointerenter", event => {
+    if (event.pointerType !== "mouse" || motion.matches || document.body.classList.contains("drag")) return;
+    button.classList.add("greeting");
+  });
+  button.addEventListener("animationend", event => {
+    if (event.animationName === "wink") button.classList.remove("greeting");
+  });
   function look() {
     frame = 0;
     for (const eye of eyes) {
       const box = eye.getBoundingClientRect();
       const dx = target.x - box.left - box.width / 2;
       const dy = target.y - box.top - box.height / 2;
-      const scale = box.width * .18 / Math.max(35, Math.hypot(dx, dy));
+      const scale = 14 / Math.max(35, Math.hypot(dx, dy));
       eye.style.setProperty("--look", "translate(" + dx*scale + "px," + dy*scale + "px)");
     }
   }
