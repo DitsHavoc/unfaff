@@ -1,3 +1,4 @@
+import {scamPage} from "./scam-page.js";
 import {deskPage} from "./desk-page.js";
 import {helpTopics} from "./help-search.js";
 const ms="https://support.microsoft.com/en-gb/", win=ms+"windows/", edge=ms+"edge/", chrome="https://support.google.com/chrome/answer/";
@@ -77,6 +78,7 @@ export function helpPages(icon,tools){
   <div id="guideMatch" aria-live="polite" hidden></div>
   <script type="application/json" id="deskTools">${JSON.stringify(tools)}</script><script type="module" src="/desk.js"></script>
   <a class="fixEntry" href="/check/">${icon("monitor-check")}<span><b>Check my device</b>Test the internet, camera, sound and more</span>${icon("arrow-right")}</a>
+  <a href="/scam-check/" class="fixEntry scamLink">${icon("shield-question")}<span><b>Is this a scam?</b>Check a text, email or web address</span>${icon("arrow-right")}</a>
   <h2 id="topics">Or choose a problem</h2>
   <div class="fixChoices">${helpTopics.map(([key,title,pic])=>`<a href="/fix-${key}/">${icon(pic)}${title}</a>`).join("")}</div>
   <p>For Windows 11, Chrome and Edge on a computer. You control every change. I can’t see your screen or change your settings.</p>`]];
@@ -97,6 +99,6 @@ export function helpPages(icon,tools){
    <div class="fixNav"><button id="previous">← Back</button><button id="resetFix">Start again</button></div></div>
    <a href="/help/" class="fixHomeLink">← All problems</a>${flows}<script type="module" src="/help.js"></script>`]);
  }
- pages.push(deskPage(icon,face));
+ pages.push(deskPage(icon,face),scamPage(face));
  return pages;
 }

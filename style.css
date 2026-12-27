@@ -1355,7 +1355,7 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 /* Help desk */
 .deskLinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin:16px 0 22px}
 .deskLinks .fixEntry{margin:0;line-height:1.35}
-.deskLinks a:last-child{background:#cff6e1}
+.deskLinks a:nth-child(2){background:#cff6e1}
 .deskLinks svg,#checks svg{flex:none}
 .searching .deskLinks{display:none}
 #deskForm,#checkSummary,.verdict{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -1381,3 +1381,29 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 .runCheck{width:100%;margin:14px 0}
 .verdict[hidden]{display:none}
 .verdict{margin:10px 0}
+
+/* Message checker */
+.scamLink{background:#ffe4cd}
+#scam details,.messageBox,#findings{border:var(--line);border-radius:18px;background:white;padding:clamp(13px,3vw,22px);margin:18px 3px 18px 0}
+#scam details{background:#eee8ff}
+#scam #recovery{background:#ffe4cd}
+#scam summary,#scam label,#scam b{font-weight:900}
+#scam summary{cursor:pointer;line-height:1.35}
+#scam details p{margin:14px 0}
+#scam a{text-decoration:underline;font-weight:850}
+.messageBox{box-shadow:var(--shadow)}
+#scam label{font-size:1.24rem;line-height:1.3;display:block}
+#redact,#privacyNote{font-size:.96rem;margin:8px 0}
+#message{width:100%;display:block;resize:vertical;padding:12px;line-height:1.4;background:#fffcf5}
+.scanActions,#samples{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+#inspect{background:var(--sun);box-shadow:var(--shadow);flex:1 1 206px}
+#erase{flex:auto}
+#samples{border-top:2px dashed #d5cfc8;padding-top:14px;margin-top:20px}
+#samples button{font-size:.95rem;padding:8px 12px;min-height:44px}
+#samples button:hover{background:#fff1b4}
+#inputError{color:#95252a;font-weight:850;margin-top:10px}
+#findings{scroll-margin:14px;background:#fff1b4}
+#findings h2{margin:0 0 8px;line-height:1.25}
+#signs{list-style:none;padding:0}
+#signs li{background:white;padding:13px;border:2px solid;border-radius:13px}
+#signs b{display:block}

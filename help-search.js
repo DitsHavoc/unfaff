@@ -59,6 +59,8 @@ export function helpMatch(input){
 // Use only fixed destinations. The question never becomes part of a URL.
 export function followUp(input){
   const text=input.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  if(/\b(scams?|scammed|phishing|smishing|fraud|fraudulent|suspicious (?:link|message|email|text|website)|fake (?:link|message|email|text|website)|(?:link|email|text|message|website) (?:safe|real|genuine|legit))\b/.test(text) && !/support scam|virus warning/.test(text))
+    return {label:"Is this a scam?",href:"/scam-check/"};
   const checks="/check/";
   if(/^(check|test|diagnose) (my |this )?(computer|pc|device|laptop|browser)$|device checks|diagnostic/.test(text))
     return {label:"Check my device",href:checks};

@@ -2,6 +2,10 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v2.1 — Is this a scam?
+
+/scam-check/ checks English text and address patterns locally, without following pasted links or saving the input. It cannot establish authenticity. UK reporting and recovery guidance links to GOV.UK and NCSC. Run qa/scam.py against the built site to test privacy, navigation and offline use.
+
 ## v2.0 — Computer help desk
 
 The homepage and /help/ match questions locally and ask for clarification on ambiguous requests. The /check/ dashboard offers eight opt-in checks. Its connection test requests /robots.txt from this site. Camera and microphone checks use temporary local streams. Results last only for the page session. Update the saved offline kit and the unpacked extension to pick up the new features. Test with qa/desk.py using synthetic devices.
