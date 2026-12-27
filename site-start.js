@@ -16,7 +16,7 @@
     }
     if(key==="button-v1"){
       const face=json(value), parts={};
-      for(const part of ["eyes","hair","mouth","nose","extra","cheeks"]){
+      for(const part of ["eyes","hair","mouth","nose","extra","cheeks","hat","pin","audio","glasses","tint"]){
         if(typeof face?.[part]==="string" && /^[A-Za-z]{1,16}$/.test(face[part])) parts[part]=face[part];
       }
       return Object.keys(parts).length?JSON.stringify(parts):null;

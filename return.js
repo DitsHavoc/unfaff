@@ -98,7 +98,7 @@ function creditResult(source) {
     const reward = document.createElement("a");
     reward.id = "wardrobe-reward";
     reward.href = "/#style";
-    reward.textContent = "6 new button styles unlocked! See your wardrobe →";
+    reward.textContent = "New button styles unlocked! See your wardrobe →";
     reward.style.cssText = "display:block;flex-basis:100%;padding:10px;text-align:center;text-decoration:underline;font-weight:bold";
     result.append(reward);
   } catch { /* Tools work without storage. */ }

@@ -73,7 +73,7 @@ with sync_playwright() as w:
         p.set_viewport_size({"width":width,"height":720})
         p.locator("#style-me").click()
         assert wardrobe.evaluate("el=>el.scrollWidth<=el.clientWidth")
-        for part,name in zip(["eyes","hair","mouth","nose","extra"],["Ocean","Curls","Smile","Heart","Specs"]):
+        for part,name in zip(["eyes","hair","mouth","nose","glasses"],["Ocean","Curls","Smile","Heart","Specs"]):
             wardrobe.locator('.parts button[value="'+part+'"]').click()
             wardrobe.locator('.looks button[value="'+name+'"]').click()
         if os.getenv("SHOTS"):

@@ -128,37 +128,56 @@
   #wardrobe .parts { grid-template-columns:repeat(3,1fr); }
   #wardrobe .looks button { font-size:12px; }
 }
-/* Anchor the hair to the yellow rim in each framing of the face. */
-.button-face .hairline {
-  transform-box:view-box;
-  transform-origin:50% 0;
-  transform:translateY(-34%) scale(1.18);
+/* Shared anchors in the 300 by 240 face. Layer order lives in button-face.svg. */
+.button-face { --rim:-34%; }
+.button-face .hairline,.button-face .hatline {
+  transform-box:view-box; transform-origin:50% 0;
+  transform:translateY(var(--rim)) scale(1.18);
 }
-#wardrobe .looks .hairline { transform:translateY(-30%) scale(1.18); }
-#hero .hairline { transform:translateY(-23%) scale(1.18); }
+.button-face .hatline { transform:translateY(var(--rim)) scale(1.02); }
+.button-face:not([data-cover="None"]) .hairline { transform:translateY(calc(var(--rim) + 9%)) scale(1.18,.85); }
+.button-face:not([data-cover="None"]) .hatline { transform:translateY(calc(var(--rim) + 2%)); }
+.button-face[data-dyed] [data-hair] { fill:var(--dye); }
+#wardrobe .looks .button-face { --rim:-30%; }
+#hero .button-face { --rim:-23%; }
 @container (max-width:810px) {
-  #hero .hairline { transform:translateY(-31%) scale(1.18); }
+  #hero .button-face { --rim:-31%; }
   #hero .pressArea { padding-top:16px; }
 }
-/* The frames replace the eye outlines, keeping the moving pupils visible. */
-.button-face:is([data-accessory="Specs"],[data-accessory="Pilot"]) .eye > ellipse { stroke:none; }
-.button-face[data-accessory="Shades"] .eye,
-.button-face[data-accessory="Shades"] .squint { visibility:hidden; }
-.button-face .pin { transform:translate(19px,-68px); }
-#hero .pin { transform:translate(20px,-70px); }
-#hero [data-extra="Phones"] {
-  transform-box:view-box;
-  transform-origin:50% 50%;
-  transform:scale(.84,.87);
-}
+.button-face:is([data-accessory="Specs"],[data-accessory="Round"],[data-accessory="Pilot"]) .eye > ellipse { stroke:none; }
+.button-face:is([data-accessory="Shades"],[data-accessory="Visor"],[data-accessory="Hearts"]) .eye,
+.button-face:is([data-accessory="Shades"],[data-accessory="Visor"],[data-accessory="Hearts"]) .squint { visibility:hidden; }
+.button-face .pin { transform:translate(22px,-76px); }
+#hero [data-audio] { transform-box:view-box; transform-origin:center; transform:scale(.84,.87); }
 @container(max-width:660px) {
-  #hero [data-extra="Phones"] { transform:scale(1.2,.97); }
+  #hero [data-audio] { transform:scale(1.2,.97); }
+  #hero .pin { transform:translate(49px,-66px); }
 }
 @container(min-width:661px) {
-  #hero .cap:has([data-accessory="Phones"]) { gap:6%; }
+  #hero .cap:has([data-headset]:not([data-headset="None"])) { gap:6%; }
 }
-@container(max-width:660px) {
-  #hero .pin { transform:translate(49px,-66px); }
+#wardrobe .fitting {display:flex;align-items:center;justify-content:space-evenly;gap:6px;margin:18px auto 0}
+#wardrobe .fitting button {border-radius:50%;width:44px;height:44px;font:700 24px Arial,sans-serif}
+#wardrobe .parts {grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+#wardrobe .parts button {font-size:clamp(12px,3.4vw,15px);line-height:1.12;text-transform:none;background:#efe9dc;border-radius:12px}
+#wardrobe .parts button[aria-pressed=true] {background:var(--ink)}
+#wardrobe .looks button {min-width:0;overflow-wrap:anywhere}
+#wardrobe .looks svg {padding:17% 5% 2%;width:76%}
+#wardrobe .looks:has([data-cover]:not([data-cover="None"])) button {padding-top:12px}
+#wardrobe .looks .hatline {transform:translateY(-28%) scale(.92)}
+#wardrobe .fitting:has([data-cover]:not([data-cover="None"])) {margin-top:24px}
+#hero:has([data-cover]:not([data-cover="None"])) .pressArea {padding-top:clamp(46px,13cqw,64px)}
+#wardrobe .actions {position:sticky;bottom:0;padding:6px 0;background:#fffcf5;z-index:2}
+#wardrobe .actions button {min-height:44px}
+#wardrobe .portrait {width:min(43vw,21dvh,160px)}
+#wardrobe .looks {margin:10px 0 4px}
+#wardrobe small {margin-top:3px}
+@media(max-width:360px){
+  #wardrobe .parts button {font-size:11.5px}
+}
+@media(max-height:630px){
+  #wardrobe .portrait {width:min(32vw,17dvh)}
+  #wardrobe .looks svg {max-width:56px}
 }
 
 /* Put the job first. The full directory stays below the shortcuts. */

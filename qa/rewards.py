@@ -49,10 +49,10 @@ with sync_playwright() as w:
             p.click("#wardrobe-reward")
             p.wait_for_selector("#wardrobe[open]")
             assert p.locator("#wardrobe .looks :disabled").count()=={3:2,5:1,10:0}[n]
-    p.click('#wardrobe button[value=hair]')
+    p.click('#wardrobe button[value=hat]')
     p.click('#wardrobe button[value=Royal]')
     p.click('#wardrobe .save')
     p.goto(root)
-    assert p.locator("#pick [data-hair=Royal]").is_visible()
+    assert p.locator("#pick [data-hat=Royal]").is_visible()
     assert not errors,errors
     print("Tool completion, repeat clicks, tiers and saved rewards passed")

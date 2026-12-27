@@ -2,6 +2,12 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v3.0 — Character engine
+
+Open `/#style` for the wardrobe. Ten independent categories offer 72 choices including original and empty options. Existing styles retain their unlock thresholds. Saved v2 crowns move to Hats, and Extras become glasses, clips or headphones. Choosing a dye on a bare head adds a quiff. Changes stay in the preview until Save. Undo and redo keep up to 50 changes during the current edit.
+
+The catalogue and task thresholds live in button-style.js. Keep stored item names stable. Add matching artwork to button-face.svg in paint order, using the shared 300 × 240 coordinates and the anchors in button-preview.css. New categories also need adding to the migration allowlist in site-start.js. Test with qa/layers.py, qa/rewards.py and qa/button.py on port 8077 after building.
+
 ## Optional biscuit tips
 
 Public one-off checkout links are stored in biscuit-links.json in £1, £3, £5 order followed by a custom £1–£100 tip with no preset. To override them, set the build variable `BISCUIT_LINKS` to a JSON array of three public Stripe Payment Links in £1, £3, £5 order with an optional fourth custom link using the same range, or one public Buy Me a Coffee profile URL. Confirm the recipient, currency and one-off amounts in the provider dashboard. No secret keys are needed. Set the variable to `[]` and rebuild to switch it off.
