@@ -78,7 +78,7 @@ export function helpPages(icon,tools){
   <div id="guideMatch" aria-live="polite" hidden></div>
   <script type="application/json" id="deskTools">${JSON.stringify(tools)}</script><script type="module" src="/desk.js"></script>
   <a class="fixEntry" href="/check/">${icon("monitor-check")}<span><b>Check my device</b>Test the internet, camera, sound and more</span>${icon("arrow-right")}</a>
-  <a href="/scam-check/" class="fixEntry scamLink">${icon("shield-question")}<span><b>Is this a scam?</b>Check a text, email or web address</span>${icon("arrow-right")}</a>
+  <a href="/scam-check/" class="fixEntry scamLink">${icon("shield-question")}<span><b>Is this a scam?</b>Check a screenshot, message or link</span>${icon("arrow-right")}</a>
   <h2 id="topics">Or choose a problem</h2>
   <div class="fixChoices">${helpTopics.map(([key,title,pic])=>`<a href="/fix-${key}/">${icon(pic)}${title}</a>`).join("")}</div>
   <p>For Windows 11, Chrome and Edge on a computer. You control every change. I can’t see your screen or change your settings.</p>`]];

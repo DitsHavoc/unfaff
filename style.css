@@ -1407,3 +1407,15 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 #signs{list-style:none;padding:0}
 #signs li{background:white;padding:13px;border:2px solid;border-radius:13px}
 #signs b{display:block}
+
+#shotArea{margin-bottom:17px;border-bottom:2px dashed #d5cfc8;padding-bottom:14px}
+#shotArea p{margin:8px 0 0;font-size:.96rem;line-height:1.4}
+#pickShot{width:100%;background:#ebe4ff;box-shadow:var(--shadow);line-height:1.25;font-size:1.08rem;min-height:54px;padding:10px}
+#pickShot svg{flex:none}
+#pickShot:hover,.messageBox.dragShot #pickShot{background:#aff0cc}
+.messageBox.dragShot{outline:4px dashed #584095;outline-offset:4px}
+#readStatus:not(:empty){background:#fff1b4;padding:12px;border-radius:12px;font-weight:850}
+#shotArea #shotReview{padding:12px;background:#fffcf5;margin:12px 0 0}
+#shotReview img{display:block;width:100%;margin-top:10px;height:auto}
+#stopRead{margin-top:10px}
+#shotArea [hidden]{display:none}

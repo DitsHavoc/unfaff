@@ -1,5 +1,5 @@
 export function scamPage(face){
-  return ["scam-check","Is this a scam?","Check a suspicious text, email or web address for warning signs on your device. Learn what to do if you clicked, paid or shared details.",
+  return ["scam-check","Is this a scam?","Check a suspicious screenshot, text, email or link for warning signs on your device. Learn what to do if you clicked, paid or shared details.",
   `<div id="scam">
   <div class="fixIntro">${face}<p>Let’s take a look together. Leave the link unopened and don’t reply just yet.</p></div>
   <details id="recovery"><summary>Already clicked, paid or shared details?</summary>
@@ -10,10 +10,18 @@ export function scamPage(face){
     <a href="https://www.ncsc.gov.uk/section/respond-recover/phishing" rel="noreferrer">Get recovery advice from the UK National Cyber Security Centre ↗</a>
   </details>
   <section class="messageBox">
+    <div id="shotArea">
+      <input type="file" id="shotFile" accept="image/png,image/jpeg,image/webp" hidden>
+      <button id="pickShot"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>Choose a screenshot</button>
+      <p>Or drop or paste an image here. We’ll read the words on your device.</p>
+      <p id="readStatus" role="status"></p>
+      <button id="stopRead" hidden>Cancel</button>
+      <details id="shotReview" hidden><summary>Compare with your screenshot</summary><img alt="Your selected screenshot"></details>
+    </div>
     <label for="message">Paste a text, email or web address</label>
     <p id="redact">Remove names, passwords, codes and bank details first. English messages work best.</p>
     <textarea id="message" rows="4" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" translate="no" aria-describedby="redact privacyNote" placeholder="Paste here or try an example below"></textarea>
-    <p id="privacyNote">Checked on this device. We don’t save the text or open links.</p>
+    <p id="privacyNote">Checked on this device. We don’t upload or save your message or image. Links stay closed.</p>
     <div class="scanActions"><button id="inspect">Check for warning signs</button><button id="erase">Clear</button></div>
     <p id="inputError" role="alert"></p>
     <div id="samples"><b>Try an example</b><button>Parcel text</button><button>Family message</button><button>Bank email</button></div>
