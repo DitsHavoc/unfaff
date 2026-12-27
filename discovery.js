@@ -83,7 +83,7 @@ export function publish(base, pages) {
   if (endpoint) {
     if (new URL(endpoint).protocol !== "https:") throw Error("Counts require HTTPS");
     fs.copyFileSync("metrics.js","dist/metrics.js");
-    counters = `<meta name="unfaff-counts" content="${esc(endpoint)}"><script type="module" src="/metrics.js"></script>`;
+    counters = `<meta name="bigyellowbutton-counts" content="${esc(endpoint)}"><script type="module" src="/metrics.js"></script>`;
   } else fs.rmSync("dist/metrics.js",{force:true});
   if (token && !/^[\w-]+$/.test(token)) throw Error("Use the Google verification token only");
   fs.mkdirSync("dist/share",{recursive:true});
@@ -116,7 +116,8 @@ export function publish(base, pages) {
       trail='<nav aria-label="Breadcrumb" class="guideTrail">'+crumbs.slice(0,-1).map(([slug,label])=>
         `<a href="${slug?"/"+slug+"/":"/"}">${esc(label)}</a>`).join(" › ")+'</nav>';
     }
-    const head = `${!path ? [...owners].map(value => '<meta name="google-site-verification" content="'+value+'" />').join("\n") : ""}
+    const head = `<script src="/site-start.js"></script>
+${!path ? [...owners].map(value => '<meta name="google-site-verification" content="'+value+'" />').join("\n") : ""}
 ${counters}<title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(summary)}">
 <link rel="canonical" href="${url}">

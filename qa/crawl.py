@@ -52,7 +52,9 @@ while queue:
         target=urlsplit(urljoin(url.geturl(),href))
         if target.netloc!=url.netloc:continue
         if target.path not in paths:
-            if not (dist/target.path.lstrip('/')).is_file():broken.append((path,href))
+            file=dist/target.path.lstrip('/')
+            if file.is_dir():file=file/"index.html"
+            if not file.is_file():broken.append((path,href))
             continue
         if path.startswith('/guides/') and target.fragment and target.fragment not in pages[target.path].ids:
             broken.append((path,href))

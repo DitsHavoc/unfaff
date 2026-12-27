@@ -14,7 +14,7 @@ with sync_playwright() as w:
     errors=[]
     p.on("pageerror",lambda err:errors.append(str(err)))
     def count():
-        return p.evaluate("localStorage.getItem('unfaff-button-tasks-v1')")
+        return p.evaluate("localStorage.getItem('bigyellowbutton-button-tasks-v1')")
     def keyboard():
         p.goto(root+"keyboard-test/")
         p.locator("#pad").press("a")
@@ -41,7 +41,7 @@ with sync_playwright() as w:
     p.locator("#controls textarea").fill("testing")
     p.get_by_text("Sentence case",exact=True).click()
     p.get_by_text("Copy result",exact=True).click()
-    p.wait_for_function("localStorage.getItem('unfaff-button-tasks-v1')==='2'")
+    p.wait_for_function("localStorage.getItem('bigyellowbutton-button-tasks-v1')==='2'")
     for n in range(3,11):
         keyboard()
         assert count()==str(n)

@@ -7,7 +7,7 @@ document.addEventListener("click",async event=>{
   const flow=document.querySelector("#walk:not([hidden])") &&
     [...document.querySelectorAll("template[data-flow]")].find(t=>t.dataset.flow===location.hash.slice(1));
   const section=button.closest(".taskSteps")?.id||check?.id||flow?.dataset.flow||document.querySelector(".taskSteps:target")?.id;
-  const url=(location.hostname==="unfaff.onrender.com" ? document.querySelector('link[rel="canonical"]').href : location.origin+location.pathname)+(section?"#"+section:"");
+  const url=(location.hostname.endsWith(".onrender.com") ? document.querySelector('link[rel="canonical"]').href : location.origin+location.pathname)+(section?"#"+section:"");
   if(navigator.share){
     try { await navigator.share({title:document.title,url}); return; }
     catch(error){ if(error.name==="AbortError") return; }
@@ -64,7 +64,7 @@ if(install){
       try {
         const reg=await navigator.serviceWorker.getRegistration();
         if(isOurs(reg)) await reg.unregister();
-        for(const key of await caches.keys()) if(key.startsWith("unfaff-kit-")) await caches.delete(key);
+        for(const key of await caches.keys()) if((key.startsWith("bigyellowbutton-kit-") || key.startsWith("unfaff-kit-"))) await caches.delete(key);
         status.textContent="Offline tools removed. Close other Big Yellow Button tabs to finish.";
         save.hidden=false;
         remove.hidden=true;
@@ -76,7 +76,7 @@ if(install){
 
 // Count completed results even for visitors who land directly on a tool. Persist one
 // capped counter, never tool names, file details, clipboard contents or URLs.
-const progressKey = "unfaff-button-tasks-v1";
+const progressKey = "bigyellowbutton-button-tasks-v1";
 const credited = new WeakSet();
 function creditResult(source) {
   if (!source || credited.has(source)) return;

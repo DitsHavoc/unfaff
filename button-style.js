@@ -1,5 +1,5 @@
 (() => {
-  const key = "unfaff-button-v1";
+  const key = "bigyellowbutton-button-v1";
   const colours = {Cocoa:"#573b33", Ocean:"#239bec", Jade:"#15af84", Violet:"#a554ed", Amber:"#ef9d19", Rose:"#ec5487", Ice:"#7ae9ec", Lime:"#94ce35"};
   const styles = {
     eyes:Object.keys(colours), hair:["None","Quiff","Curls","Punk","Wave","Fringe","Sprout","Royal"],
@@ -8,7 +8,7 @@
     cheeks:["Sunny","None","Blush","Stripes","Hearts","Whiskers","Bolts","Stars"]
   };
   const entries = Object.entries(styles);
-  const progressKey = "unfaff-button-tasks-v1";
+  const progressKey = "bigyellowbutton-button-tasks-v1";
   const milestones = [0,0,0,0,1,3,5,10];
   let count = 0, available = true;
   function readProgress() {

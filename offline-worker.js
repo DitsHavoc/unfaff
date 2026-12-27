@@ -6,7 +6,7 @@ self.addEventListener("install",event=>event.waitUntil((async()=>{
 })()));
 self.addEventListener("activate",event=>event.waitUntil((async()=>{
   for(const key of await caches.keys())
-    if(key.startsWith("unfaff-kit-") && key!==CACHE) await caches.delete(key);
+    if((key.startsWith("bigyellowbutton-kit-") || key.startsWith("unfaff-kit-")) && key!==CACHE) await caches.delete(key);
   await self.clients.claim();
 })()));
 self.addEventListener("fetch",event=>{

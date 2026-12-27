@@ -44,7 +44,7 @@ let creator = null,
 const memory = {};
 function historyList(key) {
   try {
-    return JSON.parse(localStorage.getItem("unfaff-" + key) || "[]");
+    return JSON.parse(localStorage.getItem("bigyellowbutton-" + key) || "[]");
   } catch {
     return memory[key] || [];
   }
@@ -52,7 +52,7 @@ function historyList(key) {
 function storeIds(key, ids) {
   memory[key] = ids;
   try {
-    localStorage.setItem("unfaff-" + key, JSON.stringify(ids));
+    localStorage.setItem("bigyellowbutton-" + key, JSON.stringify(ids));
   } catch {}
 }
 function shared() {
@@ -389,7 +389,7 @@ function setupActions(c) {
   const defaults = values();
   // Never persist free text, file references or passwords. Explicit routes win.
   if ([0,4,9].includes(i)) {
-    const field=fields[0], key="unfaff-image-setting-"+i;
+    const field=fields[0], key="bigyellowbutton-image-setting-"+i;
     if(location.pathname==="/"+tools[i][0]+"/" && !document.body.dataset.task && !location.search){
       try {
         const saved=localStorage.getItem(key);

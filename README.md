@@ -2,6 +2,12 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v2.9.1 — Domain migration
+
+Online visitors opening old Render bookmarks are forwarded by site-start.js to the same path, query and fragment on bigyellowbutton.com. This is a browser redirect. Keep the old hostname available. Preferences travel in a temporary fragment and can only be imported once with the old origin as referrer. Blocked storage or referrers may prevent import. Offline installations stay on their original origin.
+
+Run `python qa/brand.py` after building. The three feedback routes under /contact/ forward to the existing GitHub Issues project and are excluded from indexing.
+
 ## v2.9 — Search and discovery
 
 Each task in the five guide collections has a permanent reading page under /guides/ and a separate guided link. Maintain titles and short answers in guide-topics.js. Instructions, examples and rescue tips use the same source for both views. The original fragment links still open walkthroughs.
@@ -214,7 +220,7 @@ Run qa/scanner.py against the built site to test capture selection, corner adjus
 
 ## AdSense
 
-One manual Unfaff Banner slot sits below the homepage grid and five help guides. Keep Auto ads off. Publish a European regulations message in Google Privacy & messaging with consent, refusal and preference controls. Use https://bigyellowbutton.com/privacy/ as the privacy URL. Confirm site status is Ready. The build publishes the publisher meta tag and ads.txt independently of banner availability.
+One manual banner slot sits below the homepage grid and five help guides. Keep Auto ads off. Publish a European regulations message in Google Privacy & messaging with consent, refusal and preference controls. Use https://bigyellowbutton.com/privacy/ as the privacy URL. Confirm site status is Ready. The build publishes the publisher meta tag and ads.txt independently of banner availability.
 
 The Google script loads as the footer approaches. The manual slot waits for the Google consent API and an applicable TCF decision. Missing signals, blocked scripts and declined storage consent leave the slot empty. Google determines eligibility and fill. Selecting files removes the placement and cancels pending display. A Google script already loaded on that document can remain until a full navigation. Direct tool pages have no ad loader.
 

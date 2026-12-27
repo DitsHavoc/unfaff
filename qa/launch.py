@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
         visit(path)
         assert p.locator("a.launchAction").count()==1
     visit("contact/")
-    assert p.locator('a[href*="unfaff/issues/new"]').count()==2
+    assert p.locator('a[href="/contact/bug/"],a[href="/contact/suggestion/"]').count()==2
     visit("resize-image/?private=yes")
     p.set_input_files("#file",file)
     p.fill("#val","420")
@@ -81,6 +81,6 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
     p.context.set_offline(False)
     p.click("#removeOffline")
     p.wait_for_selector("#saveOffline")
-    assert not p.evaluate("async()=> (await caches.keys()).some(k=>k.startsWith('unfaff-kit-'))")
+    assert not p.evaluate("async()=> (await caches.keys()).some(k=>k.startsWith('bigyellowbutton-kit-'))")
     assert not errors,errors
     print("Launch checks passed")

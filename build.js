@@ -288,6 +288,7 @@ const extras=[...extraPages(tools),...troubleshooting];
 for(const name of ["help-search.js","everyday.js","walk.js","family.js","help.js","checks.js","desk.js","scam.js","message-reader.js","explain.js"]) copy(name,name);
 const standardLinks='<a href="/help/">Troubleshooting</a><a href="/guides/">Guides</a><a href="/offline/">Install &amp; extension</a><a href="/contact/">Feedback &amp; bugs</a>';
 const share='<button type="button" data-share>Share link</button>';
+copy("site-start.js","site-start.js");
 copy("return.js","return.js");
 copy("show-me.js","show-me.js");
 const base = "https://bigyellowbutton.com";
@@ -451,7 +452,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v2.9.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v2.9.1 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -545,7 +546,7 @@ const articles = [
   <h2>Check your copy</h2><p>Open the download before you send it. Look for small text, the order of pages and any private details. Keep the original. Converting a document can change its layout, and compressing a photo can reduce detail.</p>
   <h2>If a tool stops</h2><p>Large files can use more memory than a phone has available. Close other tabs or try fewer files. Reloading clears the current selection. For a <a href="/redact-screenshot/">screenshot</a>, check every corner before you share it.</p>`,
   `<h2>Files and text</h2><p>Big Yellow Button processes your files and text in the browser. They are not sent to Big Yellow Button for conversion. The site does not keep a library of your work. Downloads stay wherever you save them. Close the tab to end the session.</p>
-  <h2>Preferences on this device</h2><p>Your button design and the number of completed tasks (up to ten) are saved in this browser to unlock styles. Clearing site data resets the design and unlocks. Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for this site in your browser settings to remove both lists. This also clears saved image settings and any offline tools. It leaves your downloads alone.</p><p>The photo compression, resizing and format tools remember your last size or format in this browser. Use Reset settings in the tool to restore the default. Offline mode saves public pages, fonts and code on request. Feedback links open GitHub, where posted reports are public.</p>
+  <h2>Preferences on this device</h2><p>When you follow an old bookmark, this browser can carry your favourites, recent tool numbers, image options and button settings to bigyellowbutton.com using a temporary link fragment. It is removed on arrival and does not contain your files. Your button design and the number of completed tasks (up to ten) are saved in this browser to unlock styles. Clearing site data resets the design and unlocks. Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for this site in your browser settings to remove both lists. This also clears saved image settings and any offline tools. It leaves your downloads alone.</p><p>The photo compression, resizing and format tools remember your last size or format in this browser. Use Reset settings in the tool to restore the default. Offline mode saves public pages, fonts and code on request. Feedback links open GitHub, where posted reports are public.</p>
   <h2>Network requests</h2><p>Render hosts the pages, fonts, conversion software and background removal model. Requests can include your IP address, browser information and the page URL. A page address can reveal the tool you used. Find My IP contacts <a href="https://www.ipify.org/">ipify</a> when you request your public address.</p>
   <h2>Permissions and tracking</h2><p>Some device tools need access to your microphone, camera or screen. Choose what to share and revoke access in your browser’s site settings. Big Yellow Button does not use visitor analytics.</p>
   <h2 id="advertising">Advertising and cookies</h2>
@@ -562,6 +563,19 @@ info.forEach(([path,title],n)=>{
   fs.mkdirSync("dist/"+path,{recursive:true});
   fs.writeFileSync("dist/"+path+"/index.html",`<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><body><main class="infoPage"><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a></div><div class="returnBar"><a class="back" href="/">← All tools</a>${path==="family"?"":share}</div><h1>${title}</h1>${articles[n]}<footer>${standardLinks}<a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a></footer></main><script type="module" src="/return.js"></script></body></html>`);
 });
+// Keep public feedback links stable even if the project moves.
+for(const [route,suffix] of Object.entries({
+  issues:"",bug:"/new?title=Bug%20report%20-%20",suggestion:"/new?title=Suggestion%20-%20"
+})){
+  const target="https://github.com/DitsHavoc/unfaff/issues"+suffix;
+  const dir="dist/contact/"+route;
+  fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(dir+"/index.html",`<!doctype html><html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Big Yellow Button feedback</title><meta http-equiv="refresh" content="0;url=${target}"></head>
+<body><a href="${target}">Continue to GitHub Issues</a></body></html>`);
+}
 publish(base,[
   ...info,
   ["","Free online tools for images, PDFs and everyday tasks","","Compress photos, merge PDFs, convert files or fix a printer problem. Try 83 free browser tools and plain English guides. No sign-up needed.","",-1,true],
@@ -582,13 +596,13 @@ fs.writeFileSync("dist/button-preview/index.html", `<!doctype html><html lang="e
 const offlinePaths=[
   ...Object.values(topics).flatMap(group=>Object.values(group).map(([path])=>"/guides/"+path+"/")),
   ...collections.map(([slug])=>"/"+slug+"/"),"/guides/",
-  "/show-me.js","/help.js","/walk.js","/family.js","/help-search.js","/everyday.js","/checks.js","/desk.js","/scam.js","/message-reader.js","/explain.js","/ocr.js","/worker.min.js","/tesseract-core-lstm.wasm.js","/eng.traineddata.gz","/knock.mp3",...troubleshooting.map(([slug])=>"/"+slug+"/"),
+  "/site-start.js","/show-me.js","/help.js","/walk.js","/family.js","/help-search.js","/everyday.js","/checks.js","/desk.js","/scam.js","/message-reader.js","/explain.js","/ocr.js","/worker.min.js","/tesseract-core-lstm.wasm.js","/eng.traineddata.gz","/knock.mp3",...troubleshooting.map(([slug])=>"/"+slug+"/"),
   "/offline/", ...offlineIds.map(id=>"/"+tools[id][0]+"/"), ...presets.map(row=>"/"+row[0]+"/"),
   ...("style.css creative.css fredoka.woff2 nunito.woff2 icon.svg site.webmanifest app-192.png app-512.png "+
     "app.js assist.js return.js tables.js scan.js workflows.js smart.js quick.js photo-compare.js photos.js media.js arrange.js search.js targets.js studio.js features.js documents.js zip.js compare.js").split(" ").map(f=>"/"+f)
 ];
 const version=createHash("sha256");
 for(const path of offlinePaths) version.update(path).update(fs.readFileSync("dist"+path+(path.endsWith("/")?"index.html":"")));
-fs.writeFileSync("dist/offline-worker.js",`const CACHE="unfaff-kit-${version.digest("hex").slice(0,16)}",PATHS=${JSON.stringify(offlinePaths)};\n`+fs.readFileSync("offline-worker.js","utf8"));
+fs.writeFileSync("dist/offline-worker.js",`const CACHE="bigyellowbutton-kit-${version.digest("hex").slice(0,16)}",PATHS=${JSON.stringify(offlinePaths)};\n`+fs.readFileSync("offline-worker.js","utf8"));
 
 packageExtension(tools,base);

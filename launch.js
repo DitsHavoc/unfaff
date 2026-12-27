@@ -60,7 +60,6 @@ function readingPages(){
 export function extraPages(tools) {
   const link = ([slug,title,desc,ids])=>`<a href="/${slug}/"><b>${title}</b>${art(ids[0])}<span>${desc}</span></a>`;
   const cards = guidesV1.map(link).join("");
-  const issues = "https://github.com/DitsHavoc/unfaff/issues";
   return [
     ["guides","Step-by-step guides","Practical help for email, Excel, Word, PowerPoint, PDFs, computer problems and file uploads.",
       `<p>Start with the problem you’re trying to solve. For problems with your computer, <a href="/help/">start troubleshooting</a>.</p><div class="taskLinks">${collections.map(([slug,title])=>`<a href="/${slug}/">${title} →</a>`).join("")}</div><h2>Photos and upload limits</h2><div class="guideCards">${cards}</div>`],
@@ -96,12 +95,12 @@ export function extraPages(tools) {
     ...guidesV1.map(([slug,title,desc,ids,target,label,body])=>[slug,title,desc,
       `<p>${desc}</p><a class="launchAction" href="/${target}/">${label} →</a>${body}<p><a href="/guides/">Browse all guides</a></p>`]),
     ["contact","Contact and feedback","Report a problem, request a tool or share an idea for improving Big Yellow Button through GitHub.",
-     `<p>Found a problem or got an idea? You can reach the Big Yellow Button maintainer through <a href="${issues}">GitHub Issues</a>. You’ll need a GitHub account to post.</p>
+     `<p>Found a problem or got an idea? You can reach the Big Yellow Button maintainer through <a href="/contact/issues/">GitHub Issues</a>. You’ll need a GitHub account to post.</p>
      <p class="notice"><b>Reports are public.</b> Leave out names, contact details, private links, screenshots of personal information and original files.</p>
      <h2>Report a bug</h2><p>Include the tool name, browser, device and the steps that led to the problem. For example, “In Resize Image on Android Chrome, I chose 800 px and the preview stayed at 1,200 px.”</p>
-     <a class="launchAction" href="${issues}/new?title=Bug%20report%20-%20">Report a bug ↗</a>
+     <a class="launchAction" href="/contact/bug/">Report a bug ↗</a>
      <h2>Suggest a change</h2><p>What were you trying to do? Tell us which step took too long or which tool you wish you had.</p>
-     <a class="launchAction" href="${issues}/new?title=Suggestion%20-%20">Give feedback ↗</a>
+     <a class="launchAction" href="/contact/suggestion/">Give feedback ↗</a>
      <p>GitHub opens a draft for you to review. Big Yellow Button attaches nothing and sends no report automatically.</p>`],
     ["offline","Install Big Yellow Button","Add Big Yellow Button to your home screen and save twelve everyday tools for use without an internet connection.",
      `<p>Keep Big Yellow Button handy without signing up. You can install the shortcut and save offline tools independently.</p>

@@ -1,5 +1,5 @@
 // Included only in explicitly enabled builds. No identifiers or user input.
-const endpoint = document.querySelector('meta[name="unfaff-counts"]').content;
+const endpoint = document.querySelector('meta[name="bigyellowbutton-counts"]').content;
 function count(event) {
   if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
   const page = document.body.dataset.i;
