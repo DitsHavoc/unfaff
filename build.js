@@ -211,6 +211,7 @@ const next = {
 fs.mkdirSync("dist", { recursive: true });
 const copy = (a, b) => fs.copyFileSync(a, "dist/" + b);
 copy("google08e1dcd834180192.html", "google08e1dcd834180192.html");
+copy("googlebed7b610e13dfe2d.html", "googlebed7b610e13dfe2d.html");
 for (const f of ["fredoka", "nunito"])
   copy(
     "node_modules/@fontsource-variable/" +
