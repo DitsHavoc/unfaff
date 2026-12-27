@@ -43,6 +43,8 @@ export const helpTopics=[
 ];
 
 export function helpMatch(input){
+  const next=followUp(input);
+  if(next) return next;
   const text=input.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
   if(!text || /cached?|speed test|test (my )?(internet|wi ?fi)|qr code|print (a )?(photo|pdf)|pop up card/.test(text)) return;
   if(/^(help|help me|something s wrong|troubleshoot|troubleshooting|computer help)$/.test(text))
@@ -51,5 +53,48 @@ export function helpMatch(input){
     if(!pattern.test(text)) continue;
     const path=paths.find(([, ,re])=>re?.test(text));
     return {href:"/fix-"+key+"/"+(path?"#"+path[0]:""),label:path?.[1]||label};
+  }
+}
+
+// Use only fixed destinations. The question never becomes part of a URL.
+export function followUp(input){
+  const text=input.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  const checks="/check/";
+  if(/^(check|test|diagnose) (my |this )?(computer|pc|device|laptop|browser)$|device checks|diagnostic/.test(text))
+    return {label:"Check my device",href:checks};
+  if(/\b(camera|webcam|video)\b.*(not working|wont work|isnt working|black screen)|cant see me/.test(text))
+    return {label:"Check my camera",href:checks+"#camera"};
+  if(/(cant|cannot|can t|unable to) hear me|nobody (can )?hear[s]? me/.test(text))
+    return {label:"People can’t hear me",href:"/fix-sound/#mic"};
+  const call=/\b(teams|zoom|meet|video call|video chat|facetime)\b/.test(text) && !/zoom (in|out)/.test(text);
+  if(call && /cant hear|can t hear|cannot hear|no (sound|audio)/.test(text))
+    return {label:"Only one app or tab is silent",href:"/fix-sound/#app"};
+  const ask=(question,choices)=>({question,choices,label:question,href:"/help/"});
+  if(call || /^(sound|audio|headphones|my sound|sound problems|audio problems)$/.test(text))
+    return ask("What happens when you try?",[
+      ["I can’t hear anyone","/fix-sound/#silent"],["They can’t hear me","/fix-sound/#mic"],
+      ["They can’t see me",checks+"#camera"],["My headphones won’t connect","/fix-sound/#bluetooth"],
+      ["I want to test before a call",checks]]);
+  if(/\b(slow|sluggish|keeps freezing)\b/.test(text) && !/computer|laptop|pc|windows|internet|network|wi fi|wifi|router|video|motion|printer|speed test/.test(text))
+    return ask("What feels slow?",[["The whole computer","/fix-windows/#slow"],["The internet","/fix-wifi/#slow"],["One program is stuck","/fix-windows/#frozen"]]);
+  if(/(too (big|large)|wont (send|upload|fit)|cant (send|upload)|make (it|something) smaller)/.test(text) && !/image|photo|picture|jpeg|jpg|png|pdf|video|page|screen|text|font/.test(text))
+    return ask("What are you trying to make smaller?",[["A photo","/compress-image/"],["Several photos","/compress-photos-for-email/"],["A PDF","/compress-pdf/"],["A video","/compress-video/"]]);
+  if(/\bsign (something|a document|a form|this|it)\b/.test(text))
+    return ask("What are you signing?",[["A PDF","/sign-pdf/"],["A photo of a form — make a PDF first","/images-to-pdf/"]]);
+  if(/^(help|help me|something s wrong|somethings wrong|it doesnt work|its broken|i dont know|im stuck|not working)$/.test(text))
+    return ask("Where shall we start?",[["Check this device",checks],["Choose a problem","/help/#topics"],["Find a tool","/#finder"]]);
+}
+
+export function showQuestion(panel,match){
+  const prompt=document.createElement("div");
+  prompt.className="fixIntro";
+  prompt.innerHTML='<img src="/icon.svg" width="48" height="48" alt=""><strong></strong>';
+  prompt.lastChild.textContent=match.question;
+  panel.replaceChildren(prompt);
+  for(const [title,url] of match.choices){
+    const link=document.createElement("a");
+    link.href=url;
+    link.textContent=title+" →";
+    panel.append(link);
   }
 }

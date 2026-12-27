@@ -2,7 +2,12 @@
 document.addEventListener("click",async event=>{
   const button=event.target.closest("[data-share]");
   if(!button) return;
-  const url=location.origin+location.pathname;
+  // Only share a published route ID. Never include user text or results.
+  const check=document.querySelector("#checks details[open]");
+  const flow=document.querySelector("#walk:not([hidden])") &&
+    [...document.querySelectorAll("template[data-flow]")].find(t=>t.dataset.flow===location.hash.slice(1));
+  const section=check?.id||flow?.dataset.flow;
+  const url=location.origin+location.pathname+(section?"#"+section:"");
   if(navigator.share){
     try { await navigator.share({title:document.title,url}); return; }
     catch(error){ if(error.name==="AbortError") return; }

@@ -2,6 +2,10 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v2.0 — Computer help desk
+
+The homepage and /help/ match questions locally and ask for clarification on ambiguous requests. The /check/ dashboard offers eight opt-in checks. Its connection test requests /robots.txt from this site. Camera and microphone checks use temporary local streams. Results last only for the page session. Update the saved offline kit and the unpacked extension to pick up the new features. Test with qa/desk.py using synthetic devices.
+
 ## v1.9 — Help! Something’s wrong
 
 [Guided help](/help/) covers 30 problems with printers, Wi-Fi, sound, browsers and Windows. The guides walk you through each check and leave changes to you. Save or refresh the offline kit at /offline/ before losing your connection. For extension search, update the unpacked extension using the latest ZIP. Run qa/troubleshoot.py against the local build to check the walkthroughs.

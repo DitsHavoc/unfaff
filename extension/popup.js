@@ -22,7 +22,8 @@ function draw(){
     a.rel="noopener";
     return a;
   }
-  if(help) list.append(link("Help · "+help.label,help.href));
+  if(help?.choices){status.textContent=help.question;for(const [label,url] of help.choices) list.append(link(label,url));}
+  else if(help) list.append(link("Help · "+help.label,help.href));
   else if(suggestion?.[1]) list.append(link("Guide · "+suggestion[2],"/"+suggestion[1]+"/"));
   for(const {n,label,href} of results){
     const row=document.createElement("div");

@@ -1,3 +1,4 @@
+import {deskPage} from "./desk-page.js";
 import {helpTopics} from "./help-search.js";
 const ms="https://support.microsoft.com/en-gb/", win=ms+"windows/", edge=ms+"edge/", chrome="https://support.google.com/chrome/answer/";
 const performance=win+"experience/performance-optimization/tips-to-improve-pc-performance-in-windows";
@@ -67,10 +68,16 @@ const handoff={
  sound:"Tell support which device you chose and whether the problem happens in more than one app.",
  windows:"Note the exact error and ask your IT team or Microsoft for help. Keep a backup of important files before any repair."
 };
-export function helpPages(icon){
+export function helpPages(icon,tools){
  const face='<img src="/icon.svg" alt="" width="62" height="62">';
  const pages=[["help","Help! Something’s wrong","Get step-by-step help for common Windows 11, printer, internet, sound and browser problems.",
   `<div class="fixIntro">${face}<p>What’s giving you trouble? I’ll walk you through it one step at a time.</p></div>
+  <form id="deskForm"><label for="issue">Describe the problem in your own words</label>
+  <input type="search" id="issue" autocomplete="off" placeholder="It’s too slow"><button>Find help</button></form>
+  <div id="guideMatch" aria-live="polite" hidden></div>
+  <script type="application/json" id="deskTools">${JSON.stringify(tools)}</script><script type="module" src="/desk.js"></script>
+  <a class="fixEntry" href="/check/">${icon("monitor-check")}<span><b>Check my device</b>Test the internet, camera, sound and more</span>${icon("arrow-right")}</a>
+  <h2 id="topics">Or choose a problem</h2>
   <div class="fixChoices">${helpTopics.map(([key,title,pic])=>`<a href="/fix-${key}/">${icon(pic)}${title}</a>`).join("")}</div>
   <p>For Windows 11, Chrome and Edge on a computer. You control every change. I can’t see your screen or change your settings.</p>`]];
  for(const [key,title,pic,,paths] of helpTopics){
@@ -90,5 +97,6 @@ export function helpPages(icon){
    <div class="fixNav"><button id="previous">← Back</button><button id="resetFix">Start again</button></div></div>
    <a href="/help/" class="fixHomeLink">← All problems</a>${flows}<script type="module" src="/help.js"></script>`]);
  }
+ pages.push(deskPage(icon,face));
  return pages;
 }

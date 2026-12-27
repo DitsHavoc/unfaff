@@ -1,4 +1,4 @@
-import {helpMatch} from "./help-search.js";
+import {helpMatch,showQuestion} from "./help-search.js";
 import { targets, intent } from "./targets.js";
 // Common ways people describe a task, indexed by the permanent catalogue IDs.
 const aliases = [
@@ -285,7 +285,7 @@ export function toolMatcher(tools) {
       return {n,match,score,label,description,href};
     });
     const help=helpMatch(text);
-    if(help) rows.forEach(row=>{ if(![31,33,34,3].includes(row.n)) row.match=false; });
+    if(help) rows.forEach(row=>{ if(![31,32,33,34,3].includes(row.n)) row.match=false; });
     return {rows,suggestion,unsupported,source,target,help};
   };
 }
@@ -298,7 +298,8 @@ export function search(input, tabs, tools, cards, history) {
     const guide=document.querySelector("#guideMatch");
     guide.replaceChildren();
     guide.hidden=!help && !suggestion?.[1];
-    if(!guide.hidden){
+    if(help?.choices) showQuestion(guide,help);
+    else if(!guide.hidden){
       const a=document.createElement("a");
       a.href=help?.href||"/"+suggestion[1]+"/";
       a.textContent=help?"Step-by-step help · "+help.label+" →":"Guide · "+suggestion[2]+" →";
@@ -358,6 +359,7 @@ export function search(input, tabs, tools, cards, history) {
     e.preventDefault();
     if (!input.value.trim()) { input.focus(); return; }
     if(document.querySelector("#guideMatch a")){
+      if(document.querySelector("#guideMatch .fixIntro")){ document.querySelector("#guideMatch a").focus(); return; }
       document.querySelector("#guideMatch a").click();
       return;
     }
