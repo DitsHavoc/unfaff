@@ -289,8 +289,22 @@ for(const name of ["help-search.js","everyday.js","walk.js","family.js","help.js
 const standardLinks='<a href="/help/">Troubleshooting</a><a href="/guides/">Guides</a><a href="/offline/">Install &amp; extension</a><a href="/contact/">Feedback &amp; bugs</a>';
 const share='<button type="button" data-share>Share link</button>';
 copy("site-start.js","site-start.js");
+// Public hosted checkout links only. An empty list disables the entire offer.
+const tips = JSON.parse(process.env.BISCUIT_LINKS || "[]");
+if (!Array.isArray(tips)) throw Error("Expected a list of biscuit links");
+if (tips.length) {
+  const stripe = tips.length===3 && new Set(tips).size===3 &&
+    tips.every(url=>typeof url==="string" && /^https:\/\/buy\.stripe\.com\/[a-zA-Z0-9]+$/.test(url));
+  const coffee = tips.length===1 && typeof tips[0]==="string" &&
+    /^https:\/\/(www\.)?buymeacoffee\.com\/[a-zA-Z0-9_-]+\/?$/.test(tips[0]);
+  if (!stripe && !coffee) throw Error("Check the public biscuit checkout links");
+  fs.appendFileSync("dist/style.css","\n"+fs.readFileSync("biscuits.css","utf8"));
+}
 copy("return.js","return.js");
 copy("show-me.js","show-me.js");
+if (tips.length) {
+  fs.appendFileSync("dist/return.js","\nconst biscuitLinks = "+JSON.stringify(tips)+";\n"+fs.readFileSync("biscuits.js","utf8"));
+}
 const base = "https://bigyellowbutton.com";
 const publisher = "pub-6365085416864117";
 fs.writeFileSync("dist/ads.txt", "google.com, "+publisher+", DIRECT, f08c47fec0942fa0\n");
@@ -547,6 +561,7 @@ const articles = [
   <h2>If a tool stops</h2><p>Large files can use more memory than a phone has available. Close other tabs or try fewer files. Reloading clears the current selection. For a <a href="/redact-screenshot/">screenshot</a>, check every corner before you share it.</p>`,
   `<h2>Files and text</h2><p>Big Yellow Button processes your files and text in the browser. They are not sent to Big Yellow Button for conversion. The site does not keep a library of your work. Downloads stay wherever you save them. Close the tab to end the session.</p>
   <h2>Preferences on this device</h2><p>When you follow an old bookmark, this browser can carry your favourites, recent tool numbers, image options and button settings to bigyellowbutton.com using a temporary link fragment. It is removed on arrival and does not contain your files. Your button design and the number of completed tasks (up to ten) are saved in this browser to unlock styles. Clearing site data resets the design and unlocks. Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for this site in your browser settings to remove both lists. This also clears saved image settings and any offline tools. It leaves your downloads alone.</p><p>The photo compression, resizing and format tools remember your last size or format in this browser. Use Reset settings in the tool to restore the default. Offline mode saves public pages, fonts and code on request. Feedback links open GitHub, where posted reports are public.</p>
+  ${tips.length ? '<h2>Optional tips</h2><p>After a result, this browser can remember when to show a tip invitation again or that you dismissed it. Choosing a tip opens '+(tips.length===3?'Stripe':'Buy Me a Coffee')+' in another tab. Payment details are handled there. We do not send your files or tool results to the payment provider.</p>' : ''}
   <h2>Network requests</h2><p>Render hosts the pages, fonts, conversion software and background removal model. Requests can include your IP address, browser information and the page URL. A page address can reveal the tool you used. Find My IP contacts <a href="https://www.ipify.org/">ipify</a> when you request your public address.</p>
   <h2>Permissions and tracking</h2><p>Some device tools need access to your microphone, camera or screen. Choose what to share and revoke access in your browser’s site settings. Big Yellow Button does not use visitor analytics.</p>
   <h2 id="advertising">Advertising and cookies</h2>

@@ -1,0 +1,22 @@
+#biscuits {
+  max-width: 440px;
+  margin: 20px auto 4px;
+  padding: 16px;
+  text-align: center;
+  background: #fff9df;
+  color: #201e20;
+  border: 2px solid;
+  border-radius: 21px;
+  font: 650 16px/1.35 Nun, sans-serif;
+}
+#biscuits .biscuit-intro { display:flex; align-items:center; gap:15px; text-align:left; }
+#biscuits span { position:relative; flex:none; width:56px; height:56px; font-size:25px; text-align:right; padding-top:30px; isolation:isolate; }
+#biscuits img { position:absolute; top:0; left:0; z-index:-1; }
+#biscuits strong { font:600 22px/1.1 Fred,sans-serif; }
+#biscuits p { margin:4px 0 0; font:inherit; }
+#biscuits .biscuit-actions { display:flex; gap:10px; margin:14px 0 10px; }
+#biscuits a { flex:1; padding:10px 3px; background:var(--sun); border:2px solid; border-radius:14px; font-weight:900; box-shadow:1px 2px var(--ink); }
+#biscuits a:hover { background:white; }
+#biscuits small { display:block; font-size:14px; }
+#biscuits button { margin:3px auto -9px; border:0; background:transparent; text-decoration:underline; font-size:15px; min-height:44px; }
+#biscuits :focus-visible { outline:3px solid #194bbb; outline-offset:3px; }

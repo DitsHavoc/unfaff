@@ -83,8 +83,12 @@ function creditResult(source) {
   try {
     const previous = localStorage.getItem(progressKey);
     const count = Number(previous);
-    if (!Number.isInteger(count) || count<0 || count>=10) return;
+    if (!Number.isInteger(count) || count<0 || count>10) return;
     credited.add(source);
+    if (typeof offerBiscuit==="function" && count>=1 && ![3,5,10].includes(count+1)) {
+      try { offerBiscuit(source,biscuitLinks); } catch { /* Tips never interrupt a result. */ }
+    }
+    if (count===10) return;
     localStorage.setItem(progressKey,String(count+1));
     window.dispatchEvent(new Event("buttonprogress"));
     if (![1,3,5,10].includes(count+1)) return;

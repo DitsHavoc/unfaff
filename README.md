@@ -2,6 +2,14 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## Optional biscuit tips
+
+The invitation is off by default. Set the build variable `BISCUIT_LINKS` to a JSON array of three public Stripe Payment Links in £1, £3, £5 order, or one public Buy Me a Coffee profile URL. Confirm the recipient, currency and one-off amounts in the provider dashboard. No secret keys are needed. Remove the setting and rebuild to switch it off.
+
+After an eligible download or copy, the card appears at most every 30 days per browser. It skips the first task, reward milestones and offline sessions. Clicking through pauses invitations for 180 days without assuming payment. Dismissal lasts until local storage is cleared.
+
+Run `qa/biscuits.py` on port 8077 with the same environment as the build. It intercepts all external requests and never processes a payment.
+
 ## v2.9.1 — Domain migration
 
 Online visitors opening old Render bookmarks are forwarded by site-start.js to the same path, query and fragment on bigyellowbutton.com. This is a browser redirect. Keep the old hostname available. Preferences travel in a temporary fragment and can only be imported once with the old origin as referrer. Blocked storage or referrers may prevent import. Offline installations stay on their original origin.
