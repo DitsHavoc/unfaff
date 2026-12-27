@@ -118,7 +118,7 @@ There are 80 indexable pages across 60 tools, seven file-size presets, eleven ta
 
 Run python qa/discovery.py from the repository root with the built site served on port 8077. It checks sitemap paths, links, titles, descriptions, structured data, sharing images, search destinations and exported image sizes and formats.
 
-The canonical origin remains https://unfaff.onrender.com. Search Console preparation uses an optional GOOGLE_SITE_VERIFICATION build variable containing only the HTML verification token. After deploying that value, verify the URL-prefix property in the owner's account and submit https://unfaff.onrender.com/sitemap.xml. No verification token is bundled by default.
+The canonical origin is https://bigyellowbutton.com. Search Console preparation uses an optional GOOGLE_SITE_VERIFICATION build variable containing only the HTML verification token. After deploying that value, verify the URL-prefix property in the owner's account and submit https://bigyellowbutton.com/sitemap.xml. The previous Render address remains available for existing bookmarks and device-local data. Saved preferences and installed apps are separate for each origin.
 
 Visitor analytics are off. Leave UNFAFF_COUNTS_URL unset. A future explicitly approved HTTPS collector can accept text/plain JSON with a numeric tool ID string and an open or download event. The browser sends no referrer, cookies, file contents, names, query text or visitor ID in those counts. An endpoint can still receive network metadata. Review its logging and disclosures before enabling it. The hidden sponsor container follows the main content and has no network integration.
 
@@ -208,7 +208,7 @@ Run qa/scanner.py against the built site to test capture selection, corner adjus
 
 ## AdSense
 
-One manual Unfaff Banner slot sits below the homepage grid and five help guides. Keep Auto ads off. Publish a European regulations message in Google Privacy & messaging with consent, refusal and preference controls. Use https://unfaff.onrender.com/privacy/ as the privacy URL. Confirm site status is Ready. The build publishes the publisher meta tag and ads.txt independently of banner availability.
+One manual Unfaff Banner slot sits below the homepage grid and five help guides. Keep Auto ads off. Publish a European regulations message in Google Privacy & messaging with consent, refusal and preference controls. Use https://bigyellowbutton.com/privacy/ as the privacy URL. Confirm site status is Ready. The build publishes the publisher meta tag and ads.txt independently of banner availability.
 
 The Google script loads as the footer approaches. The manual slot waits for the Google consent API and an applicable TCF decision. Missing signals, blocked scripts and declined storage consent leave the slot empty. Google determines eligibility and fill. Selecting files removes the placement and cancels pending display. A Google script already loaded on that document can remain until a full navigation. Direct tool pages have no ad loader.
 

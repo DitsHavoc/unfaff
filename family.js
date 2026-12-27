@@ -121,7 +121,7 @@ form.onsubmit=e=>{
   if(!flow) return;
   const tip=$("reminder").value,large=$("bigger").checked;
   const fragment=["v1",topic.value,problem.value,tip,large?"big":"std",name?encodeURIComponent(name):"-"].join("/");
-  guideURL=location.origin+location.pathname+"#"+fragment;
+  guideURL=(location.hostname==="unfaff.onrender.com" ? document.querySelector('link[rel="canonical"]').href : location.origin+location.pathname)+"#"+fragment;
   $("guideURL").value=guideURL;
   show(flow,name,tip,large,true);
 };

@@ -7,7 +7,7 @@ document.addEventListener("click",async event=>{
   const flow=document.querySelector("#walk:not([hidden])") &&
     [...document.querySelectorAll("template[data-flow]")].find(t=>t.dataset.flow===location.hash.slice(1));
   const section=button.closest(".taskSteps")?.id||check?.id||flow?.dataset.flow||document.querySelector(".taskSteps:target")?.id;
-  const url=location.origin+location.pathname+(section?"#"+section:"");
+  const url=(location.hostname==="unfaff.onrender.com" ? document.querySelector('link[rel="canonical"]').href : location.origin+location.pathname)+(section?"#"+section:"");
   if(navigator.share){
     try { await navigator.share({title:document.title,url}); return; }
     catch(error){ if(error.name==="AbortError") return; }
