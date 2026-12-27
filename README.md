@@ -2,6 +2,10 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v2.3 — Explain this to me
+
+/explain/ matches 32 common English settings, prompts and error types locally. Multiple matches offer a choice. Unknown messages invite a closer crop or a manual search. The screenshot reader and offline OCR files are shared with the scam checker. Run qa/explain.py against a local build for all topics and the offline screenshot flow.
+
 ## v2.2 — Screenshot scam checks
 
 Choose, paste or drop a PNG, JPEG or WebP screenshot on /scam-check/. English OCR runs locally with the existing Tesseract assets. Review extracted text before checking. Image selection is limited to 15 MB and 32 megapixels. The offline pack includes the reader. Run qa/scam_screenshot.py against a local build for real OCR, offline and network checks.

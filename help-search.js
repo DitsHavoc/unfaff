@@ -61,6 +61,8 @@ export function followUp(input){
   const text=input.toLowerCase().replace(/['’]/g,"").replace(/[^a-z0-9]+/g," ").trim();
   if(/\b(scams?|scammed|suspicious screenshot|(?:check|scan) (?:this |my |a )?screenshot for fraud|phishing|smishing|fraud|fraudulent|suspicious (?:link|message|email|text|website)|fake (?:link|message|email|text|website)|(?:link|email|text|message|website) (?:safe|real|genuine|legit))\b/.test(text) && !/support scam|virus warning/.test(text))
     return {label:"Is this a scam?",href:"/scam-check/"};
+  if(/\b(explain (?:this|my|an|a|the)|what does (?:this|that|my|the) .{0,45}mean|error (?:code|message|0x[0-9a-f]+)|understand (?:this|an) (?:error|warning)|read (?:my|this) error|what does this mean|connection is not private|blue screen|0x800700(?:05|70)|err cert|dns probe)\b/.test(text))
+    return {label:"Explain this to me",href:"/explain/"};
   const checks="/check/";
   if(/^(check|test|diagnose) (my |this )?(computer|pc|device|laptop|browser)$|device checks|diagnostic/.test(text))
     return {label:"Check my device",href:checks};

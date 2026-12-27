@@ -1384,15 +1384,15 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 
 /* Message checker */
 .scamLink{background:#ffe4cd}
-#scam details,.messageBox,#findings{border:var(--line);border-radius:18px;background:white;padding:clamp(13px,3vw,22px);margin:18px 3px 18px 0}
-#scam details{background:#eee8ff}
-#scam #recovery{background:#ffe4cd}
-#scam summary,#scam label,#scam b{font-weight:900}
-#scam summary{cursor:pointer;line-height:1.35}
-#scam details p{margin:14px 0}
-#scam a{text-decoration:underline;font-weight:850}
+:is(#scam,#explain) details,.messageBox,#findings{border:var(--line);border-radius:18px;background:white;padding:clamp(13px,3vw,22px);margin:18px 3px 18px 0}
+:is(#scam,#explain) details{background:#eee8ff}
+:is(#scam,#explain) #recovery{background:#ffe4cd}
+:is(#scam,#explain) summary,:is(#scam,#explain) label,:is(#scam,#explain) b{font-weight:900}
+:is(#scam,#explain) summary{cursor:pointer;line-height:1.35}
+:is(#scam,#explain) details p{margin:14px 0}
+:is(#scam,#explain) a{text-decoration:underline;font-weight:850}
 .messageBox{box-shadow:var(--shadow)}
-#scam label{font-size:1.24rem;line-height:1.3;display:block}
+:is(#scam,#explain) label{font-size:1.24rem;line-height:1.3;display:block}
 #redact,#privacyNote{font-size:.96rem;margin:8px 0}
 #message{width:100%;display:block;resize:vertical;padding:12px;line-height:1.4;background:#fffcf5}
 .scanActions,#samples{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
@@ -1419,3 +1419,15 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 #shotReview img{display:block;width:100%;margin-top:10px;height:auto}
 #stopRead{margin-top:10px}
 #shotArea [hidden]{display:none}
+
+.explainLink{background:#fff1b4}
+@media(min-width:695px){.deskLinks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#explain #signs>div:first-child{background:#fff;border:var(--line);border-radius:14px;padding:14px}
+#explain #signs h3{margin:0 0 4px}
+#explain #signs .fixEntry{margin:14px 0 3px;font-weight:850}
+.otherTopics{margin:16px 0;font-weight:850}
+.otherTopics button{margin-top:10px;text-align:left;justify-content:start;width:100%}
+.otherTopics [aria-pressed=true]{background:#cff6e1}
+#explain #signs{margin:16px 0 20px}
+#explain #another{width:100%}
+#explain .scamLink{text-decoration:none}
