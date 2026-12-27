@@ -1,3 +1,4 @@
+import {helpPages} from "./help-pages.js";
 import {packageExtension} from "./extension/build.js";
 import {extraPages,guidesV1,offlineIds} from "./launch.js";
 import { convertRdn } from "./upscale-model.js";
@@ -269,8 +270,10 @@ copy("tables.js","tables.js");
 copy("table-worker.js","table-worker.js");
 copy("node_modules/exceljs/dist/exceljs.min.js","exceljs.min.js");
 copy("node_modules/papaparse/papaparse.min.js","papaparse.min.js");
-const extras=extraPages(tools);
-const standardLinks='<a href="/guides/">Guides</a><a href="/offline/">Install &amp; extension</a><a href="/contact/">Feedback &amp; bugs</a>';
+const troubleshooting=helpPages(icon);
+const extras=[...extraPages(tools),...troubleshooting];
+for(const name of ["help-search.js","help.js"]) copy(name,name);
+const standardLinks='<a href="/help/">Troubleshooting</a><a href="/guides/">Guides</a><a href="/offline/">Install &amp; extension</a><a href="/contact/">Feedback &amp; bugs</a>';
 const share='<button type="button" data-share>Share link</button>';
 copy("return.js","return.js");
 const base = "https://unfaff.onrender.com";
@@ -341,7 +344,8 @@ const finder = `<section id="finder" aria-labelledby="find-title">
     ${icon("search")}<input type="search" aria-label="Search tools" placeholder="My photo is too big" autocomplete="off">
     <button type="submit" aria-label="Open best match">${icon("arrow-right")}</button>
   </form>
-  <div id="matches" role="status"></div>
+  <div id="matches" role="status"></div><div id="guideMatch" hidden></div>
+  <a href="/help/" class="fixEntry">${icon("life-buoy")}<span><b>Help! Something’s wrong</b>Printer, Wi-Fi, sound, Windows or browser</span>${icon("arrow-right")}</a>
   <div id="popular">${commonTasks.map(([slug,symbol,label,colour])=>
     `<a href="/${slug}/"><span style="background:${colour}">${icon(symbol)}</span>${label}</a>`).join("")}</div>
 </section>`;
@@ -367,7 +371,7 @@ const homePicker = `<div class="homeIntro">
 </section>
 <div class="button-tools" id="local-files"><span>${icon("lock-keyhole")} Files stay on your device</span><span>${icon("check")} No sign-up</span></div>
 <div id="style-note" role="status"></div>`;
-const home = `${homePicker}${helpPanel}<div id="suggest" hidden></div>${finder}<div class="browseHeading"><h2>Explore all ${tools.length} tools</h2>${randomButton}</div><details id="jobs"><summary>Quick fixes for email, job applications and more</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; extension ↓</a></div><div id="guideMatch" hidden></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `${homePicker}${helpPanel}<div id="suggest" hidden></div>${finder}<div class="browseHeading"><h2>Explore all ${tools.length} tools</h2>${randomButton}</div><details id="jobs"><summary>Quick fixes for email, job applications and more</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; extension ↓</a></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const task = targets[route-tools.length-presets.length];
   const i = task ? task[0] : route >= tools.length ? 0 : route;
@@ -423,7 +427,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v1.8.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v1.9.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -552,6 +556,7 @@ fs.writeFileSync("dist/button-preview/index.html", `<!doctype html><html lang="e
 <meta http-equiv="refresh" content="0;url=/"></head><body><a href="/">Big Yellow Button</a></body></html>`);
 
 const offlinePaths=[
+  "/help.js","/help-search.js",...troubleshooting.map(([slug])=>"/"+slug+"/"),
   "/offline/", ...offlineIds.map(id=>"/"+tools[id][0]+"/"), ...presets.map(row=>"/"+row[0]+"/"),
   ...("style.css creative.css fredoka.woff2 nunito.woff2 icon.svg site.webmanifest app-192.png app-512.png "+
     "app.js assist.js return.js tables.js scan.js workflows.js smart.js quick.js photo-compare.js photos.js media.js arrange.js search.js targets.js studio.js features.js documents.js zip.js compare.js").split(" ").map(f=>"/"+f)

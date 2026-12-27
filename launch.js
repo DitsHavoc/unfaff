@@ -39,7 +39,7 @@ export function extraPages(tools) {
   const issues = "https://github.com/DitsHavoc/unfaff/issues";
   return [
     ["guides","Step-by-step guides","Practical fixes for upload limits, application photos, iPhone pictures and large attachments.",
-      `<p>Start with the problem you’re trying to solve. Each guide links straight to the tools you need.</p><div class="guideCards">${cards}</div>`],
+      `<p>Start with the problem you’re trying to solve. For problems with your computer, <a href="/help/">start troubleshooting</a>.</p><div class="guideCards">${cards}</div>`],
     ...guidesV1.map(([slug,title,desc,ids,target,label,body])=>[slug,title,desc,
       `<p>${desc}</p><a class="launchAction" href="/${target}/">${label} →</a>${body}<p><a href="/guides/">Browse all guides</a></p>`]),
     ["contact","Contact and feedback","Report a problem, request a tool or share an idea for improving Big Yellow Button through GitHub.",
@@ -65,7 +65,7 @@ export function extraPages(tools) {
      <li>Turn on Developer mode. Choose <strong>Load unpacked</strong> and select the folder containing manifest.json.</li>
      <li>Open the Extensions menu and pin Big Yellow Button to your toolbar.</li></ol>
      <p>This test version updates manually. Replace the files in that folder and choose Reload on the extensions page. To uninstall, choose Remove. If your device blocks developer mode, use the website shortcut above.</p></details></section>
-     <h2>Keep 12 tools offline</h2><p>Save the pages and software for the tools below. No personal files are included. Open this page in the installed app to save them there. Clearing site data removes offline access.</p>
+     <h2>Keep 12 tools offline</h2><p>The offline pack also includes <a href="/help/">all five troubleshooting guides</a>. External support links and online tests need a connection.</p><p>Save the pages and software for the tools below. No personal files are included. Open this page in the installed app to save them there. Clearing site data removes offline access.</p>
      <button class="launchAction" id="saveOffline" disabled>Save offline tools</button> <button id="removeOffline" hidden>Remove offline tools</button>
      <p id="offlineStatus" role="status"></p><div class="guideCards">${offlineIds.map(i=>link([tools[i][0],tools[i][1],tools[i][3],[i]])).join("")}</div>`]
   ];

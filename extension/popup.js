@@ -7,13 +7,13 @@ const pins=new Set(JSON.parse(localStorage.getItem("pins")||"[]"));
 let expanded=false;
 function draw(){
   const text=input.value.trim();
-  const {rows,suggestion}=match(text);
+  const {rows,suggestion,help}=match(text);
   const results=text?rows.filter(row=>row.match).sort((a,b)=>b.score-a.score):
     expanded?rows:[...new Set([...pins,0,1,4,14,25,9])].slice(0,Math.max(4,pins.size)).map(i=>rows[i]).filter(Boolean);
   list.replaceChildren();
   all.hidden=!!text;
   all.textContent=expanded?"Shortcuts":"Show all";
-  status.textContent=text?(results.length?"Search results":"Try “photo”, “PDF” or “ZIP”"):expanded?"All tools":pins.size?"Your shortcuts":"Popular shortcuts";
+  status.textContent=text?(help||results.length?"Search results":"Try “photo”, “PDF” or “ZIP”"):expanded?"All tools":pins.size?"Your shortcuts":"Popular shortcuts";
   function link(label,href){
     const a=document.createElement("a");
     a.textContent=label;
@@ -22,7 +22,8 @@ function draw(){
     a.rel="noopener";
     return a;
   }
-  if(suggestion?.[1]) list.append(link("Guide · "+suggestion[2],"/"+suggestion[1]+"/"));
+  if(help) list.append(link("Help · "+help.label,help.href));
+  else if(suggestion?.[1]) list.append(link("Guide · "+suggestion[2],"/"+suggestion[1]+"/"));
   for(const {n,label,href} of results){
     const row=document.createElement("div");
     const star=document.createElement("button");

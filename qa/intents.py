@@ -39,7 +39,7 @@ with sync_playwright() as w:
         field.fill(query)
         assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
         field.press("Enter")
-        p.wait_for_url(root+slug+"/")
+        p.wait_for_url(root+("fix-sound/#mic" if slug=="microphone-test" else slug+"/"))
         p.goto(root)
     p.get_by_role("button",name="Spreadsheets",exact=True).click()
     assert p.locator(".card:visible").count()==10

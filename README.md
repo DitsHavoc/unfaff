@@ -2,6 +2,10 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v1.9 — Help! Something’s wrong
+
+[Guided help](/help/) covers 30 problems with printers, Wi-Fi, sound, browsers and Windows. The guides walk you through each check and leave changes to you. Save or refresh the offline kit at /offline/ before losing your connection. For extension search, update the unpacked extension using the latest ZIP. Run qa/troubleshoot.py against the local build to check the walkthroughs.
+
 ## Development
 
 Use Node 22.13+, run `npm ci && npm run build`, then `python -m http.server 8077 --directory dist`. Open http://localhost:8077/. Render builds main using the same npm commands and publishes dist.

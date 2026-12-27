@@ -28,5 +28,5 @@ with sync_playwright() as w:
         assert not p.locator("#popular").is_visible()
         assert p.locator(".card:visible").first.get_attribute("href")=="/"+path+"/",query
         p.locator("#tool-search button").click()
-        p.wait_for_url(root+path+"/")
+        p.wait_for_url(root+("fix-sound/#mic" if path=="microphone-test" else path+"/"))
     print("Homepage layout, shortcuts and problem search passed")

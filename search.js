@@ -1,3 +1,4 @@
+import {helpMatch} from "./help-search.js";
 import { targets, intent } from "./targets.js";
 // Common ways people describe a task, indexed by the permanent catalogue IDs.
 const aliases = [
@@ -283,7 +284,9 @@ export function toolMatcher(tools) {
       if (direct?.[0] === n) href = "/" + direct[1] + "/";
       return {n,match,score,label,description,href};
     });
-    return {rows,suggestion,unsupported,source,target};
+    const help=helpMatch(text);
+    if(help) rows.forEach(row=>{ if(![31,33,34,3].includes(row.n)) row.match=false; });
+    return {rows,suggestion,unsupported,source,target,help};
   };
 }
 export function search(input, tabs, tools, cards, history) {
@@ -291,14 +294,14 @@ export function search(input, tabs, tools, cards, history) {
   const categories=tabs[0].parentElement;
   const jobs=document.querySelector("#jobs");
   function filter(cat) {
-    const {rows,suggestion,unsupported,source,target}=matchTools(input.value,cat,history);
+    const {rows,suggestion,unsupported,source,target,help}=matchTools(input.value,cat,history);
     const guide=document.querySelector("#guideMatch");
     guide.replaceChildren();
-    guide.hidden=!suggestion?.[1];
+    guide.hidden=!help && !suggestion?.[1];
     if(!guide.hidden){
       const a=document.createElement("a");
-      a.href="/"+suggestion[1]+"/";
-      a.textContent="Guide · "+suggestion[2]+" →";
+      a.href=help?.href||"/"+suggestion[1]+"/";
+      a.textContent=help?"Step-by-step help · "+help.label+" →":"Guide · "+suggestion[2]+" →";
       guide.append(a);
     }
     let count=0;
@@ -324,7 +327,7 @@ export function search(input, tabs, tools, cards, history) {
     document.querySelector("#matches").textContent = searching && count
       ? count + (count === 1 ? " matching tool" : " matching tools") : "";
     const empty = document.querySelector("#empty");
-    empty.hidden = !!count;
+    empty.hidden = !!count || !!help;
     empty.textContent =
       unsupported
         ? "Big Yellow Button can’t convert " + source.toUpperCase() + " to " + target.toUpperCase() + " yet."

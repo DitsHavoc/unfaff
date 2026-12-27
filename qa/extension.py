@@ -50,6 +50,8 @@ with tempfile.TemporaryDirectory() as tmp,sync_playwright() as w:
     assert p.evaluate("document.documentElement.scrollWidth<=370 && document.documentElement.scrollHeight<=600")
     p.click("#all")
     assert p.locator("#tools a").count()==83
+    p.fill("#term","printer offline")
+    assert p.locator('a[href$="/fix-printer/#offline"]').count()==1
     p.fill("#term","my photo is too big")
     assert p.locator("#tools a").first.get_attribute("href").endswith("/compress-image/")
     p.fill("#term","word to pdf")
