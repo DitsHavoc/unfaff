@@ -6,7 +6,7 @@ document.addEventListener("click",async event=>{
   const check=document.querySelector("#checks details[open]");
   const flow=document.querySelector("#walk:not([hidden])") &&
     [...document.querySelectorAll("template[data-flow]")].find(t=>t.dataset.flow===location.hash.slice(1));
-  const section=check?.id||flow?.dataset.flow;
+  const section=button.closest(".taskSteps")?.id||check?.id||flow?.dataset.flow||document.querySelector(".taskSteps:target")?.id;
   const url=location.origin+location.pathname+(section?"#"+section:"");
   if(navigator.share){
     try { await navigator.share({title:document.title,url}); return; }
@@ -15,7 +15,7 @@ document.addEventListener("click",async event=>{
   try {
     await navigator.clipboard.writeText(url);
     button.textContent="Link copied";
-    setTimeout(()=>button.textContent="Share link",2000);
+    setTimeout(()=>button.textContent=button.closest(".taskSteps")?"Share this guide":"Share link",2000);
   } catch { window.prompt("Copy this link",url); }
 });
 

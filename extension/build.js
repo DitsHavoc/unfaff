@@ -18,7 +18,7 @@ export function packageExtension(tools,base) {
     action:{default_title:"Big Yellow Button",default_popup:"popup.html",default_icon:icons}
   },null,2));
   files["catalogue.js"]=bytes("export const base="+JSON.stringify(base)+", tools="+JSON.stringify(tools)+";");
-  for(const name of ["button-eyes.js","help-search.js","search.js","targets.js","quick.js","workflows.js","smart.js","photo-compare.js","pdf.js","style.css","fredoka.woff2","nunito.woff2","icon.svg"])
+  for(const name of ["button-eyes.js","help-search.js","everyday.js","search.js","targets.js","quick.js","workflows.js","smart.js","photo-compare.js","pdf.js","style.css","fredoka.woff2","nunito.woff2","icon.svg"])
     files[name]=read("dist/"+name);
   for(const name of ["popup.js","photo.js","toolbar.css"]) files[name]=read("extension/"+name);
   for(const name of ["popup.html","photo.html"]) files[name]=bytes(fs.readFileSync("extension/"+name,"utf8")

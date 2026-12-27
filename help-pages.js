@@ -82,6 +82,7 @@ export function helpPages(icon,tools){
   <a class="fixEntry" href="/check/">${icon("monitor-check")}<span><b>Check my device</b>Test the internet, camera, sound and more</span>${icon("arrow-right")}</a>
   <a href="/explain/" class="fixEntry explainLink">${icon("message-circle-question")}<span><b>Explain this to me</b>Understand an error, warning or setting</span>${icon("arrow-right")}</a>
   <a href="/scam-check/" class="fixEntry scamLink">${icon("shield-question")}<span><b>Is this a scam?</b>Check a screenshot, message or link</span>${icon("arrow-right")}</a>
+  <a href="/guides/" class="fixEntry">${icon("book-open")}<span><b>Email, Office and files</b>Follow a step-by-step guide</span>${icon("arrow-right")}</a>
   <a href="/family/" class="familyEntry">${icon("heart-handshake")}<span>Help my family</span> <span>Send a step-by-step guide →</span></a>
   <h2 id="topics">Or choose a problem</h2>
   <div class="fixChoices">${helpTopics.map(([key,title,pic])=>`<a href="/fix-${key}/">${icon(pic)}${title}</a>`).join("")}</div>

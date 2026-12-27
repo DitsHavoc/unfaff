@@ -1,3 +1,4 @@
+import {collections} from "./everyday.js";
 import {art} from "./art.js";
 // Each guide links directly to existing tools. IDs also put the guide on those tools.
 export const guidesV1 = [
@@ -38,8 +39,15 @@ export function extraPages(tools) {
   const cards = guidesV1.map(link).join("");
   const issues = "https://github.com/DitsHavoc/unfaff/issues";
   return [
-    ["guides","Step-by-step guides","Practical fixes for upload limits, application photos, iPhone pictures and large attachments.",
-      `<p>Start with the problem you’re trying to solve. For problems with your computer, <a href="/help/">start troubleshooting</a>.</p><div class="guideCards">${cards}</div>`],
+    ["guides","Step-by-step guides","Practical help for email, Excel, Word, PowerPoint, PDFs, computer problems and file uploads.",
+      `<p>Start with the problem you’re trying to solve. For problems with your computer, <a href="/help/">start troubleshooting</a>.</p><div class="taskLinks">${collections.map(([slug,title])=>`<a href="/${slug}/">${title} →</a>`).join("")}</div><h2>Photos and upload limits</h2><div class="guideCards">${cards}</div>`],
+    ...collections.map(([slug,title,description,items])=>[slug,title,description,
+      `<p>${description}</p>
+       <div id="topics" class="taskLinks">${items.map(([id,,name])=>`<a href="#${id}">${name} →</a>`).join("")}</div>
+       ${items.map(([id,,name,...steps])=>`<section class="taskSteps" id="${id}" tabindex="-1">
+         <h2>${name}</h2><ol>${steps.map(step=>`<li>${step}</li>`).join("")}</ol>
+         <button type="button" class="shareTask" data-share>Share this guide</button><p><a href="#topics">More in ${title}</a> · <a href="/guides/">All guides</a></p>
+       </section>`).join("")}`]),
     ...guidesV1.map(([slug,title,desc,ids,target,label,body])=>[slug,title,desc,
       `<p>${desc}</p><a class="launchAction" href="/${target}/">${label} →</a>${body}<p><a href="/guides/">Browse all guides</a></p>`]),
     ["contact","Contact and feedback","Report a problem, request a tool or share an idea for improving Big Yellow Button through GitHub.",

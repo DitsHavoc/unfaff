@@ -1466,3 +1466,16 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 .readChoices button{flex:auto;background:#ebe4ff}
 .readChoices button:last-child{background:#ffe4cd}
 .readChoices button:hover{background:#ffedac}
+
+.taskLinks { display:grid; gap:10px; margin:22px 0; }
+.taskLinks a { padding:12px 16px; border:var(--line); border-radius:14px; background:#fff; font-weight:800; }
+.taskLinks a:is(:hover,:focus-visible) { background:#ffea79; }
+.taskSteps { scroll-margin:14px; margin-top:24px; padding:18px; background:white; border:var(--line); border-radius:18px; }
+.infoPage .taskSteps h2 { margin:0; line-height:1.25; }
+.taskSteps:target { box-shadow:0 5px 0 #221f23; border-top:10px solid #ffda26; }
+.taskSteps ol { padding-left:1.5em; }
+.taskSteps li::marker { font-weight:900; }
+.taskSteps code { background:#fff3ba; white-space:normal; overflow-wrap:anywhere; }
+.taskSteps p { border-top:1px solid #bbb; padding-top:12px; }
+.taskSteps .shareTask { min-height:44px; padding:8px 16px; border:var(--line); border-radius:14px; background:#ffdf45; font-weight:800; margin-bottom:14px; }
+.infoPage:has(.taskSteps:target) :is(.taskLinks,.taskSteps:not(:target)) { display:none; }

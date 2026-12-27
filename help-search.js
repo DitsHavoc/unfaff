@@ -1,3 +1,4 @@
+import {everydayHelp} from "./everyday.js";
 // First matching symptom wins. A broad question opens the topic chooser.
 export const helpTopics=[
   ["printer","Printer","printer",/\b(printer|printers|print queue|print job|not printing|printing problems|won t print|can t print)\b/,[
@@ -68,6 +69,8 @@ export function followUp(input){
     return {label:"Explain this to me",href:"/explain/"};
   if(/\b(help (?:my )?(?:family|mum|mom|dad|gran|grandad|parents|friend|someone)|family help|send (?:a |my )?(?:guide|instructions|help)|share a guide)\b/.test(text))
     return {label:"Help my family",href:"/family/"};
+  const everyday=everydayHelp(text);
+  if(everyday) return everyday;
   const checks="/check/";
   if(/^(check|test|diagnose) (my |this )?(computer|pc|device|laptop|browser)$|device checks|diagnostic/.test(text))
     return {label:"Check my device",href:checks};

@@ -15,12 +15,18 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as w:
     p.set_default_timeout(6000)
     p.goto(root)
     search = p.get_by_role("searchbox")
-    for query in ["excel to pdf", "gif to wav", "mp3 to gif", "pdf to powerpoint"]:
+    for query in ["gif to wav", "mp3 to gif"]:
         search.fill(query)
         assert p.locator(".card:visible").count() == 0
         assert "can’t convert" in p.inner_text("#empty")
         search.press("Enter")
         assert p.url == root
+    for query,anchor in [("excel to pdf","excel"),("pdf to powerpoint","presentation")]:
+        search.fill(query)
+        assert p.locator(".card:visible").count()==0
+        search.press("Enter")
+        p.wait_for_url(root+"pdf-help/#"+anchor)
+        p.goto(root)
     for query, path in [
         ("GIF to MP4", "gif-to-mp4/"),
         ("gif to video", "gif-to-mp4/"),
