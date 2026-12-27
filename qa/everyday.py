@@ -73,7 +73,7 @@ with sync_playwright() as w:
     seen=set()
     for group in groups:
         p.goto(group)
-        links=p.locator(".taskLinks a").evaluate_all("a=>a.map(e=>e.href)")
+        links=p.locator(".taskLinks a[href^='#']").evaluate_all("a=>a.map(e=>e.href)")
         for url in links:
             p.goto(url)
             section=p.locator(".taskSteps:target")

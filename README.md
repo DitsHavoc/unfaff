@@ -2,6 +2,12 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v2.9 — Search and discovery
+
+Each task in the five guide collections has a permanent reading page under /guides/ and a separate guided link. Maintain titles and short answers in guide-topics.js. Instructions, examples and rescue tips use the same source for both views. The original fragment links still open walkthroughs.
+
+After building, run `python qa/crawl.py` for static navigation and `python qa/discovery.py` against the local server on port 8077 for canonical URLs, structured data, previews and tool checks. The sitemap lists 180 pages. Search Console reports how many Google has actually indexed.
+
 ## v2.8 — Rescue Me
 
 Every walkthrough step has an “I’m stuck” tip in both views. The optional message reader explains supported English errors in a dialog. It reads text locally and does not locate controls in a screenshot. Closing it clears the reader and leaves the current step in place. Follow-up links open separately.

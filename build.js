@@ -1,3 +1,4 @@
+import {toolReading,topics} from "./guide-topics.js";
 import {collections} from "./everyday.js";
 import {helpPages} from "./help-pages.js";
 import {packageExtension} from "./extension/build.js";
@@ -184,6 +185,16 @@ for(const [slug,title,desc,tip] of spreadsheetTools)
   tools.push([slug,title,"Spreadsheets",desc,tip+" Saves a new XLSX with values from the selected sheet only. Formatting, formulas, macros and other sheets are not copied."]);
 const limits = ["50KB", "100KB", "200KB", "500KB", "1MB", "2MB", "5MB"];
 const limitMB = v => parseInt(v) / (v.endsWith("KB") ? 1000 : 1);
+const sizeAdvice={
+  "50KB":"For a small headshot, crop unused background first. Check the face at full size after compression.",
+  "100KB":"If a form also asks for exact pixel dimensions, resize the picture first. Check the final width and height before submitting.",
+  "200KB":"For a photographed document, check small print and dates at full size. Crop the desk or background before trying a lower limit.",
+  "500KB":"If an application form needs a JPG, check the saved file type as well as its size. A smaller original may keep its original format.",
+  "1MB":"If a form rejects a photo shown as 1 MB, the displayed size may be rounded. Try a custom limit of 0.95 MB and check the saved copy.",
+  "2MB":"For an online form with several photos, check whether the limit is for each picture or the whole submission.",
+  "5MB":"For a set of large photos, check their combined size before attaching them. A ZIP of already compressed photos may still exceed an email limit."
+};
+const limitHint=v=>`The limit is ${(limitMB(v)*1e6).toLocaleString("en-GB")} bytes per photo. ${sizeAdvice[v]}`;
 const presets = limits.map((v) => [
   "compress-image-to-" + v.toLowerCase(),
   "Compress image to " + v,
@@ -366,7 +377,7 @@ const helpPanel = `<details class="coach">
 </details>`;
 const intro = `<div class="homeIntro">
   <h1>Small computer problems. <span>One big yellow button.</span></h1>
-  <p>Get help with your computer or fix a file for free.</p>
+  <p>Free help with photos, PDFs and everyday computer problems.</p>
 </div>`;
 const homePicker = `<div id="chooseArea"><section id="hero">
   <input id="file" hidden type="file" multiple>
@@ -392,14 +403,14 @@ for (let route = -1; route < routes.length; route++) {
         <b>${i === 0 ? "Maximum file size" : "Image width"}</b>
         ${i === 0
           ? presets.map(([path, title, , desc], n) =>
-              `<a href="/${path}/" data-value="${limitMB(limits[n])}" data-title="${title}" data-desc="${desc}">${limits[n]}</a>`
+              `<a href="/${path}/" data-value="${limitMB(limits[n])}" data-title="${title}" data-desc="${desc}" data-advice="${limitHint(limits[n])}">${limits[n]}</a>`
             ).join("")
           : [480, 800, 1000, 1080, 1280, 1920].map(width =>
               `<button type="button" data-value="${width}">${width} px</button>`
             ).join("")}
       </div>`
     : "";
-  const reading=guidesV1.filter(row=>row[3].includes(i)).map(([slug,name])=>[slug,name]);
+
   const guide = guides[i]
     ? '<section class="guide">' +
       Object.entries(guides[i])
@@ -423,6 +434,8 @@ for (let route = -1; route < routes.length; route++) {
     "",
     "Drop a file to find free tools for images, PDFs, ZIPs and more. Files stay on your device.",
   ];
+  const reading=guidesV1.filter(row=>row[3].includes(i)).map(([slug,name])=>[slug,name]);
+  reading.push(...(toolReading[url]||[]));
   if(i>=73) next[i]=[73,74,75,76,77,78,79,80,81,82].filter(j=>j!==i).sort((a,b)=>Math.abs(i-a)-Math.abs(i-b)).slice(0,4);
   const related = (next[i] || tools.map((_,j)=>j)
     .filter(j=>i!==j && tools[j][2]===cat).slice(0,4)).map(j=>cards[j]);
@@ -433,12 +446,12 @@ for (let route = -1; route < routes.length; route++) {
     : i < 0
       ? home.replace('<div id="grid">', '<details class="quickTasks"><summary>Quick tasks · File limits, photo sizes and conversions</summary>' +
           taskLinks([presets[0],...specific],"Start with the settings you need") + '</details><div id="grid">')
-      : `<div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header>${helpPanel}<section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p><small class="localNote">Your files stay on this device</small></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help} ${cat === "PDFs" && i !== 14 && i !== 60 && i !== 62 && i !== 72 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(reading,"Helpful guides")}${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
+      : `<div class="returnBar"><a class="back" href="/">← All tools</a>${share}</div><article class="c${i % 8}"><header>${art(i)}<div><h1>${title}</h1><p>${desc}</p></div></header>${helpPanel}<section id="work">${cat === "Creative" ? '<div id="play"></div>' : ["Text", "Computer"].includes(cat) ? "" : `<div id="drop">${picker}<p id="hint"></p><small class="localNote">Your files stay on this device</small></div><div id="list"></div>`}${guide}${options}<div id="controls"></div><div role="status" id="status"></div><div id="result"></div></section><aside><b>How it works</b><br>${help}${i===0?`<p id="sizeAdvice"${preset?"":" hidden"}>${preset?limitHint(preset):""}</p>`:""} ${cat === "PDFs" && i !== 14 && i !== 60 && i !== 62 && i !== 72 ? "Use unlocked PDFs. Save a copy of any signed documents or interactive forms first, as edits may affect them." : ""}</aside></article>${taskLinks(reading,"Helpful guides")}${taskLinks(siblings,"Similar tasks")}<h2>Try next</h2><div id="grid">${related.join("")}</div>`;
   const dir = "dist/" + url;
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v2.8.1 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v2.9.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(
@@ -551,7 +564,7 @@ info.forEach(([path,title],n)=>{
 });
 publish(base,[
   ...info,
-  ["","Free online tools for images, PDFs and everyday tasks","","Choose from 83 free browser tools. Compress photos, combine PDFs, make GIFs or try a device test. Your files stay on your device.","",-1,true],
+  ["","Free online tools for images, PDFs and everyday tasks","","Compress photos, merge PDFs, convert files or fix a printer problem. Try 83 free browser tools and plain English guides. No sign-up needed.","",-1,true],
   ["creative","Creative Playground","Creative","Create memes, GIFs, collages and social images with eight free tools. Start with a sample or use your own picture.","",-2,true],
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
 ]);
@@ -567,6 +580,7 @@ fs.writeFileSync("dist/button-preview/index.html", `<!doctype html><html lang="e
 <meta http-equiv="refresh" content="0;url=/"></head><body><a href="/">Big Yellow Button</a></body></html>`);
 
 const offlinePaths=[
+  ...Object.values(topics).flatMap(group=>Object.values(group).map(([path])=>"/guides/"+path+"/")),
   ...collections.map(([slug])=>"/"+slug+"/"),"/guides/",
   "/show-me.js","/help.js","/walk.js","/family.js","/help-search.js","/everyday.js","/checks.js","/desk.js","/scam.js","/message-reader.js","/explain.js","/ocr.js","/worker.min.js","/tesseract-core-lstm.wasm.js","/eng.traineddata.gz","/knock.mp3",...troubleshooting.map(([slug])=>"/"+slug+"/"),
   "/offline/", ...offlineIds.map(id=>"/"+tools[id][0]+"/"), ...presets.map(row=>"/"+row[0]+"/"),

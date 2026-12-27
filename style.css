@@ -1528,3 +1528,21 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 #rescueReader h2 { margin:4px 0 10px; line-height:1.2; }
 #rescueReader :is(#findings,#message,#outcome,label,button) { scroll-margin-top:82px; }
 html:has(#rescueReader[open]) { overflow:hidden; }
+
+.topicRow { display:grid; grid-template-columns:1fr auto; border:var(--line); border-radius:14px; overflow:hidden; background:white; }
+.taskLinks .topicRow a { border:0; border-radius:0; display:flex; align-items:center; line-height:1.4; }
+.taskLinks .topicRow a:last-child { background:#ffed99; }
+.taskLinks .topicRow a:focus-visible { outline-offset:-4px; }
+.guideTrail { display:flex; flex-wrap:wrap; gap:6px; font-size:.95rem; margin:0 0 16px; }
+.guideTrail a { text-decoration:underline; font-weight:800; }
+.shortAnswer { margin:16px 0; font-size:1.12rem; }
+.guidedStart { display:inline-block; padding:12px 15px; border:var(--line); box-shadow:var(--shadow); border-radius:14px; background:#ffda59; font-weight:850; }
+.articleSteps { padding-left:1.55em; }
+.articleSteps>li { padding:6px 0 12px; }
+.articleSteps>li::marker { font-weight:900; }
+.articleSteps .examplePanel { display:block; margin:12px 0; background:white; border:2px solid; border-radius:14px; overflow:hidden; }
+@media(max-width:600px){
+  .topicRow { grid-template-columns:1fr; }
+  .taskLinks .topicRow a { min-height:44px; padding:9px 12px; }
+  .taskLinks .topicRow a:last-child { font-size:.95rem; }
+}

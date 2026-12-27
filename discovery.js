@@ -1,3 +1,4 @@
+import {topics} from "./guide-topics.js";
 import fs from "node:fs";
 import opentype from "opentype.js";
 import { Resvg } from "@resvg/resvg-js";
@@ -54,7 +55,27 @@ const names = {
   46:"Blur or pixelate part of a photo",48:"Read a QR code from an image",
   52:"Make a meme with captions and stickers",58:"Resize images for social media"
 };
+const listings = {
+  "compress-image":["Compress images to a file size in KB or MB","Set a maximum size for up to 50 photos. Compress JPG, PNG or WebP images on your device for email and online forms."],
+  "merge-pdf":["Merge PDF files and reorder pages online","Combine PDFs for free. Drag pages into the right order and save one PDF in your browser. Your files stay on your device."],
+  "resize-image":["Resize images in pixels online","Choose a width for up to 50 photos and keep their proportions. Resize one image or download a batch as a ZIP without uploading your files."],
+  "compress-pdf":["Compress a scanned PDF online","Shrink a scanned document or photo PDF on your device. Learn when compression can remove searchable text, signatures and form fields."],
+  "fix-printer":["Printer offline or not printing? Try these fixes","Check a printer connection, clear stuck print jobs or fix faded output. Follow one step at a time, with help for Windows 11."],
+  "fix-wifi":["Wi-Fi connected but no internet? Troubleshoot Wi-Fi","Work through a missing network, slow Wi-Fi, a dropped connection or no internet. Check one device at a time."],
+  "fix-sound":["No sound on your computer? Check audio settings","Check Windows volume, headphones and microphone settings. Find out why one app is silent or people can’t hear you on a call."],
+  "check":["Test your webcam, microphone and speakers","Run simple device checks in your browser and get help with camera access, sound and connection problems."],
+  "scam-check":["Check a suspicious text, email or screenshot","Check a message for common scam warning signs on your device. Get practical next steps if you clicked a link. This check can’t guarantee a message is safe."],
+  "guides":["Computer help and step-by-step guides","Find plain English help for Gmail, Outlook, Excel, Word, PDFs and Windows. Read the instructions or follow an illustrated walkthrough."],
+  "excel-help":["Excel help with formulas, formatting and printing"],
+  "office-help":["Word and PowerPoint guides for beginners"],
+  "email-help":["Gmail, Outlook and OneDrive help"],
+  "family":["Send step-by-step computer help to your family"]
+};
+const parents=new Map(Object.entries(topics).flatMap(([group,rows])=>
+  Object.values(rows).map(([slug])=>["guides/"+slug,group])));
+
 export function publish(base, pages) {
+  const titles=new Map(pages.map(([slug,title])=>[slug,title]));
   const token = process.env.GOOGLE_SITE_VERIFICATION?.trim();
   const owners = new Set(["ewlpsl-_fiXYwtuGDz4oTTSWJ4Mirgb9E0YgeO6P4u0", token].filter(Boolean));
   const endpoint = process.env.UNFAFF_COUNTS_URL;
@@ -69,17 +90,32 @@ export function publish(base, pages) {
   for (const [path,title,cat,description,help,id,custom] of pages) {
     const filename = "dist/"+(path?path+"/":"")+"index.html";
     const url = base+"/"+(path?path+"/":"");
-    const image = "share/"+(path||"home")+".png";
-    const name = custom ? title : names[id] || title;
-    const fullTitle = !path ? "Big Yellow Button | Free image, PDF and everyday tools" : name.endsWith("Big Yellow Button") ? name : name+" | Big Yellow Button";
+    const image = "share/"+(path||"home").replaceAll("/","-")+".png";
+    const limit=/^compress-image-to-(\d+)(kb|mb)$/.exec(path);
+    const setting=limit && limit[1]+" "+limit[2].toUpperCase();
+    const name = setting ? "Compress an image to "+setting+" online" : listings[path]?.[0] || (custom ? title : names[id] || title);
+    const fullTitle = !path ? "Big Yellow Button | Free PDF, image and computer help tools" : name.endsWith("Big Yellow Button") ? name : name+" | Big Yellow Button";
     const hint = (help||"").split(/(?<=\.) /)[0];
-    const summary = description+(hint && description.length+hint.length<156 ? " "+hint : "");
-    social(image,title,id);
+    const summary = setting ? `Choose a photo to fit a ${setting} upload limit. Check the result before downloading. Larger images are compressed to JPG on your device.` :
+      listings[path]?.[1] || description+(hint && description.length+hint.length<156 ? " "+hint : "");
+    social(image,name,id);
     const schema = {
       "@context":"https://schema.org", "@type":!path || path==="creative" || path==="guides"?"CollectionPage":path==="contact"?"ContactPage":path==="about"?"AboutPage":"WebPage",
       name, description:summary, url, inLanguage:"en-GB", image:base+"/"+image,
       isPartOf:{"@type":"WebSite",name:"Big Yellow Button",url:base+"/"}
     };
+    let trail="";
+    if(!path) schema["@type"]="WebSite";
+    if(!path) delete schema.isPartOf;
+    const parent=parents.get(path);
+    if(parent){
+      const crumbs=[["","Home"],["guides","Guides"],[parent,titles.get(parent)],[path,title]];
+      schema.breadcrumb={"@type":"BreadcrumbList",itemListElement:crumbs.map(([slug,label],i)=>({
+        "@type":"ListItem",position:i+1,name:label,item:base+(slug?"/"+slug+"/":"/")
+      }))};
+      trail='<nav aria-label="Breadcrumb" class="guideTrail">'+crumbs.slice(0,-1).map(([slug,label])=>
+        `<a href="${slug?"/"+slug+"/":"/"}">${esc(label)}</a>`).join(" › ")+'</nav>';
+    }
     const head = `${!path ? [...owners].map(value => '<meta name="google-site-verification" content="'+value+'" />').join("\n") : ""}
 ${counters}<title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(summary)}">
@@ -95,7 +131,7 @@ ${counters}<title>${esc(fullTitle)}</title>
 <meta property="og:image" content="${base}/${image}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${esc(title)} on Big Yellow Button">
+<meta property="og:image:alt" content="${esc(name)} on Big Yellow Button">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${esc(fullTitle)}">
 <meta name="twitter:description" content="${esc(summary)}">
@@ -104,6 +140,7 @@ ${counters}<title>${esc(fullTitle)}</title>
     const html = fs.readFileSync(filename,"utf8")
       .replace('<meta charset="utf-8">','<head><meta charset="utf-8">')
       .replace("<body","</head><body")
+      .replace("<h1>",()=>trail+"<h1>")
       .replace(/<meta name="description"[^>]*>|<link rel="canonical"[^>]*>/g,"")
       .replace(/<title>.*?<\/title>/,()=>head);
     fs.writeFileSync(filename, endpoint ? html.replaceAll("We don’t use visitor analytics.", "Tool numbers and open or download events are sent to "+esc(new URL(endpoint).hostname)+". This service receives network information such as your IP address.") : html);

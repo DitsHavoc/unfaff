@@ -39,11 +39,14 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as w:
         choice.click()
         assert p.url == choice.evaluate("el => el.href")
         assert choice.get_attribute("aria-current") == "true"
+        assert f"{int(float(value)*1e6):,} bytes" in p.inner_text("#sizeAdvice")
+        assert p.locator("link[rel=canonical]").get_attribute("href")==p.url.replace(root,"https://bigyellowbutton.com/")
         assert p.input_value("#val") == value and original() == source
         assert not p.locator(".download").count()
         assert export().stat().st_size <= float(value) * 1e6
     p.fill("#val", "0.15")
-    assert p.url == root + "compress-image/"
+    p.wait_for_url(root + "compress-image/")
+    assert p.is_hidden("#sizeAdvice")
     assert original() == source and not p.locator(".download").count()
     assert export().stat().st_size <= 150000
     p.goto(root + "compress-image-to-100kb/")

@@ -1,3 +1,4 @@
+import {topics,guidePath} from "./guide-topics.js";
 import {rescueSteps} from "./rescue.js";
 import {explainReader} from "./explain-page.js";
 import {examplePanels} from "./examples.js";
@@ -37,6 +38,25 @@ export const guidesV1 = [
 ];
 
 export const offlineIds = [0,4,8,9,10,11,2,15,5,17,18,47];
+// Full text is available on first load, even when scripts are blocked.
+// These pages reuse the walkthrough instructions, illustrations and alternatives.
+function readingPages(){
+  return collections.flatMap(([slug,group,,items])=>items.map(([id,,, ...steps])=>{
+    const [,title,answer]=topics[slug][id];
+    const panels=examplePanels(slug,id,steps.length);
+    const rescues=rescueSteps(slug,id,steps.length);
+    const body=steps.map((step,i)=>{
+      const links=step.replace(/href='#([a-z-]+)'/g,(_,key)=>`href="/${guidePath(slug,key)}/"`);
+      return `<li>${links}${panels[i]}${rescues[i]}</li>`;
+    }).join("");
+    return [guidePath(slug,id),title,answer,
+      `<p class="shortAnswer">${answer}</p>
+       <a class="guidedStart" href="/${slug}/#${id}">Walk me through it one step at a time →</a>
+       <h2>Step-by-step instructions</h2><ol class="articleSteps">${body}</ol>
+       <p><a href="/${slug}/">More in ${group}</a> · <a href="/guides/">All guides</a></p>`];
+  }));
+}
+
 export function extraPages(tools) {
   const link = ([slug,title,desc,ids])=>`<a href="/${slug}/"><b>${title}</b>${art(ids[0])}<span>${desc}</span></a>`;
   const cards = guidesV1.map(link).join("");
@@ -44,9 +64,10 @@ export function extraPages(tools) {
   return [
     ["guides","Step-by-step guides","Practical help for email, Excel, Word, PowerPoint, PDFs, computer problems and file uploads.",
       `<p>Start with the problem you’re trying to solve. For problems with your computer, <a href="/help/">start troubleshooting</a>.</p><div class="taskLinks">${collections.map(([slug,title])=>`<a href="/${slug}/">${title} →</a>`).join("")}</div><h2>Photos and upload limits</h2><div class="guideCards">${cards}</div>`],
+    ...readingPages(),
     ...collections.map(([slug,title,description,items])=>[slug,title,description,
       `<p>${description}</p>
-       <div id="topics" class="taskLinks">${items.map(([id,,name])=>`<a href="#${id}">${name} →</a>`).join("")}</div>
+       <div id="topics" class="taskLinks">${items.map(([id,,name])=>`<div class="topicRow"><a href="/${guidePath(slug,id)}/">${name}</a><a href="#${id}" aria-label="Walk me through it, ${name}">Walk me through it →</a></div>`).join("")}</div>
        <dialog id="rescueReader" aria-labelledby="rescueTitle">
          <div class="rescueBar"><button type="button" autofocus>← Back to my step</button></div>
          <div id="explain">

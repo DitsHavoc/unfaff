@@ -343,7 +343,13 @@ function quickSizes() {
       else el.removeAttribute("aria-current");
     }
     updateDimensions();
-    if (!changeRoute || i !== 0) return;
+    if (i !== 0) return;
+    const advice=$("#sizeAdvice");
+    if(advice){
+      advice.textContent=selected?.dataset.advice || "";
+      advice.hidden=!advice.textContent;
+    }
+    if (!changeRoute) return;
     const path = selected?.pathname || "/" + tools[0][0] + "/";
     if (location.pathname === path) return;
     const title = selected?.dataset.title || tools[0][1];
@@ -352,7 +358,8 @@ function quickSizes() {
     document.title = title + " | Big Yellow Button";
     $("header h1").textContent = title;
     $("header p").textContent = desc;
-    $("link[rel=canonical]").href = path;
+    const link=$("link[rel=canonical]");
+    link.href = new URL(path,link.href).href;
     $("meta[name=description]").content = desc + " " + tools[0][4].split(". ")[0] + ".";
     const canonical = $("link[rel=canonical]").href;
     const share = new URL("/share/" + path.split("/")[1] + ".png",canonical).href;

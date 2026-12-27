@@ -14,7 +14,7 @@ with sync_playwright() as w:
     tasks=steps=0
     for group in groups:
         p.goto(group)
-        links=p.locator(".taskLinks a").evaluate_all("a=>a.map(x=>x.href)")
+        links=p.locator(".taskLinks a[href^='#']").evaluate_all("a=>a.map(x=>x.href)")
         for url in links:
             p.goto(url)
             p.wait_for_selector(".taskSteps:target .stepNext")
