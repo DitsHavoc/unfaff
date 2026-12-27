@@ -14,9 +14,10 @@
 #biscuits img { position:absolute; top:0; left:0; z-index:-1; }
 #biscuits strong { font:600 22px/1.1 Fred,sans-serif; }
 #biscuits p { margin:4px 0 0; font:inherit; }
-:is(#biscuits,#biscuits-support) .biscuit-actions { display:flex; gap:10px; margin:14px 0 10px; }
+:is(#biscuits,#biscuits-support) .biscuit-actions { display:flex; flex-wrap:wrap; gap:10px; margin:14px 0 10px; }
 :is(#biscuits,#biscuits-support) a { flex:1; padding:10px 3px; background:var(--sun); border:2px solid; border-radius:14px; font-weight:900; box-shadow:1px 2px var(--ink); }
-:is(#biscuits,#biscuits-support) a:hover { background:white; }
+:is(#biscuits,#biscuits-support) .biscuit-actions a:nth-child(4) { flex:1 0 100%; background:#fff; }
+:is(#biscuits,#biscuits-support) .biscuit-actions a:hover { background:white; }
 :is(#biscuits,#biscuits-support) small { display:block; font-size:14px; }
 #biscuits button { margin:3px auto -9px; border:0; background:transparent; text-decoration:underline; font-size:15px; min-height:44px; }
 :is(#biscuits,#biscuits-support) :focus-visible { outline:3px solid #194bbb; outline-offset:3px; }

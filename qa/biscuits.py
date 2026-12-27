@@ -48,10 +48,15 @@ with sync_playwright() as w:
     assert not requests,requests
     if links:
         card.wait_for()
-        if len(links)==3:
+        if len(links)>=3:
             assert "No Stripe account needed" in card.inner_text() and "SprueMate" in card.inner_text()
         assert card.locator('a').evaluate_all('a=>a.map(x=>x.href)')==links
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        if len(links)==4:
+            for panel in (footer, card):
+                assert panel.locator('a').all_text_contents()==['£1','£3','£5','Choose your own amount']
+                assert panel.locator('small').text_content().startswith('Enter £1–£100')
+            assert card.locator('a').last.bounding_box()['y'] > card.locator('a').first.bounding_box()['y']
         card.screenshot(path='/tmp/biscuit-check.png')
         for a in card.locator('a').all():
             with ctx.expect_page() as opened:

@@ -293,7 +293,7 @@ copy("site-start.js","site-start.js");
 const tips = JSON.parse(process.env.BISCUIT_LINKS || fs.readFileSync("biscuit-links.json","utf8"));
 if (!Array.isArray(tips)) throw Error("Expected a list of biscuit links");
 if (tips.length) {
-  const stripe = tips.length===3 && new Set(tips).size===3 &&
+  const stripe = [3,4].includes(tips.length) && new Set(tips).size===tips.length &&
     tips.every(url=>typeof url==="string" && /^https:\/\/buy\.stripe\.com\/[a-zA-Z0-9]+$/.test(url));
   const coffee = tips.length===1 && typeof tips[0]==="string" &&
     /^https:\/\/(www\.)?buymeacoffee\.com\/[a-zA-Z0-9_-]+\/?$/.test(tips[0]);
@@ -561,7 +561,7 @@ const articles = [
   <h2>If a tool stops</h2><p>Large files can use more memory than a phone has available. Close other tabs or try fewer files. Reloading clears the current selection. For a <a href="/redact-screenshot/">screenshot</a>, check every corner before you share it.</p>`,
   `<h2>Files and text</h2><p>Big Yellow Button processes your files and text in the browser. They are not sent to Big Yellow Button for conversion. The site does not keep a library of your work. Downloads stay wherever you save them. Close the tab to end the session.</p>
   <h2>Preferences on this device</h2><p>When you follow an old bookmark, this browser can carry your favourites, recent tool numbers, image options and button settings to bigyellowbutton.com using a temporary link fragment. It is removed on arrival and does not contain your files. Your button design and the number of completed tasks (up to ten) are saved in this browser to unlock styles. Clearing site data resets the design and unlocks. Recent tools and favourites use browser local storage. These lists contain tool numbers, not filenames or contents. On a shared device, clear site data for this site in your browser settings to remove both lists. This also clears saved image settings and any offline tools. It leaves your downloads alone.</p><p>The photo compression, resizing and format tools remember your last size or format in this browser. Use Reset settings in the tool to restore the default. Offline mode saves public pages, fonts and code on request. Feedback links open GitHub, where posted reports are public.</p>
-  ${tips.length ? '<h2>Optional tips</h2><p>After a result, this browser can remember when to show a tip invitation again or that you dismissed it. Choosing a tip opens '+(tips.length===3?'Stripe':'Buy Me a Coffee')+' in another tab. Payment details are handled there. We do not send your files or tool results to the payment provider.</p>' : ''}
+  ${tips.length ? '<h2>Optional tips</h2><p>After a result, this browser can remember when to show a tip invitation again or that you dismissed it. Choosing a tip opens '+(tips.length>=3?'Stripe':'Buy Me a Coffee')+' in another tab. Payment details are handled there. We do not send your files or tool results to the payment provider.</p>' : ''}
   <h2>Network requests</h2><p>Render hosts the pages, fonts, conversion software and background removal model. Requests can include your IP address, browser information and the page URL. A page address can reveal the tool you used. Find My IP contacts <a href="https://www.ipify.org/">ipify</a> when you request your public address.</p>
   <h2>Permissions and tracking</h2><p>Some device tools need access to your microphone, camera or screen. Choose what to share and revoke access in your browser’s site settings. Big Yellow Button does not use visitor analytics.</p>
   <h2 id="advertising">Advertising and cookies</h2>
@@ -596,10 +596,10 @@ const biscuitFooter = tips.length ? `<details id="biscuits-support">
   <div class="tip-options">
     <p>Choose a one-off tip to help keep every tool free.</p>
     <div class="biscuit-actions">${tips.map((url,i)=>{
-      const amount = tips.length===3 ? ["£1","£3","£5"][i] : "Leave a tip ↗";
-      return `<a href="${url}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${tips.length===3 ? "Tip "+amount+" once via Stripe" : "Open Buy Me a Coffee"} in a new tab">${amount}</a>`;
+      const amount = tips.length>=3 ? ["£1","£3","£5","Choose your own amount"][i] : "Leave a tip ↗";
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${i===3 ? "Choose your own amount from £1 to £100 for a one-off tip via Stripe" : tips.length>=3 ? "Tip "+amount+" once via Stripe" : "Open Buy Me a Coffee"} in a new tab">${amount}</a>`;
     }).join("")}</div>
-    <small>${tips.length===3 ? "Pay by card in a new tab. No Stripe account needed. SprueMate may appear on your statement." : "Buy Me a Coffee opens in a new tab."}</small>
+    <small>${tips.length===4 ? "Enter £1–£100 on Stripe. " : ""}${tips.length>=3 ? "Pay by card in a new tab. No Stripe account needed. SprueMate may appear on your statement." : "Buy Me a Coffee opens in a new tab."}</small>
   </div>
 </details>` : "";
 publish(base,[
