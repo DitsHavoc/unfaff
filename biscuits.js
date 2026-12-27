@@ -19,7 +19,9 @@ function offerBiscuit(source, links) {
     <div class="biscuit-actions"></div>
     <small></small><button type="button">Don’t ask again</button>`;
   const stripe = links.length === 3;
-  card.querySelector("small").textContent = (stripe ? "Stripe" : "Buy Me a Coffee") + " opens in a new tab.";
+  card.querySelector("small").textContent = stripe
+    ? "Pay by card in a new tab. No Stripe account needed. SprueMate may appear on your statement."
+    : "Buy Me a Coffee opens in a new tab.";
   links.forEach((url,i) => {
     const link = document.createElement("a");
     link.href = url;

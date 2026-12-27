@@ -5,7 +5,8 @@ from io import BytesIO
 from PIL import Image
 
 root = 'http://127.0.0.1:8077/'
-links = json.loads(os.getenv('BISCUIT_LINKS','[]'))
+from pathlib import Path
+links = json.loads(os.getenv('BISCUIT_LINKS') or Path('biscuit-links.json').read_text())
 key = 'bigyellowbutton-biscuit-after'
 tasks = 'bigyellowbutton-button-tasks-v1'
 with sync_playwright() as w:
@@ -37,6 +38,8 @@ with sync_playwright() as w:
     assert not requests,requests
     if links:
         card.wait_for()
+        if len(links)==3:
+            assert "No Stripe account needed" in card.inner_text() and "SprueMate" in card.inner_text()
         assert card.locator('a').evaluate_all('a=>a.map(x=>x.href)')==links
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
         card.screenshot(path='/tmp/biscuit-check.png')

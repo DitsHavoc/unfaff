@@ -290,7 +290,7 @@ const standardLinks='<a href="/help/">Troubleshooting</a><a href="/guides/">Guid
 const share='<button type="button" data-share>Share link</button>';
 copy("site-start.js","site-start.js");
 // Public hosted checkout links only. An empty list disables the entire offer.
-const tips = JSON.parse(process.env.BISCUIT_LINKS || "[]");
+const tips = JSON.parse(process.env.BISCUIT_LINKS || fs.readFileSync("biscuit-links.json","utf8"));
 if (!Array.isArray(tips)) throw Error("Expected a list of biscuit links");
 if (tips.length) {
   const stripe = tips.length===3 && new Set(tips).size===3 &&
