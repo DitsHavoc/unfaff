@@ -1462,3 +1462,7 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 .largeGuide #progress,.largeGuide .fixNav button,.largeGuide #answers button{font-size:1.16rem}
 .largeGuide #instruction h3,.largeGuide#receiveGuide #walk h2{font-size:1.48rem}
 @media(max-width:380px){#family .fixIntro{flex-wrap:wrap}#family .fixIntro img{width:46px;height:46px}}
+.readChoices{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0;align-items:center}
+.readChoices button{flex:auto;background:#ebe4ff}
+.readChoices button:last-child{background:#ffe4cd}
+.readChoices button:hover{background:#ffedac}

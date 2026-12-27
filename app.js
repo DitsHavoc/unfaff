@@ -122,6 +122,14 @@ if (i === -2) {
   const input = $("input[type=search]"),
     tabs = all("nav button");
   search(input, tabs, tools, all(".card"), historyList);
+  window.addEventListener("filesselected",()=>{
+    if(input.value){ input.value=""; input.oninput(); }
+  });
+  document.addEventListener("paste",event=>{
+    if(i!==-1 || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+    const images=[...(event.clipboardData?.files || [])].filter(file=>file.type.startsWith("image/"));
+    if(images.length){event.preventDefault();receive(images);}
+  });
 } else if(!directJob) setup();
 async function openTool(n, batch, slug = tools[n][0], preset) {
   const request = ++opening;
@@ -155,6 +163,14 @@ async function openTool(n, batch, slug = tools[n][0], preset) {
     i = n;
     document.body.dataset.i = n;
     window.dispatchEvent(new Event("toolopen"));
+    if(n===-3){
+      // Use the original in-memory file only after an explicit reader choice.
+      scrollTo(0,0);
+      if(slug==="explain") await import("./explain.js");
+      else await import("./scam.js");
+      document.dispatchEvent(new CustomEvent("readshot",{detail:batch[0]}));
+      return;
+    }
     shared();
     setup();
     receive(batch);

@@ -45,7 +45,10 @@ export const helpTopics=[
 export function helpMatch(input){
   const next=followUp(input);
   if(next) return next;
-  const text=input.toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const text=input.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim()
+    .replace(/\b(?:cant|cannot)\b/g,"can t").replace(/\bwont\b/g,"won t")
+    .replace(/\b(?:isnt|doesnt|does not|is not)\b/g,"not").replace(/\bnot work\b/g,"not working")
+    .replace(/\bprinter not working\b/g,"printer not printing").replace(/\bprinter won t work\b/g,"printer won t print");
   if(!text || /cached?|speed test|test (my )?(internet|wi ?fi)|qr code|print (a )?(photo|pdf)|pop up card/.test(text)) return;
   if(/^(help|help me|something s wrong|troubleshoot|troubleshooting|computer help)$/.test(text))
     return {href:"/help/",label:"Help! Something’s wrong"};
@@ -76,6 +79,45 @@ export function followUp(input){
   if(call && /cant hear|can t hear|cannot hear|no (sound|audio)/.test(text))
     return {label:"Only one app or tab is silent",href:"/fix-sound/#app"};
   const ask=(question,choices)=>({question,choices,label:question,href:"/help/"});
+  if(/\b(forgot|forgotten|reset|lost|cant remember)\b.*\bpassword\b|\bpassword (reset|recovery)\b/.test(text) && !/pdf|wi fi|wifi/.test(text))
+    return ask("Don’t enter your password here. Which account do you need to recover?",[
+      ["Google or Gmail · Google Support","https://support.google.com/accounts/answer/7682439"],
+      ["Microsoft or Outlook · Microsoft Support","https://support.microsoft.com/en-gb/accounts-billing/manage/reset-a-forgotten-microsoft-account-password"],
+      ["Another provider · UK account recovery advice","https://www.ncsc.gov.uk/section/respond-recover/hacked-accounts"]]);
+  if(/\bhacked\b|account (?:was |has been )?(?:stolen|taken over)/.test(text))
+    return ask("What happened? Don’t share passwords or codes here.",[
+      ["Someone got into my account · UK recovery advice","https://www.ncsc.gov.uk/section/respond-recover/hacked-accounts"],
+      ["A warning says I was hacked","/fix-browser/#warning"],["I clicked a suspicious message","/scam-check/#recovery"]]);
+  if(/\b(computer|laptop|pc)\b.*\b(wont turn on|wont start|doesnt start|not starting|no power)|black screen|blank screen/.test(text))
+    return ask("Do any lights come on? If there’s no power, check the charger, plug and socket first.",[
+      ["Lights on but screen blank · Microsoft Support","https://support.microsoft.com/en-us/windows/hardware/display-graphics/troubleshooting-blank-screens-in-windows"],
+      ["I see an error message","/explain/"]]);
+  if(/^(?:i need help|need help|help please|please help|can you help me|i need some help)$/.test(text))
+    return {href:"/help/",label:"Choose a problem"};
+  if(/\b(?:no noise|no volume|cant hear|cannot hear|sound (?:has )?gone|speakers? (?:dont|wont) work)\b/.test(text))
+    return {href:"/fix-sound/#silent",label:"Get sound working"};
+  if(/\b(?:mouse|cursor|pointer)\b.*(?:wont move|stuck|frozen|not moving)/.test(text))
+    return {href:"/fix-windows/#input",label:"Check the mouse"};
+  if(/(?:screen|everything|text|writing|icons).*(?:huge|tiny|too (?:big|small)|zoomed)/.test(text))
+    return ask("Where does the size look wrong?",[["Just a web page","/fix-browser/#zoom"],["Everything on my computer","/fix-windows/#text"]]);
+  if(/where (?:did|has|is).*(?:file|document|download)|cant find (?:my|a|the) (?:file|download)|lost my download/.test(text))
+    return ask("Was it a download? For a saved file, search for the name in Documents or Recent files.",[["Find something I downloaded","/find-downloads/"],["Explain a missing file message","/explain/"]]);
+  if(/(?:funny|strange|weird|odd|confusing) (?:message|email|text|warning|pop up)/.test(text))
+    return ask("What would you like to check?",[["Could this be a scam?","/scam-check/"],["Explain a message on screen","/explain/"]]);
+  if(/(?:text|email|message|link).{0,48}\b(?:real|legit|genuine|safe)\b/.test(text))
+    return {href:"/scam-check/",label:"Check a suspicious message"};
+  if(/(?:photo|image|picture)s? (?:wont|will not|doesnt|cant) (?:send|upload)|(?:cant|cannot) (?:send|upload) (?:a |my )?(?:picture|photo|image)/.test(text))
+    return ask("Is the file too big? Where are you sending it?",[["Attach to an email","/make-photo-smaller-for-email/"],["Upload to a form","/compress-image/"],["Check my connection","/check/#internet"]]);
+  if(/(?:name|signature|write|fill|type).{0,30}\bform\b/.test(text))
+    return ask("What do you want to add?",[["Type my name on a PDF","/edit-pdf/"],["Draw my signature","/sign-pdf/"],["Scan a paper form first","/scan-document/"]]);
+  if(/scan (?:a |this |my |the )?(?:letter|receipt|page|paper|form)\b/.test(text))
+    return {href:"/scan-document/",label:"Scan a document"};
+  if(/^(?:how (?:can|do) i |how to )?print(?: this| a page| a document)?$/.test(text))
+    return ask("Open your document and press Ctrl + P on Windows or Command + P on Mac. Choose your printer and check the preview.",[["My printer won’t print","/fix-printer/"],["Put photos on A4 paper","/photos-to-a4-pdf/"]]);
+  if(/\b(?:split|separate)\b.*\bpdfs?\b|\bpdf (?:splitter|split)\b/.test(text))
+    return ask("Save one group of pages at a time. Repeat for each separate PDF.",[["Choose which pages to keep","/extract-pdf/"],["Remove unwanted pages","/remove-pdf-pages/"]]);
+  if(/^(?:(?:free|online) )?(?:video converter|convert (?:a |my )?video|video editor)$/.test(text))
+    return ask("Which result do you need? These are the video options available here.",[["Smaller MP4 video","/compress-video/"],["MP3 sound only","/mp4-to-mp3/"],["Animated GIF","/video-to-gif/"]]);
   if(call || /^(sound|audio|headphones|my sound|sound problems|audio problems)$/.test(text))
     return ask("What happens when you try?",[
       ["I can’t hear anyone","/fix-sound/#silent"],["They can’t hear me","/fix-sound/#mic"],
@@ -100,6 +142,7 @@ export function showQuestion(panel,match){
   for(const [title,url] of match.choices){
     const link=document.createElement("a");
     link.href=url;
+    if(url.startsWith("https://")) link.rel="noreferrer";
     link.textContent=title+" →";
     panel.append(link);
   }

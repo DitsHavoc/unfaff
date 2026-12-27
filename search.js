@@ -184,6 +184,15 @@ function problem(text){
   }
 }
 // Reuse the same local search ranking in the toolbar and on the website.
+// Only correct distinctive help words. Leave short words, formats and units alone.
+const helpWords=["printer","keyboard","laptop","computer","microphone","webcam","internet","headphones","bluetooth","screenshot","browser","password","monitor","scanner","speaker","download","volume"];
+function clarify(text){
+  return text.replace(/[a-z]{5,12}/gi,word=>{
+    const token=word.toLowerCase();
+    if(helpWords.includes(token)||token.endsWith("s")) return word;
+    return helpWords.find(term=>close(token,term))||word;
+  });
+}
 export function toolMatcher(tools) {
   const index = tools.map(([url, name, cat, desc, help], n) => [
     words(name + " " + url),
@@ -284,7 +293,7 @@ export function toolMatcher(tools) {
       if (direct?.[0] === n) href = "/" + direct[1] + "/";
       return {n,match,score,label,description,href};
     });
-    const help=helpMatch(text);
+    const help=helpMatch(text) || (text.length<300 && helpMatch(clarify(text)));
     if(help) rows.forEach(row=>{ if(![31,32,33,34,3].includes(row.n)) row.match=false; });
     return {rows,suggestion,unsupported,source,target,help};
   };
@@ -328,7 +337,16 @@ export function search(input, tabs, tools, cards, history) {
     document.querySelector("#matches").textContent = searching && count
       ? count + (count === 1 ? " matching tool" : " matching tools") : "";
     const empty = document.querySelector("#empty");
-    empty.hidden = !!count || !!help;
+    const next=document.querySelector("#nextChoices");
+    next.hidden=!searching || !!count || !guide.hidden;
+    next.replaceChildren();
+    if(!next.hidden){
+      showQuestion(next,{
+        question:unsupported?"That conversion isn’t available here. Try another format or choose a task.":"I couldn’t find an exact match. What would you like to do?",
+        choices:[["Choose a computer problem","/help/"],["Explain an error or screenshot","/explain/"],["Check a possible scam","/scam-check/"],["Browse step-by-step guides","/guides/"]]
+      });
+    }
+    empty.hidden = !!count || !!help || (searching && !unsupported);
     empty.textContent =
       unsupported
         ? "Big Yellow Button can’t convert " + source.toUpperCase() + " to " + target.toUpperCase() + " yet."
@@ -355,12 +373,21 @@ export function search(input, tabs, tools, cards, history) {
     tabs.forEach((t, n) => t.setAttribute("aria-pressed", !n));
     filter();
   };
+  document.querySelector("#clearQuery").onclick = () => {
+    input.value="";
+    input.oninput();
+    input.focus();
+  };
   input.form.onsubmit = e => {
     e.preventDefault();
     if (!input.value.trim()) { input.focus(); return; }
     if(document.querySelector("#guideMatch a")){
       if(document.querySelector("#guideMatch .fixIntro")){ document.querySelector("#guideMatch a").focus(); return; }
       document.querySelector("#guideMatch a").click();
+      return;
+    }
+    if(!document.querySelector("#nextChoices").hidden){
+      document.querySelector("#nextChoices a").focus();
       return;
     }
     cards

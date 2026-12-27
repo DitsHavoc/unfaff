@@ -17,11 +17,12 @@ function draw(){
   function link(label,href){
     const a=document.createElement("a");
     a.textContent=label;
-    a.href=base+href;
+    a.href=href.startsWith("https://")?href:base+href;
     a.target="_blank";
     a.rel="noopener";
     return a;
   }
+  if(text&&!help&&!suggestion?.[1]&&!results.length){status.textContent="Try a different phrase or choose help";list.append(link("Choose a problem","/help/"));}
   if(help?.choices){status.textContent=help.question;for(const [label,url] of help.choices) list.append(link(label,url));}
   else if(help) list.append(link("Help · "+help.label,help.href));
   else if(suggestion?.[1]) list.append(link("Guide · "+suggestion[2],"/"+suggestion[1]+"/"));
@@ -46,5 +47,5 @@ function draw(){
 }
 all.onclick=()=>{ expanded=!expanded;draw(); };
 input.oninput=draw;
-input.form.onsubmit=e=>{e.preventDefault();if(input.value.trim())list.querySelector("a")?.click();};
+input.form.onsubmit=e=>{e.preventDefault();if(input.value.trim()){const first=list.querySelector("a");if(match(input.value).help?.choices)first?.focus();else first?.click();}};
 draw();

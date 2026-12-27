@@ -338,18 +338,22 @@ const commonTasks = [
   ["compress-photos-for-email","mail","Shrink photos for email","#aff0cc"],
   ["webcam-test","camera","Test my webcam","#ffcfdf"]
 ];
-const finder = `<section id="finder" aria-labelledby="find-title">
-  <h2 id="find-title">What do you need to do?</h2>
+const finder = (fileArea) => `<section id="finder" aria-labelledby="find-title">
+  <div id="askArea"><h2 id="find-title">Describe your problem</h2>
   <form role="search" id="tool-search">
-    ${icon("search")}<input type="search" aria-label="Search tools" placeholder="My photo is too big" autocomplete="off">
-    <button type="submit" aria-label="Open best match">${icon("arrow-right")}</button>
+    ${icon("search")}<input type="search" aria-label="Search tools and help" placeholder="My printer won’t print" autocomplete="off">
+    <button type="submit" aria-label="Find help">Find</button>
   </form>
-  <div id="matches" role="status"></div><div id="guideMatch" hidden></div>
+  <button id="clearQuery" type="button">Clear search</button><div id="matches" role="status"></div><div id="guideMatch" hidden></div>
+  <div id="nextChoices" hidden></div></div>
+  ${fileArea}
+  <div id="helpStarts">
   <div class="deskLinks"><a href="/help/" class="fixEntry">${icon("life-buoy")}<span><b>Help! Something’s wrong</b>Describe a problem or get step-by-step help</span>${icon("arrow-right")}</a>
   <a href="/check/" class="fixEntry">${icon("monitor-check")}<span><b>Check my device</b>Test sound, camera, internet and more</span>${icon("arrow-right")}</a>
   <a href="/explain/" class="fixEntry explainLink">${icon("message-circle-question")}<span><b>Explain this to me</b>Understand an error, warning or setting</span>${icon("arrow-right")}</a>
   <a href="/scam-check/" class="fixEntry scamLink">${icon("shield-question")}<span><b>Is this a scam?</b>Check a screenshot, message or link</span>${icon("arrow-right")}</a></div>
   <a href="/family/" class="familyEntry">${icon("heart-handshake")}<span>Help my family</span> <span>Send a step-by-step guide →</span></a>
+  </div>
   <div id="popular">${commonTasks.map(([slug,symbol,label,colour])=>
     `<a href="/${slug}/"><span style="background:${colour}">${icon(symbol)}</span>${label}</a>`).join("")}</div>
 </section>`;
@@ -357,13 +361,13 @@ const helpPanel = `<details class="coach">
   <summary><img src="/icon.svg" alt="" width="32" height="32"><span>Help me through it</span></summary>
   <div class="lesson"><span class="stepArt" aria-hidden="true">${icon("folder-open")}${icon("sliders-horizontal")}${icon("download")}${icon("lightbulb")}</span><small class="stepLabel"></small><h2 aria-live="polite"></h2><p></p><div class="stepActions"></div></div>
 </details>`;
-const homePicker = `<div class="homeIntro">
+const intro = `<div class="homeIntro">
   <h1>Small computer problems. <span>One big yellow button.</span></h1>
-  <p>Resize photos, combine PDFs and convert files for free.</p>
-</div>
-<section id="hero">
+  <p>Get help with your computer or fix a file for free.</p>
+</div>`;
+const homePicker = `<div id="chooseArea"><section id="hero">
   <input id="file" hidden type="file" multiple>
-  <div class="pressArea"><button id="pick" type="button" aria-label="Choose files or drop them here" aria-describedby="local-files">
+  <div class="pressArea"><button id="pick" type="button" aria-label="Choose files or drop them here to see your options" aria-describedby="local-files">
     <span class="cap">
       ${fs.readFileSync("button-face.svg", "utf8")}
       <span class="words">
@@ -375,7 +379,7 @@ const homePicker = `<div class="homeIntro">
 </section>
 <div class="button-tools" id="local-files"><span>${icon("lock-keyhole")} Files stay on your device</span><span>${icon("check")} No sign-up</span></div>
 <div id="style-note" role="status"></div>`;
-const home = `${homePicker}${helpPanel}<div id="suggest" hidden></div>${finder}<div class="browseHeading"><h2>Explore all ${tools.length} tools</h2>${randomButton}</div><details id="jobs"><summary>Quick fixes for email, job applications and more</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; extension ↓</a></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
+const home = `${intro}${finder(homePicker+helpPanel+'</div><div id="suggest" hidden></div>')}<div class="browseHeading"><h2>Explore all ${tools.length} tools</h2>${randomButton}</div><details id="jobs"><summary>Quick fixes for email, job applications and more</summary><div class="jobGrid"></div></details><nav>${["All tools", "Images", "PDFs", "Files", "Text", "Computer", "Popular fixes", "Creative", "Media", "Spreadsheets", "Favourites", "Recent"].map((t, i) => `<button aria-pressed="${!i}">${icon(["layout-grid", "image", "file-text", "folder", "type", "monitor", "star", "palette", "film", "table", "heart", "history"][i])}${t}</button>`).join("")}</nav><a class="playLink" href="/creative/"><span>${icon("sparkles")} Creative Playground</span> <b>Try 8 creative tools →</b></a><div class="launchLinks"><a href="/guides/">Step-by-step guides →</a><a href="/offline/">Install &amp; extension ↓</a></div><div id="grid">${cards.join("")}</div><p id="empty" role="status" hidden>No matching tools. Try “photo”, “PDF” or “ZIP”.</p>`;
 for (let route = -1; route < routes.length; route++) {
   const task = targets[route-tools.length-presets.length];
   const i = task ? task[0] : route >= tools.length ? 0 : route;
@@ -431,7 +435,7 @@ for (let route = -1; route < routes.length; route++) {
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(
     dir + "/index.html",
-    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v2.4.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
+    `<!doctype html><html lang="en-GB"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${i<0 ? '<meta name="google-adsense-account" content="ca-'+publisher+'">' : ""}<title>${title} | Big Yellow Button</title><meta name="description" content="${desc} ${help || ""}"><link rel="icon" href="/icon.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/creative.css"><link rel="canonical" href="${base}/${url ? url + "/" : ""}"><body data-i="${i}" data-limit="${preset ? limitMB(preset) : task && i===0 ? task[5] : 2}" data-task="${task?.[5] || ""}"><main><div class="bar"><a class="brand" href="/">${logo}<span>Big Yellow <span>Button</span></span></a>${i<0 ? styleButton : randomButton}</div>${page}${i<0 || guide ? banner : ''}<footer>${standardLinks} Big Yellow Button &nbsp; · &nbsp; v2.5.0 <a href="/about/">About</a><a href="/privacy/">Privacy</a><a href="/licences.txt">Credits</a><button id="privacy">File privacy</button></footer><dialog><h2>Your files stay with you</h2><p>Big Yellow Button processes files and text in this tab. We don’t upload them. We don’t use visitor analytics. The homepage and five guides can show a Google ad. <a href="/privacy/#advertising">Advertising and cookie choices</a>. Render hosts the site and can receive standard request data such as your IP address and page URL. Recent tools and favourites use local storage on this device. We also remember image size and format choices. Find My IP contacts ipify.org only on request.</p><form method="dialog"><button>Got it</button></form></dialog></main><script id="data" type="application/json">${JSON.stringify(tools)}</script><script type="module" src="/return.js"></script><script type="module" src="/app.js"></script></body></html>`,
   );
 }
 fs.writeFileSync(

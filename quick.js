@@ -1,6 +1,6 @@
 import {comparePhotos} from "./photo-compare.js";
 // Single-photo assistant. Keep the source available for every change of mind.
-export function quickPhoto({file,box,add,size,make,reset,preview,hasTags}) {
+export function quickPhoto({file,box,add,size,openTool,make,reset,preview,hasTags}) {
   const intro=add(box,"div","");
   intro.className="quickIntro";
   const mascot=add(intro,"span","");
@@ -36,6 +36,13 @@ export function quickPhoto({file,box,add,size,make,reset,preview,hasTags}) {
     screen("What are you trying to do?","I’ll make a copy on this device. Your original stays safe.",focus);
     back.hidden=true;
     if(last) add(content,"button","Return to my last copy",()=>run(last.key,last.limit,true));
+    if(openTool && /^(image\/(png|jpeg|webp))$/.test(file.type) && file.size<=15*1024*1024){
+      const read=add(content,"div","");
+      read.className="readChoices";
+      add(read,"strong","Is this a screenshot?");
+      add(read,"button","Explain this message",()=>openTool(-3,[file],"explain"));
+      add(read,"button","Check for a scam",()=>openTool(-3,[file],"scam-check"));
+    }
     const grid=add(content,"div","");
     grid.className="quickGrid";
     for(const [key,label,hint] of [

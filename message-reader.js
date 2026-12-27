@@ -179,6 +179,7 @@ export function startReader(examples,analyse){
     picker.value="";
     readShot(file);
   };
+  document.addEventListener("readshot",event=>readShot(event.detail),{once:true});
   document.addEventListener("paste",event=>{
     const image=[...event.clipboardData.files].find(file=>file.type.startsWith("image/"));
     if(image){event.preventDefault();readShot(image);}

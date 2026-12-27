@@ -2,6 +2,12 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v2.5 — Make It Effortless
+
+The homepage offers problem search alongside file selection. Ambiguous requests get a choice of next steps. Unmatched searches offer help, message explanations, scam checks and guides. A single PNG, JPEG or WebP up to 15 MB can go straight from the homepage into either screenshot reader. Reading starts only after the visitor chooses it.
+
+Run `python qa/ease.py` against the built site on port 8077 to check small screens, search destinations, fallback choices and both screenshot routes.
+
 ## v2.4 — Help my family
 
 /family/ builds shareable guides from the same 30 walkthroughs as /help/. Links use versioned fragments with a topic, problem, preset reminder, text size and optional name visible to anyone with the link. No recipient accounts or server-side records are created. Run qa/family.py to test the sender and recipient flows, copy fallback and offline access.

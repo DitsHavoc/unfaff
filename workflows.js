@@ -229,7 +229,7 @@ export function workflows(api) {
         "Your JPG fits within "+size(target)+". Transparent areas become white.";
       return {blob,name,detail};
     }
-    quickPhoto({file,box,add,size,make,reset,hasTags,preview:(blob,source)=>{
+    quickPhoto({file,box,add,size,openTool,make,reset,hasTags,preview:(blob,source)=>{
       url=URL.createObjectURL(blob);
       if(blob!==source && blob.type!=="application/pdf") original=URL.createObjectURL(source);
       return {url,original};
