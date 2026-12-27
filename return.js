@@ -77,21 +77,22 @@ if(install){
 // Count completed results even for visitors who land directly on a tool. Persist one
 // capped counter, never tool names, file details, clipboard contents or URLs.
 const progressKey = "bigyellowbutton-button-tasks-v1";
+const rewardSteps = [1,3,5,10,15,20,30,50];
 const credited = new WeakSet();
 function creditResult(source) {
   if (!source || credited.has(source)) return;
   try {
     const previous = localStorage.getItem(progressKey);
     const count = Number(previous);
-    if (!Number.isInteger(count) || count<0 || count>10) return;
+    if (!Number.isInteger(count) || count<0 || count>rewardSteps.at(-1)) return;
     credited.add(source);
-    if (typeof offerBiscuit==="function" && count>=1 && ![3,5,10].includes(count+1)) {
+    if (typeof offerBiscuit==="function" && count>=1 && !rewardSteps.includes(count+1)) {
       try { offerBiscuit(source); } catch { /* Tips never interrupt a result. */ }
     }
-    if (count===10) return;
+    if (count===rewardSteps.at(-1)) return;
     localStorage.setItem(progressKey,String(count+1));
     window.dispatchEvent(new Event("buttonprogress"));
-    if (![1,3,5,10].includes(count+1)) return;
+    if (!rewardSteps.includes(count+1)) return;
     const result = document.querySelector("#result") || source.parentElement;
     if (!result) return;
     document.querySelector("#wardrobe-reward")?.remove();

@@ -23,6 +23,7 @@ with sync_playwright() as w:
     assert count()=="1"
     p.evaluate("localStorage.clear()")
     p.goto(root+"#style")
+    p.click("#wardrobe .parts [value=eyes]")
     assert p.locator("#wardrobe .looks :disabled").count()==4
     p.goto(root+"resize-image/")
     assert count()=="0"
@@ -36,6 +37,7 @@ with sync_playwright() as w:
         assert count()=="1"
     p.click("#wardrobe-reward")
     p.wait_for_selector("#wardrobe[open]")
+    p.click("#wardrobe .parts [value=eyes]")
     assert p.locator("#wardrobe .looks :disabled").count()==3
     p.goto(root+"change-case/")
     p.locator("#controls textarea").fill("testing")
@@ -48,11 +50,26 @@ with sync_playwright() as w:
         if n in (3,5,10):
             p.click("#wardrobe-reward")
             p.wait_for_selector("#wardrobe[open]")
+            p.click("#wardrobe .parts [value=eyes]")
             assert p.locator("#wardrobe .looks :disabled").count()=={3:2,5:1,10:0}[n]
     p.click('#wardrobe button[value=hat]')
     p.click('#wardrobe button[value=Royal]')
     p.click('#wardrobe .save')
     p.goto(root)
     assert p.locator("#pick [data-hat=Royal]").is_visible()
+    for milestone,name in [(15,"Moonlit"),(20,"Orbit"),(30,"Nordic"),(50,"Dragon")]:
+        p.evaluate("n=>localStorage.setItem('bigyellowbutton-button-tasks-v1',n)",str(milestone-1))
+        p.goto(root+"?milestone="+str(milestone)+"#style")
+        p.wait_for_selector("#wardrobe[open]")
+        p.click('.parts [value=sets]')
+        assert p.locator(f'.looks [value={name}]').is_disabled()
+        keyboard()
+        assert count()==str(milestone)
+        p.click("#wardrobe-reward")
+        p.wait_for_selector("#wardrobe[open]")
+        p.click(f'.looks [value={name}]')
+        p.click('#wardrobe .save')
+    keyboard()
+    assert count()=="50"
     assert not errors,errors
     print("Tool completion, repeat clicks, tiers and saved rewards passed")

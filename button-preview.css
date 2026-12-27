@@ -282,3 +282,39 @@
 }
 #clearQuery{display:none}
 #finder.searching #clearQuery{display:block;margin:8px auto 0;background:transparent;border:0;text-decoration:underline;min-height:44px;font-weight:750}
+
+/* v3.1 wardrobe */
+.button-face:not([data-expression="Classic"])[data-expression] > :is(.brow,.brow + path),
+.button-face:not([data-gaze="Classic"])[data-gaze] .normal-pupil {display:none}
+.button-face[data-accessory="Patch"] .eye.wink,
+.button-face:is([data-accessory="Neon"],[data-accessory="Space"]) :is(.eye,.squint) {visibility:hidden}
+.button-face[data-accessory="Square"] .eye > ellipse {stroke:none}
+.button-face [data-ears] {transform:translateY(-34px)}
+#hero:has([data-animal]:not([data-animal="None"])) .pressArea {padding-top:clamp(46px,13cqw,64px)}
+#wardrobe[open] {display:flex;flex-direction:column;width:min(520px,96vw);padding:clamp(10px,2vw,18px);max-height:95dvh;overflow:auto}
+#wardrobe :is(header,.fitting,.track,.parts,.actions,small) {flex:none}
+#wardrobe .fitting {margin:20px auto 0;width:100%}
+#wardrobe .portrait {width:min(35vw,17dvh,150px)}
+#wardrobe .parts {margin:8px 0}
+#wardrobe .parts button {min-height:38px}
+#wardrobe .looks {margin:0;overflow:auto;min-height:106px;grid-auto-rows:max-content;overscroll-behavior:contain;align-content:start;padding:6px 5px 8px;scrollbar-width:thin}
+#wardrobe .looks button {padding-top:12px}
+#wardrobe .looks svg {max-width:74px}
+#wardrobe > small {font-size:13px;line-height:1.24}
+#wardrobe .actions {position:static}
+@media(max-height:680px){
+  #wardrobe .parts button {min-height:32px}
+  #wardrobe .portrait {width:84px}
+  #wardrobe .fitting {margin-top:10px}
+  #wardrobe > small {font-size:12px}
+}
+@media(max-height:520px) {
+  #wardrobe .looks {flex:none;overflow:visible}
+  #wardrobe .actions {position:sticky}
+}
+#wardrobe .looks button {justify-content:flex-start;min-height:max-content}
+#wardrobe .looks svg {flex:none}
+#wardrobe .looks .button-face {--rim:-26%}
+#wardrobe .looks .hatline {transform:translateY(-24%) scale(.88)}
+#wardrobe .looks [data-ears] {transform:translateY(-20px)}
+#wardrobe .looks small {margin:0}

@@ -2,6 +2,12 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v3.1 — The Great Wardrobe Expansion
+
+Open `/#style` for 12 editable outfits and 168 choices across 14 layers, including default and empty options. Ears, brows, pupils and facial hair are independent. Presets take the highest task threshold of their parts. Existing thresholds are unchanged and the local task counter now stops at 50. Additional milestones are 15, 20, 30 and 50. No paid items or account required.
+
+The build combines wardrobe-art.js with button-face.svg. For new items, keep the catalogue in button-style.js in sync with the art. Update return.js, site-start.js and the privacy notice if the counter changes. Run qa/layers.py, qa/button.py and qa/rewards.py after building.
+
 ## v3.0 — Character engine
 
 Open `/#style` for the wardrobe. Ten independent categories offer 72 choices including original and empty options. Existing styles retain their unlock thresholds. Saved v2 crowns move to Hats, and Extras become glasses, clips or headphones. Choosing a dye on a bare head adds a quiff. Changes stay in the preview until Save. Undo and redo keep up to 50 changes during the current edit.

@@ -16,12 +16,12 @@
     }
     if(key==="button-v1"){
       const face=json(value), parts={};
-      for(const part of ["eyes","hair","mouth","nose","extra","cheeks","hat","pin","audio","glasses","tint"]){
+      for(const part of ["eyes","hair","mouth","nose","extra","cheeks","hat","pin","audio","glasses","tint","ears","beard","brows","pupils"]){
         if(typeof face?.[part]==="string" && /^[A-Za-z]{1,16}$/.test(face[part])) parts[part]=face[part];
       }
       return Object.keys(parts).length?JSON.stringify(parts):null;
     }
-    if(key==="button-tasks-v1") return /^(?:[0-9]|10)$/.test(value)?value:null;
+    if(key==="button-tasks-v1") return /^(?:[0-9]|[1-4][0-9]|50)$/.test(value)?value:null;
     if(key==="image-setting-9") return ["JPG","PNG","WebP"].includes(value)?value:null;
     if(key==="image-setting-4") return /^\d+$/.test(value)&&+value>=1&&+value<=16384?value:null;
     return /^\d*\.?\d+$/.test(value)&&+value>=0.01&&+value<=100?value:null;
