@@ -71,6 +71,18 @@ const topics=[
 
 const examples=["Printer status: Offline","Your connection is not private. NET::ERR_CERT_DATE_INVALID","System > Display. Scale and layout. Display resolution (Recommended)"];
 const $=id=>document.getElementById(id);
+function helpLink(href,label){
+  const link=document.createElement("a");
+  link.className="fixEntry";
+  link.href=href;
+  link.textContent=label+" →";
+  if($("findings").closest("dialog")){
+    link.target="_blank";
+    link.rel="noopener";
+    link.textContent+=" (new tab)";
+  }
+  return link;
+}
 function showStep(topic,container){
   const [,title,meaning,action,href,label]=topic;
   $("outcome").textContent=title;
@@ -79,13 +91,7 @@ function showStep(topic,container){
   heading.textContent="What to try";
   step.textContent=action;
   container.replaceChildren(heading,step);
-  if(href){
-    const a=document.createElement("a");
-    a.className="fixEntry";
-    a.href=href;
-    a.textContent=label+" →";
-    container.append(a);
-  }
+  if(href) container.append(helpLink(href,label));
 }
 startReader(examples,raw=>{
   const text=raw.normalize("NFKC").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
@@ -94,11 +100,7 @@ startReader(examples,raw=>{
   if(!matches.length){
     $("outcome").textContent="I’m not sure what this means yet";
     $("meaning").textContent="Try just the error heading and code, or crop the screenshot to the message. Check the letters and numbers before trying again.";
-    const link=document.createElement("a");
-    link.href="/help/";
-    link.className="fixEntry";
-    link.textContent="Choose a problem instead →";
-    container.append(link);
+    container.append(helpLink("/help/","Choose a problem instead"));
     return;
   }
   const steps=document.createElement("div");

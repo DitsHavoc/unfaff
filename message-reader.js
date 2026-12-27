@@ -1,6 +1,8 @@
 export function startReader(examples,analyse){
   const $=id=>document.getElementById(id);
   const input=$("message"),panel=$("findings");
+  const dialog=input.closest("dialog");
+  dialog?.addEventListener("close",clear);
   function reset(){
     panel.hidden=true;
     $("signs").replaceChildren();
@@ -106,7 +108,7 @@ export function startReader(examples,analyse){
     return canvas;
   }
   async function readShot(file){
-    if(reading||!file) return;
+    if(reading||!file||(dialog&&!dialog.open)) return;
     if(!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>15*1024*1024){
       statusLine.textContent="Choose a PNG, JPG or WebP screenshot up to 15 MB. You can also paste the words below.";
       return;
@@ -179,21 +181,25 @@ export function startReader(examples,analyse){
     picker.value="";
     readShot(file);
   };
-  document.addEventListener("readshot",event=>readShot(event.detail),{once:true});
+  if(!dialog) document.addEventListener("readshot",event=>readShot(event.detail),{once:true});
   document.addEventListener("paste",event=>{
+    if(dialog&&!dialog.open) return;
     const image=[...event.clipboardData.files].find(file=>file.type.startsWith("image/"));
     if(image){event.preventDefault();readShot(image);}
   });
   const box=document.querySelector(".messageBox");
   document.addEventListener("dragover",event=>{
+    if(dialog&&!dialog.open) return;
     if(!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();
     box.classList.add("dragShot");
   });
   document.addEventListener("dragleave",event=>{
+    if(dialog&&!dialog.open) return;
     if(!event.relatedTarget) box.classList.remove("dragShot");
   });
   document.addEventListener("drop",event=>{
+    if(dialog&&!dialog.open) return;
     box.classList.remove("dragShot");
     if(!event.dataTransfer.files.length) return;
     event.preventDefault();

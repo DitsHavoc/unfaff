@@ -1,3 +1,5 @@
+import {rescueSteps} from "./rescue.js";
+import {explainReader} from "./explain-page.js";
 import {examplePanels} from "./examples.js";
 import {collections} from "./everyday.js";
 import {art} from "./art.js";
@@ -45,16 +47,26 @@ export function extraPages(tools) {
     ...collections.map(([slug,title,description,items])=>[slug,title,description,
       `<p>${description}</p>
        <div id="topics" class="taskLinks">${items.map(([id,,name])=>`<a href="#${id}">${name} →</a>`).join("")}</div>
+       <dialog id="rescueReader" aria-labelledby="rescueTitle">
+         <div class="rescueBar"><button type="button" autofocus>← Back to my step</button></div>
+         <div id="explain">
+           <h2 id="rescueTitle">What does it say?</h2>
+           <p>Crop out private details first. I can read common English warnings and errors, but I can’t see your live screen or locate buttons in a picture.</p>
+           <p>Going back clears the screenshot and words. Your guide stays on this step.</p>
+           ${explainReader()}
+         </div>
+       </dialog>
        <script type="module" src="/show-me.js"></script>
        ${items.map(([id,,name,...steps])=>{
          const panels=examplePanels(slug,id,steps.length);
+         const rescues=rescueSteps(slug,id,steps.length);
          return `<section class="taskSteps" id="${id}" tabindex="-1">
          <h2>${name}</h2>
          <div class="stepHead" hidden>
            <div><h3 class="stepStatus" tabindex="-1"></h3><button type="button" class="stepMode">Show all steps</button></div>
            <progress aria-label="Guide progress"></progress>
          </div>
-         <ol>${steps.map((step,i)=>`<li>${step}${panels[i]}</li>`).join("")}</ol>
+         <ol>${steps.map((step,i)=>`<li>${step}${panels[i]}${rescues[i]}</li>`).join("")}</ol>
          <div class="stepFinish" hidden><img src="/icon.svg" alt="" width="70" height="70"><strong>You’ve reached the end!</strong>
            <span>Still stuck? <a href="/explain/">Show me the message you see</a> or <a href="/help/">try another fix</a>.</span></div>
          <div class="stepControls" hidden><button type="button" class="stepBack">← Back</button><button type="button" class="stepNext"></button></div>

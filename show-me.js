@@ -1,6 +1,11 @@
+import "./explain.js";
 // Only enhance a selected task. Plain HTML remains readable offline or without JS.
 const initialised=new WeakSet();
+const reader=document.querySelector("#rescueReader");
+reader.querySelector(".rescueBar button").onclick=()=>reader.close();
+
 function openTask(){
+  if(reader.open) reader.close();
   const requested=document.getElementById(location.hash.slice(1));
   const target=requested?.matches(".taskSteps") ? requested : null;
   for(const section of document.querySelectorAll(".taskSteps")){
@@ -15,6 +20,21 @@ function openTask(){
     const toggle=section.querySelector(".stepMode");
     const back=section.querySelector(".stepBack");
     const next=section.querySelector(".stepNext");
+    for(const step of steps){
+      const rescue=step.querySelector(".rescue");
+      rescue.ontoggle=()=>{
+        if(rescue.open && !step.hidden) rescue.scrollIntoView({block:"nearest"});
+      };
+      const button=rescue.querySelector(".readProblem");
+      if(reader.showModal){
+        button.hidden=false;
+        rescue.querySelector(".readerLink").hidden=true;
+        button.onclick=()=>{
+          reader.showModal();
+          reader.scrollTop=0;
+        };
+      }
+    }
     let index=0, all=false;
     function render(move=true){
       const end=index===steps.length;

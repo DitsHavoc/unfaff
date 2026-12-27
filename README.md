@@ -2,6 +2,12 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v2.8 — Rescue Me
+
+Every walkthrough step has an “I’m stuck” tip in both views. The optional message reader explains supported English errors in a dialog. It reads text locally and does not locate controls in a screenshot. Closing it clears the reader and leaves the current step in place. Follow-up links open separately.
+
+Run `python qa/rescue.py` against the site served on port 8077 to check all 116 tips, keyboard use, narrow screens, topic switching, local screenshot reading and returning to the same step.
+
 ## v2.7 — Show Me How
 
 Opening any of the 45 everyday guides gives one step at a time with an illustrative menu, shortcut or spreadsheet example. Switch to all steps and back without losing your place. Progress lasts while this page is open. Shared links open the first step for a new visitor. Without JavaScript the full instructions remain readable.

@@ -1511,3 +1511,20 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
   .taskSteps { padding:13px; }
   .stepMode { font-size:.95rem; }
 }
+
+/* Extra help stays with the instruction that prompted it. */
+.rescue { margin:12px 0; font-size:1rem; line-height:1.5; }
+.rescue summary { padding:10px 14px; border:2px solid; border-radius:14px; cursor:pointer; background:#eee8ff; font-weight:900; min-height:46px; }
+.rescue[open] summary { border-radius:14px 14px 0 0; }
+.rescueTip { padding:12px; border:2px solid; border-top:0; border-radius:0 0 14px 14px; background:#faf8ff; }
+.rescueTip strong { display:block; margin-bottom:4px; }
+.rescueTip button { margin-top:12px; padding:10px; width:100%; background:#cbf3df; line-height:1.35; }
+.rescueTip button:hover,.rescue summary:hover { background:#fff0bb; }
+.readerLink { display:block; padding-top:10px; }
+#rescueReader { width:min(96vw,640px); max-width:96vw; max-height:94vh; max-height:94dvh; padding:0 14px 16px; background:#fffcf5; overscroll-behavior:contain; }
+#rescueReader button { margin-top:0; }
+.rescueBar { position:sticky; top:0; background:#fffcf5; padding:10px 0; z-index:2; }
+.rescueBar button { width:100%; background:#ffdf45; font-weight:900; }
+#rescueReader h2 { margin:4px 0 10px; line-height:1.2; }
+#rescueReader :is(#findings,#message,#outcome,label,button) { scroll-margin-top:82px; }
+html:has(#rescueReader[open]) { overflow:hidden; }
