@@ -14,9 +14,15 @@
 #biscuits img { position:absolute; top:0; left:0; z-index:-1; }
 #biscuits strong { font:600 22px/1.1 Fred,sans-serif; }
 #biscuits p { margin:4px 0 0; font:inherit; }
-#biscuits .biscuit-actions { display:flex; gap:10px; margin:14px 0 10px; }
-#biscuits a { flex:1; padding:10px 3px; background:var(--sun); border:2px solid; border-radius:14px; font-weight:900; box-shadow:1px 2px var(--ink); }
-#biscuits a:hover { background:white; }
-#biscuits small { display:block; font-size:14px; }
+:is(#biscuits,#biscuits-support) .biscuit-actions { display:flex; gap:10px; margin:14px 0 10px; }
+:is(#biscuits,#biscuits-support) a { flex:1; padding:10px 3px; background:var(--sun); border:2px solid; border-radius:14px; font-weight:900; box-shadow:1px 2px var(--ink); }
+:is(#biscuits,#biscuits-support) a:hover { background:white; }
+:is(#biscuits,#biscuits-support) small { display:block; font-size:14px; }
 #biscuits button { margin:3px auto -9px; border:0; background:transparent; text-decoration:underline; font-size:15px; min-height:44px; }
-#biscuits :focus-visible { outline:3px solid #194bbb; outline-offset:3px; }
+:is(#biscuits,#biscuits-support) :focus-visible { outline:3px solid #194bbb; outline-offset:3px; }
+
+#biscuits-support { flex:1 0 100%; min-width:0; text-align:center; font:650 16px/1.35 Nun,sans-serif; }
+#biscuits-support summary { cursor:pointer; width:fit-content; margin:0 auto; padding:10px 16px; font-weight:900; border:2px solid; border-radius:24px; background:var(--sun); }
+#biscuits-support summary:hover { background:#fff1b1; }
+#biscuits-support .tip-options { max-width:400px; margin:14px auto 0; }
+#biscuits-support a { display:flex; align-items:center; justify-content:center; text-decoration:none; }

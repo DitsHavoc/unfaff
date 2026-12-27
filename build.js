@@ -303,7 +303,7 @@ if (tips.length) {
 copy("return.js","return.js");
 copy("show-me.js","show-me.js");
 if (tips.length) {
-  fs.appendFileSync("dist/return.js","\nconst biscuitLinks = "+JSON.stringify(tips)+";\n"+fs.readFileSync("biscuits.js","utf8"));
+  fs.appendFileSync("dist/return.js","\n"+fs.readFileSync("biscuits.js","utf8"));
 }
 const base = "https://bigyellowbutton.com";
 const publisher = "pub-6365085416864117";
@@ -591,12 +591,23 @@ for(const [route,suffix] of Object.entries({
 <title>Big Yellow Button feedback</title><meta http-equiv="refresh" content="0;url=${target}"></head>
 <body><a href="${target}">Continue to GitHub Issues</a></body></html>`);
 }
+const biscuitFooter = tips.length ? `<details id="biscuits-support">
+  <summary>🍪 Buy Button a Biscuit</summary>
+  <div class="tip-options">
+    <p>Choose a one-off tip to help keep every tool free.</p>
+    <div class="biscuit-actions">${tips.map((url,i)=>{
+      const amount = tips.length===3 ? ["£1","£3","£5"][i] : "Leave a tip ↗";
+      return `<a href="${url}" target="_blank" rel="noopener noreferrer nofollow" aria-label="${tips.length===3 ? "Tip "+amount+" once via Stripe" : "Open Buy Me a Coffee"} in a new tab">${amount}</a>`;
+    }).join("")}</div>
+    <small>${tips.length===3 ? "Pay by card in a new tab. No Stripe account needed. SprueMate may appear on your statement." : "Buy Me a Coffee opens in a new tab."}</small>
+  </div>
+</details>` : "";
 publish(base,[
   ...info,
   ["","Free online tools for images, PDFs and everyday tasks","","Compress photos, merge PDFs, convert files or fix a printer problem. Try 83 free browser tools and plain English guides. No sign-up needed.","",-1,true],
   ["creative","Creative Playground","Creative","Create memes, GIFs, collages and social images with eight free tools. Start with a sample or use your own picture.","",-2,true],
   ...routes.map((row,n)=>[...row,targets[n-tools.length-presets.length]?.[0] ?? (n>=tools.length?0:n),n>=tools.length])
-]);
+], biscuitFooter);
 
 copy("button-eyes.js", "button-eyes.js");
 copy("button-style.js", "button-style.js");

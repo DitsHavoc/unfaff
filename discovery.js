@@ -74,7 +74,7 @@ const listings = {
 const parents=new Map(Object.entries(topics).flatMap(([group,rows])=>
   Object.values(rows).map(([slug])=>["guides/"+slug,group])));
 
-export function publish(base, pages) {
+export function publish(base, pages, footerExtra = "") {
   const titles=new Map(pages.map(([slug,title])=>[slug,title]));
   const token = process.env.GOOGLE_SITE_VERIFICATION?.trim();
   const owners = new Set(["ewlpsl-_fiXYwtuGDz4oTTSWJ4Mirgb9E0YgeO6P4u0", token].filter(Boolean));
@@ -140,6 +140,7 @@ ${counters}<title>${esc(fullTitle)}</title>
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll("<","\\u003c")}</script>`;
     const html = fs.readFileSync(filename,"utf8")
       .replace('<meta charset="utf-8">','<head><meta charset="utf-8">')
+      .replace("</footer>",()=>footerExtra+"</footer>")
       .replace("<body","</head><body")
       .replace("<h1>",()=>trail+"<h1>")
       .replace(/<meta name="description"[^>]*>|<link rel="canonical"[^>]*>/g,"")

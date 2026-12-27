@@ -1,14 +1,34 @@
 // One optional tip after a result. Never contact checkout on page load.
-function offerBiscuit(source, links) {
+const biscuitKey = "bigyellowbutton-biscuit-after";
+const day = 86400000;
+function showBiscuitOptions() {
+  if (location.hash === "#biscuits-support") {
+    const footer = document.getElementById("biscuits-support");
+    if (footer) {
+      footer.open = true;
+      footer.scrollIntoView({block:"nearest"});
+    }
+  }
+}
+showBiscuitOptions();
+window.addEventListener("hashchange",showBiscuitOptions);
+document.addEventListener("click",event=>{
+  if (!event.target.closest(".biscuit-actions a")) return;
+  try {
+    if (localStorage.getItem(biscuitKey)!=="never")
+      localStorage.setItem(biscuitKey,String(Date.now()+180*day));
+  } catch {}
+});
+function offerBiscuit(source) {
+  const options = document.querySelector("#biscuits-support .tip-options");
+  if (!options || options.closest("details").open) return;
   const result = document.getElementById("result");
   if (!navigator.onLine || !result?.contains(source) ||
       !source.matches("a[download],textarea[readonly],button") ||
       document.getElementById("biscuits")) return;
-  const key = "bigyellowbutton-biscuit-after";
-  const next = localStorage.getItem(key);
+  const next = localStorage.getItem(biscuitKey);
   if (next === "never" || Number(next) > Date.now()) return;
-  const day = 86400000;
-  localStorage.setItem(key, String(Date.now() + 30 * day));
+  localStorage.setItem(biscuitKey, String(Date.now() + 30 * day));
   const card = document.createElement("div");
   card.id = "biscuits";
   card.setAttribute("role","region");
@@ -16,27 +36,12 @@ function offerBiscuit(source, links) {
   card.innerHTML = `<div class="biscuit-intro"><span aria-hidden="true"><img src="/icon.svg" alt="" width="52" height="52">🍪</span>
     <div><strong id="biscuit-heading">Buy Button a biscuit?</strong>
     <p>Glad I could help! A one-off tip helps keep every tool free.</p></div></div>
-    <div class="biscuit-actions"></div>
-    <small></small><button type="button">Don’t ask again</button>`;
-  const stripe = links.length === 3;
-  card.querySelector("small").textContent = stripe
-    ? "Pay by card in a new tab. No Stripe account needed. SprueMate may appear on your statement."
-    : "Buy Me a Coffee opens in a new tab.";
-  links.forEach((url,i) => {
-    const link = document.createElement("a");
-    link.href = url;
-    link.target = "_blank";
-    link.rel = "noopener noreferrer nofollow";
-    link.textContent = stripe ? ["£1","£3","£5"][i] : "Leave a tip ↗";
-    link.setAttribute("aria-label", stripe ? "Tip "+link.textContent+" once via Stripe in a new tab" : "Open Buy Me a Coffee in a new tab");
-    link.onclick = () => {
-      try { localStorage.setItem(key,String(Date.now()+180*day)); } catch {}
-    };
-    card.querySelector(".biscuit-actions").append(link);
-  });
+    <button type="button">Don’t ask again</button>`;
+  card.querySelector("button").before(options.querySelector(".biscuit-actions").cloneNode(true),
+    options.querySelector("small").cloneNode(true));
   card.querySelector("button").onclick = () => {
     card.remove();
-    try { localStorage.setItem(key,"never"); } catch {}
+    try { localStorage.setItem(biscuitKey,"never"); } catch {}
   };
   result.after(card);
   // Remove the invitation when the result is cleared or replaced.

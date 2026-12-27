@@ -16,6 +16,8 @@ with sync_playwright() as w:
     def handle(route):
         if route.request.url.startswith(root):
             return route.continue_()
+        if route.request.resource_type != "document":
+            return route.abort()
         requests.append((route.request.url,route.request.headers.get('referer')))
         route.fulfill(body='Mock checkout',content_type='text/html')
     ctx.route('**/*',handle)
@@ -31,6 +33,14 @@ with sync_playwright() as w:
         p.wait_for_function("document.body.innerText.includes('Copied!')")
     def clear():
         p.evaluate("k=>localStorage.removeItem(k)", key)
+    footer=p.locator('footer #biscuits-support')
+    if links:
+        p.goto(root+'#biscuits-support')
+        footer.locator('a').first.wait_for()
+        assert footer.locator('a').evaluate_all('a=>a.map(x=>x.href)')==links
+        footer.screenshot(path='/tmp/footer-biscuit.png')
+        assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        requests.clear()
     card=p.locator('#biscuits')
     copy()
     assert not card.count()
@@ -55,6 +65,12 @@ with sync_playwright() as w:
         assert not card.count() and p.evaluate('k=>localStorage.getItem(k)',key)=='never'
         copy()
         assert not card.count()
+        footer.locator("summary").click()
+        with ctx.expect_page() as opened:
+            footer.locator("a").first.click()
+        opened.value.close()
+        assert p.evaluate('k=>localStorage.getItem(k)',key)=='never'
+        assert p.locator('#result textarea').input_value()=='Private example'
         clear()
         p.evaluate('k=>localStorage.setItem(k,"10")',tasks)
         p.goto(root+'resize-image/')

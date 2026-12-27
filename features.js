@@ -12,7 +12,7 @@ export function simple(i, c, { add, say, clear, save, preview, encode }) {
   const res = $("#result");
   const button = (label, fn) => add(c, "button", label, fn);
   if ($(".guide")) {
-    const panels = [...document.querySelectorAll("details")];
+    const panels = [...document.querySelectorAll(".guide details")];
     for (const panel of panels)
       panel.ontoggle = () => {
         if (panel.open)

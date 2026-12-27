@@ -6,7 +6,7 @@
 
 Public one-off checkout links are stored in biscuit-links.json in £1, £3, £5 order. To override them, set the build variable `BISCUIT_LINKS` to a JSON array of three public Stripe Payment Links in £1, £3, £5 order, or one public Buy Me a Coffee profile URL. Confirm the recipient, currency and one-off amounts in the provider dashboard. No secret keys are needed. Set the variable to `[]` and rebuild to switch it off.
 
-After an eligible download or copy, the card appears at most every 30 days per browser. It skips the first task, reward milestones and offline sessions. Clicking through pauses invitations for 180 days without assuming payment. Dismissal lasts until local storage is cleared.
+The footer offers tips on every page, including after the prompt is dismissed. Link directly to /#biscuits-support to open the amounts. After an eligible download or copy, the card appears at most every 30 days per browser. It skips the first task, reward milestones and offline sessions. Clicking through pauses invitations for 180 days without assuming payment. Dismissal lasts until local storage is cleared.
 
 Run `qa/biscuits.py` on port 8077 with the same environment as the build. It intercepts all external requests and never processes a payment.
 

@@ -86,7 +86,7 @@ function creditResult(source) {
     if (!Number.isInteger(count) || count<0 || count>10) return;
     credited.add(source);
     if (typeof offerBiscuit==="function" && count>=1 && ![3,5,10].includes(count+1)) {
-      try { offerBiscuit(source,biscuitLinks); } catch { /* Tips never interrupt a result. */ }
+      try { offerBiscuit(source); } catch { /* Tips never interrupt a result. */ }
     }
     if (count===10) return;
     localStorage.setItem(progressKey,String(count+1));
