@@ -1,3 +1,4 @@
+import {examplePanels} from "./examples.js";
 import {collections} from "./everyday.js";
 import {art} from "./art.js";
 // Each guide links directly to existing tools. IDs also put the guide on those tools.
@@ -44,10 +45,21 @@ export function extraPages(tools) {
     ...collections.map(([slug,title,description,items])=>[slug,title,description,
       `<p>${description}</p>
        <div id="topics" class="taskLinks">${items.map(([id,,name])=>`<a href="#${id}">${name} →</a>`).join("")}</div>
-       ${items.map(([id,,name,...steps])=>`<section class="taskSteps" id="${id}" tabindex="-1">
-         <h2>${name}</h2><ol>${steps.map(step=>`<li>${step}</li>`).join("")}</ol>
+       <script type="module" src="/show-me.js"></script>
+       ${items.map(([id,,name,...steps])=>{
+         const panels=examplePanels(slug,id,steps.length);
+         return `<section class="taskSteps" id="${id}" tabindex="-1">
+         <h2>${name}</h2>
+         <div class="stepHead" hidden>
+           <div><h3 class="stepStatus" tabindex="-1"></h3><button type="button" class="stepMode">Show all steps</button></div>
+           <progress aria-label="Guide progress"></progress>
+         </div>
+         <ol>${steps.map((step,i)=>`<li>${step}${panels[i]}</li>`).join("")}</ol>
+         <div class="stepFinish" hidden><img src="/icon.svg" alt="" width="70" height="70"><strong>You’ve reached the end!</strong>
+           <span>Still stuck? <a href="/explain/">Show me the message you see</a> or <a href="/help/">try another fix</a>.</span></div>
+         <div class="stepControls" hidden><button type="button" class="stepBack">← Back</button><button type="button" class="stepNext"></button></div>
          <button type="button" class="shareTask" data-share>Share this guide</button><p><a href="#topics">More in ${title}</a> · <a href="/guides/">All guides</a></p>
-       </section>`).join("")}`]),
+       </section>`;}).join("")}`]),
     ...guidesV1.map(([slug,title,desc,ids,target,label,body])=>[slug,title,desc,
       `<p>${desc}</p><a class="launchAction" href="/${target}/">${label} →</a>${body}<p><a href="/guides/">Browse all guides</a></p>`]),
     ["contact","Contact and feedback","Report a problem, request a tool or share an idea for improving Big Yellow Button through GitHub.",

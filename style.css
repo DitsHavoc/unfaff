@@ -1479,3 +1479,35 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 .taskSteps p { border-top:1px solid #bbb; padding-top:12px; }
 .taskSteps .shareTask { min-height:44px; padding:8px 16px; border:var(--line); border-radius:14px; background:#ffdf45; font-weight:800; margin-bottom:14px; }
 .infoPage:has(.taskSteps:target) :is(.taskLinks,.taskSteps:not(:target)) { display:none; }
+
+/* Show me how */
+.stepHead>div,.stepControls { display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:space-between; }
+.stepStatus { margin:0; font-size:1rem; }
+.stepHead { margin-top:12px; }
+.stepHead progress { display:block; width:100%; height:12px; accent-color:#32735b; margin:4px 0 12px; }
+.stepMode { border:none; font-size:1rem; min-height:44px; padding:5px; text-decoration:underline; }
+.walking ol { list-style:none; padding:0; }
+.walking li { font-size:1.12rem; line-height:1.55; }
+.examplePanel { display:none; }
+.walking .examplePanel { display:block; margin:16px 0; border:2px solid; border-radius:14px; overflow:hidden; font-size:1rem; }
+.examplePanel>div:first-child { background:#e9e3ff; padding:5px 12px; font-size:.9rem; font-weight:850; border-bottom:2px solid; }
+.examplePanel>div:first-child::before { content:"•••"; letter-spacing:3px; margin-right:8px; }
+.demo-trail,.demo-keys { padding:15px 10px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; text-align:center; }
+.demo-trail i { font-style:normal; font-size:1.4rem; }
+.demo-trail span:last-child { background:#ffea81; border-radius:5px; padding:3px 8px; font-weight:900; }
+.demo-keys kbd { border:2px solid; border-radius:7px; padding:4px 8px; box-shadow:0 3px var(--ink); font:850 1rem Nun,sans-serif; }
+.demo-sheet { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); text-align:center; }
+.demo-sheet span { padding:6px 2px; border:1px solid #aaa; }
+.demo-sheet span:nth-child(-n+3) { background:#e1f7ef; font-weight:850; }
+.demo-sheet span:last-child { box-shadow:inset 0 0 0 3px #32735b; }
+.stepControls { padding:6px 0 20px; }
+.stepControls button { min-height:52px; border:var(--line); }
+.stepNext { flex:1; background:#ffda26; box-shadow:var(--shadow); font-size:1.13rem; }
+.stepFinish { display:grid; justify-items:center; gap:8px; background:#daf7eb; border-radius:14px; text-align:center; padding:18px; margin:15px 0; }
+.stepFinish a { text-decoration:underline; }
+.infoPage .stepHead ~ .shareTask { background:white; font-size:1rem; }
+@media(max-width:440px){
+  .stepControls button { padding:9px 7px; font-size:1rem; }
+  .taskSteps { padding:13px; }
+  .stepMode { font-size:.95rem; }
+}

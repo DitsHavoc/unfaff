@@ -2,6 +2,12 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v2.7 — Show Me How
+
+Opening any of the 45 everyday guides gives one step at a time with an illustrative menu, shortcut or spreadsheet example. Switch to all steps and back without losing your place. Progress lasts while this page is open. Shared links open the first step for a new visitor. Without JavaScript the full instructions remain readable.
+
+Run `python qa/show_me.py` against the built site on port 8077 to check all steps, keyboard navigation, back, restart, full instructions and plain HTML.
+
 ## v2.6 — Everyday help
 
 The guide index links to 45 short tasks across email and sharing, Word and PowerPoint, Excel, PDFs and computer problems. Search on the homepage, help page and extension uses the same fixed links. Each guide has its own shareable anchor. Some tasks need a desktop app or a paid feature.
