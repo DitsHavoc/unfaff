@@ -1431,3 +1431,34 @@ main :focus-visible{outline:3px solid #1746c6;outline-offset:3px;box-shadow:0 0 
 #explain #signs{margin:16px 0 20px}
 #explain #another{width:100%}
 #explain .scamLink{text-decoration:none}
+
+/* Family guides */
+.familyEntry,.familyShortcut{display:flex;align-items:center;gap:8px;font-weight:850;text-decoration:underline;text-underline-offset:3px;min-height:44px}
+.familyEntry{justify-content:center;flex-wrap:wrap;line-height:1.25;text-align:center;text-decoration:none;margin:0 auto 16px;padding:6px}
+.familyEntry span:last-child{font-weight:750;text-decoration:underline}
+.familyEntry svg{width:24px;height:24px}
+.searching .familyEntry{display:none}
+.familyShortcut{margin:20px 0 0}
+#family [hidden]{display:none}
+#guideForm,.familyCard,#sendGuide{padding:clamp(14px,4vw,24px);border:var(--line);border-radius:20px;box-shadow:var(--shadow);background:white;margin:14px 4px 22px 0}
+#family label{display:block;font-weight:900;margin:16px 0 5px;font-size:1.08rem}
+#family label:first-child{margin-top:0}
+#family small{font-size:1rem;font-weight:650}
+#family select,#family input:not([type=checkbox]){width:100%;min-width:0;padding:12px 9px;line-height:1.35;border:2px solid;border-radius:12px}
+#family select:disabled{color:#625f61}
+#family #nameHint,#guideForm>p,.familyNote{font-size:.96rem;line-height:1.45;margin:8px 0}
+#family label.bigCheck{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px}
+.bigCheck input{width:24px;height:24px;accent-color:var(--ink)}
+.familyGo{background:var(--sun);box-shadow:var(--shadow);min-height:54px}
+#guideForm button,.familyCard button{margin:18px 0 4px;width:100%}
+#sendGuide{background:#ebe4ff}
+.familyControls{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.familyControls button{flex:1 1 auto;min-height:50px}
+#shareResult:not(:empty){margin-top:16px}
+#salutation{display:block;font:600 1.55em Fred;line-height:1.15;margin-bottom:6px}
+#family .familyCard h2{margin:5px 0 12px;line-height:1.2}
+#family #resizeGuide{margin:18px 0 0;text-decoration:underline}
+.largeGuide,.largeGuide #instruction section,.largeGuide .familyNote{font-size:1.26rem}
+.largeGuide #progress,.largeGuide .fixNav button,.largeGuide #answers button{font-size:1.16rem}
+.largeGuide #instruction h3,.largeGuide#receiveGuide #walk h2{font-size:1.48rem}
+@media(max-width:380px){#family .fixIntro{flex-wrap:wrap}#family .fixIntro img{width:46px;height:46px}}

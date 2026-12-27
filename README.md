@@ -2,6 +2,10 @@
 
 83 free browser utilities. Files are held in memory for the current page. No file upload endpoint. See the AdSense section below for third-party requests.
 
+## v2.4 — Help my family
+
+/family/ builds shareable guides from the same 30 walkthroughs as /help/. Links use versioned fragments with a topic, problem, preset reminder, text size and optional name visible to anyone with the link. No recipient accounts or server-side records are created. Run qa/family.py to test the sender and recipient flows, copy fallback and offline access.
+
 ## v2.3 — Explain this to me
 
 /explain/ matches 32 common English settings, prompts and error types locally. Multiple matches offer a choice. Unknown messages invite a closer crop or a manual search. The screenshot reader and offline OCR files are shared with the scam checker. Run qa/explain.py against a local build for all topics and the offline screenshot flow.

@@ -63,6 +63,8 @@ export function followUp(input){
     return {label:"Is this a scam?",href:"/scam-check/"};
   if(/\b(explain (?:this|my|an|a|the)|what does (?:this|that|my|the) .{0,45}mean|error (?:code|message|0x[0-9a-f]+)|understand (?:this|an) (?:error|warning)|read (?:my|this) error|what does this mean|connection is not private|blue screen|0x800700(?:05|70)|err cert|dns probe)\b/.test(text))
     return {label:"Explain this to me",href:"/explain/"};
+  if(/\b(help (?:my )?(?:family|mum|mom|dad|gran|grandad|parents|friend|someone)|family help|send (?:a |my )?(?:guide|instructions|help)|share a guide)\b/.test(text))
+    return {label:"Help my family",href:"/family/"};
   const checks="/check/";
   if(/^(check|test|diagnose) (my |this )?(computer|pc|device|laptop|browser)$|device checks|diagnostic/.test(text))
     return {label:"Check my device",href:checks};

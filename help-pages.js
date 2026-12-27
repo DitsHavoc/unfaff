@@ -1,3 +1,4 @@
+import {familyPage} from "./family-page.js";
 import {explainPage} from "./explain-page.js";
 import {scamPage} from "./scam-page.js";
 import {deskPage} from "./desk-page.js";
@@ -81,26 +82,31 @@ export function helpPages(icon,tools){
   <a class="fixEntry" href="/check/">${icon("monitor-check")}<span><b>Check my device</b>Test the internet, camera, sound and more</span>${icon("arrow-right")}</a>
   <a href="/explain/" class="fixEntry explainLink">${icon("message-circle-question")}<span><b>Explain this to me</b>Understand an error, warning or setting</span>${icon("arrow-right")}</a>
   <a href="/scam-check/" class="fixEntry scamLink">${icon("shield-question")}<span><b>Is this a scam?</b>Check a screenshot, message or link</span>${icon("arrow-right")}</a>
+  <a href="/family/" class="familyEntry">${icon("heart-handshake")}<span>Help my family</span> <span>Send a step-by-step guide →</span></a>
   <h2 id="topics">Or choose a problem</h2>
   <div class="fixChoices">${helpTopics.map(([key,title,pic])=>`<a href="/fix-${key}/">${icon(pic)}${title}</a>`).join("")}</div>
   <p>For Windows 11, Chrome and Edge on a computer. You control every change. I can’t see your screen or change your settings.</p>`]];
+ const walk=`   <div id="walk" hidden><div class="fixIntro">${face}<div><b id="progress"></b><h2 tabindex="-1"></h2></div></div><div id="instruction"></div>
+   <div id="answers"><button id="worked">That worked!</button><button id="again">Still not working</button></div>
+   <div class="fixNav"><button id="previous">← Back</button><button id="resetFix">Start again</button></div></div>
+`;
+ const allFlows=[];
  for(const [key,title,pic,,paths] of helpTopics){
   const choices=paths.map(([id,label])=>`<a href="#${id}">${icon(pic)}${label}</a>`).join("");
   const flows=paths.map(([id,label])=>{
    const [ref,...steps]=cases[key][id];
    const links=[ref].flat().map(url=>`<a target="_blank" rel="noopener noreferrer" href="${url}">${url.includes("google")?"Google":"Microsoft"} support ↗</a>`).join(" ");
-   return `<template data-flow="${id}" data-label="${label}">
+   return `<template data-topic="${key}" data-flow="${id}" data-label="${label}">
     ${steps.map(([art,heading,body,tool,text])=>`<section class="fixStep">${icon(art)}<h3>${heading}</h3><p>${body}</p>${tool?`<a href="/${tool}/" target="_blank" rel="noopener">${text} ↗</a>`:""}</section>`).join("")}
     <section class="fixEnd"><h3>Let’s get more help</h3><p>${handoff[key]}</p>${links}</section>
     <section class="fixWin"><h3>Glad that worked!</h3><p>${id==="warning"?"Closing a warning doesn’t confirm your device is safe. If you shared details or installed software, contact your bank or IT support from a trusted device.":"Try the original task once more. You can stop here if everything works."}</p></section></template>`;
   }).join("");
+  allFlows.push(flows);
   pages.push(["fix-"+key,title+" help", "Step-by-step checks for "+title.toLowerCase()+" problems. "+paths.slice(0,2).map(r=>r[1]).join(". ")+".",
    `<div id="fixHome"><p>${key==="browser"?"Chrome and Edge on Windows 11":"Windows 11"} · Choose the closest match.</p><div class="fixChoices">${choices}</div></div>
-   <div id="walk" hidden><div class="fixIntro">${face}<div><b id="progress"></b><h2 tabindex="-1"></h2></div></div><div id="instruction"></div>
-   <div id="answers"><button id="worked">That worked!</button><button id="again">Still not working</button></div>
-   <div class="fixNav"><button id="previous">← Back</button><button id="resetFix">Start again</button></div></div>
+   ${walk}<a id="familyShortcut" href="/family/#make/${key}" class="familyShortcut">Personalise this guide for someone →</a>
    <a href="/help/" class="fixHomeLink">← All problems</a>${flows}<script type="module" src="/help.js"></script>`]);
  }
- pages.push(deskPage(icon,face),scamPage(face),explainPage(face));
+ pages.push(familyPage(face,walk,allFlows.join("")),deskPage(icon,face),scamPage(face),explainPage(face));
  return pages;
 }
